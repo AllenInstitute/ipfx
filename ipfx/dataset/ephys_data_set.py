@@ -77,6 +77,18 @@ class EphysDataSet(object):
         if hasattr(self, "_sweep_table"):
             del self._sweep_table
 
+    @property
+    def sweep_numbers(self):
+        """ Returns array containing all sweep numbers in this data set.
+
+        Returns
+        -------
+        sweep_numbers : numpy.ndarray
+            Array containing all the sweep numbers
+
+        """
+        return self._data.sweep_numbers
+
     def __init__(
         self, data: EphysDataInterface, sweep_info: Optional[List[Dict]] = None
     ):
