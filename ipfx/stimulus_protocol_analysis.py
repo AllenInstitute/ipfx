@@ -230,7 +230,11 @@ class LongSquareAnalysis(StimulusProtocolAnalysis):
                                                            starts, ends,
                                                            self.sptx.baseline_interval)
 
-        features["tau"] = np.nanmean(calc_subthresh_features['tau'])
+        if np.all(np.isnan(taus)):
+            logging.info("Membrane time constant could not be estimated from any subthreshold long square sweep")
+            features["tau"] = np.nan
+        else:
+            features["tau"] = np.nanmean(taus)
 
         return features
 
