@@ -14,9 +14,7 @@ from ipfx.feature_extractor import SpikeFeatureExtractor
 # Example below will use an nwb file provided with the package
 
 nwb_file = os.path.join(
-    os.path.dirname(os.getcwd()),
-    "data",
-    "nwb2_H17.03.008.11.03.05.nwb"
+    os.path.dirname(os.getcwd()), "data", "nwb2_H17.03.008.11.03.05.nwb"
 )
 
 # Create data set from the nwb file and choose a sweeep
@@ -29,8 +27,8 @@ results = ext.process(t=sweep.t, v=sweep.v, i=sweep.i)
 
 # Plot the results, showing two features of the detected spikes
 plt.plot(sweep.t, sweep.v)
-plt.plot(results["peak_t"], results["peak_v"], 'r.')
-plt.plot(results["threshold_t"], results["threshold_v"], 'k.')
+plt.plot(results["peak_t"], results["peak_v"], "r.")
+plt.plot(results["threshold_t"], results["threshold_v"], "k.")
 
 # Set the plot limits to highlight where spikes are and axis labels
 plt.xlim(0.5, 2.5)
@@ -42,4 +40,3 @@ plt.axvline(1.25, linestyle="dotted", color="gray")
 plt.axvline(1.75, linestyle="dotted", color="gray")
 
 plt.show()
-

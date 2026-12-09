@@ -22,8 +22,12 @@ SPECIMEN_B = 509604672
 MISSING_SPECIMEN = 123456789
 
 FILE_LIST = {
-    SPECIMEN_A: os.path.join(TEST_DATA_DIR, "Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.nwb"),
-    SPECIMEN_B: os.path.join(TEST_DATA_DIR, "Vip-IRES-Cre;Ai14(IVSCC)-236654.04.02.nwb"),
+    SPECIMEN_A: os.path.join(
+        TEST_DATA_DIR, "Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.nwb"
+    ),
+    SPECIMEN_B: os.path.join(
+        TEST_DATA_DIR, "Vip-IRES-Cre;Ai14(IVSCC)-236654.04.02.nwb"
+    ),
 }
 
 DEFAULT_AP_WAVEFORMS = {
@@ -74,7 +78,7 @@ def run_specimen(specimen_id=SPECIMEN_A, **overrides):
         extend_durations=copy.deepcopy(DEFAULT_EXTEND_DURATIONS),
         extract_from_ramp=True,
         additional_fvs=[],
-        amp_tolerance=4.,
+        amp_tolerance=4.0,
     )
     kwargs.update(overrides)
     return flex.data_for_specimen_id(specimen_id, **kwargs)
@@ -108,8 +112,12 @@ def categorized_sweeps():
     ontology = data_set.ontology
     return {
         stim: su.categorize_iclamp_sweeps(
-            data_set, names, sweep_qc_record=empty_qc_record(),
-            sweep_qc_option="none", specimen_id=SPECIMEN_A).tolist()
+            data_set,
+            names,
+            sweep_qc_record=empty_qc_record(),
+            sweep_qc_option="none",
+            specimen_id=SPECIMEN_A,
+        ).tolist()
         for stim, names in [
             ("lsq", ontology.long_square_names),
             ("ssq", ontology.short_square_names),
@@ -127,9 +135,11 @@ def specimen_id_file(tmp_path):
 
 # --- Input schema ---
 
+
 def test_schema_defaults(specimen_id_file):
     args = flex.CollectFeatureVectorParameters().load(
-        {"specimen_id_file": specimen_id_file})
+        {"specimen_id_file": specimen_id_file}
+    )
 
     assert args["output_code"] == "test"
     assert args["nwb_path_file"] is None
@@ -137,7 +147,7 @@ def test_schema_defaults(specimen_id_file):
     assert args["manual_fail_sweep_file"] is None
     assert args["sweep_qc_option"] == "none"
     assert args["extract_from_ramp"] is True
-    assert args["amp_tolerance"] == 4.
+    assert args["amp_tolerance"] == 4.0
     assert args["additional_fvs"] == []
     assert args["needed_amplitudes"] is None
     assert args["run_parallel"] is True
@@ -146,11 +156,13 @@ def test_schema_defaults(specimen_id_file):
 
 
 def test_schema_partial_nested_overrides_keep_other_defaults(specimen_id_file):
-    args = flex.CollectFeatureVectorParameters().load({
-        "specimen_id_file": specimen_id_file,
-        "ap_waveforms": {"ssq": {"use": False}, "lsq": {"duration": 0.005}},
-        "extend_durations": {"step_subthresh": {"before": 0.1}},
-    })
+    args = flex.CollectFeatureVectorParameters().load(
+        {
+            "specimen_id_file": specimen_id_file,
+            "ap_waveforms": {"ssq": {"use": False}, "lsq": {"duration": 0.005}},
+            "extend_durations": {"step_subthresh": {"before": 0.1}},
+        }
+    )
 
     assert args["ap_waveforms"] == {
         "ssq": {"use": False, "duration": 0.003},
@@ -165,13 +177,16 @@ def test_schema_partial_nested_overrides_keep_other_defaults(specimen_id_file):
 
 # --- data_for_specimen_id: successful extraction ---
 
+
 def test_default_result_contents(default_result):
     assert "error" not in default_result
     assert set(default_result.keys()) == BASE_KEYS
     assert default_result["id"] == [SPECIMEN_A]
 
     assert default_result["long_squares_data_info"] == {
-        "rheobase_i": 90, "amplitudes_with_data": [0, 20, 40, 60, 80]}
+        "rheobase_i": 90,
+        "amplitudes_with_data": [0, 20, 40, 60, 80],
+    }
 
     expected_lengths = {
         "step_subthresh": 700,  # 5 amplitudes x (1 s step + 0.4 s extension) / 10 ms
@@ -200,11 +215,14 @@ def test_subthresh_rebound_added_on_request(default_result):
         assert np.allclose(result[key], default_result[key], equal_nan=True), key
 
 
-@pytest.mark.parametrize("used", [
-    ("lsq",),
-    ("ssq", "lsq"),
-    ("lsq", "ramp"),
-])
+@pytest.mark.parametrize(
+    "used",
+    [
+        ("lsq",),
+        ("ssq", "lsq"),
+        ("lsq", "ramp"),
+    ],
+)
 def test_ap_waveform_stimuli_selection(default_result, used):
     ap_waveforms = copy.deepcopy(DEFAULT_AP_WAVEFORMS)
     for stim in ap_waveforms:
@@ -219,8 +237,11 @@ def test_ap_waveform_stimuli_selection(default_result, used):
     for i, stim in enumerate(order):
         j = ["ssq", "lsq", "ramp"].index(stim)
         assert np.allclose(
-            result["first_ap_v"][i * AP_V_LEN_PER_STIM:(i + 1) * AP_V_LEN_PER_STIM],
-            default_result["first_ap_v"][j * AP_V_LEN_PER_STIM:(j + 1) * AP_V_LEN_PER_STIM])
+            result["first_ap_v"][i * AP_V_LEN_PER_STIM : (i + 1) * AP_V_LEN_PER_STIM],
+            default_result["first_ap_v"][
+                j * AP_V_LEN_PER_STIM : (j + 1) * AP_V_LEN_PER_STIM
+            ],
+        )
 
 
 def test_ap_waveform_duration(default_result):
@@ -240,8 +261,9 @@ def test_extract_from_ramp_false_skips_ramp(monkeypatch, default_result):
 
     assert "error" not in result
     assert len(result["first_ap_v"]) == 2 * AP_V_LEN_PER_STIM
-    assert np.allclose(result["first_ap_v"],
-                       default_result["first_ap_v"][:2 * AP_V_LEN_PER_STIM])
+    assert np.allclose(
+        result["first_ap_v"], default_result["first_ap_v"][: 2 * AP_V_LEN_PER_STIM]
+    )
 
 
 def test_extend_durations(default_result):
@@ -272,6 +294,7 @@ def test_needed_amplitudes_present_succeeds():
 
 
 # --- data_for_specimen_id: sweep selection ---
+
 
 def test_manual_fail_sweeps_removed(monkeypatch, categorized_sweeps):
     failed = {stim: categorized_sweeps[stim][0] for stim in ("lsq", "ssq", "ramp")}
@@ -310,31 +333,43 @@ QC_FAILED_LSQ_TAGS = {
 }
 
 
-@pytest.mark.parametrize("sweep_qc_option, excluded", [
-    ("passed-only", {18, 19, 20, 21}),
-    ("passed-except-delta-vm", {19, 20, 21}),
-    ("passed-except-delta-vm-and-rms", {19, 21}),
-])
+@pytest.mark.parametrize(
+    "sweep_qc_option, excluded",
+    [
+        ("passed-only", {18, 19, 20, 21}),
+        ("passed-except-delta-vm", {19, 20, 21}),
+        ("passed-except-delta-vm-and-rms", {19, 21}),
+    ],
+)
 def test_sweep_qc_options(monkeypatch, categorized_sweeps, sweep_qc_option, excluded):
-    all_sweeps = (categorized_sweeps["lsq"] + categorized_sweeps["ssq"]
-                  + categorized_sweeps["ramp"])
-    qc_record = pd.DataFrame({
-        "specimen_id": SPECIMEN_A,
-        "sweep_number": all_sweeps,
-        "workflow_state": ["auto_failed" if sn in QC_FAILED_LSQ_TAGS else "auto_passed"
-                           for sn in all_sweeps],
-        "tag_name": [QC_FAILED_LSQ_TAGS.get(sn, "None") for sn in all_sweeps],
-    })
+    all_sweeps = (
+        categorized_sweeps["lsq"]
+        + categorized_sweeps["ssq"]
+        + categorized_sweeps["ramp"]
+    )
+    qc_record = pd.DataFrame(
+        {
+            "specimen_id": SPECIMEN_A,
+            "sweep_number": all_sweeps,
+            "workflow_state": [
+                "auto_failed" if sn in QC_FAILED_LSQ_TAGS else "auto_passed"
+                for sn in all_sweeps
+            ],
+            "tag_name": [QC_FAILED_LSQ_TAGS.get(sn, "None") for sn in all_sweeps],
+        }
+    )
     calls = spy(monkeypatch, su, "preprocess_long_square_sweeps")
 
     result = run_specimen(sweep_qc_option=sweep_qc_option, sweep_qc_record=qc_record)
 
     assert "error" not in result
     assert list(calls[0][0][1]) == [
-        sn for sn in categorized_sweeps["lsq"] if sn not in excluded]
+        sn for sn in categorized_sweeps["lsq"] if sn not in excluded
+    ]
 
 
 # --- data_for_specimen_id: ISI shape fallback ---
+
 
 def test_isi_shape_retries_with_next_sweep(monkeypatch, default_result):
     original_isi_shape = fv.isi_shape
@@ -369,6 +404,7 @@ def test_isi_shape_never_found_returns_processing_error(monkeypatch):
 
 # --- data_for_specimen_id: error handling ---
 
+
 def test_missing_nwb_path_returns_data_set_error():
     result = run_specimen(specimen_id=MISSING_SPECIMEN)
 
@@ -387,11 +423,14 @@ def test_unreadable_nwb_returns_data_set_error(tmp_path):
     assert result["error"]["type"] == "data_set"
 
 
-@pytest.mark.parametrize("failing_function", [
-    "preprocess_long_square_sweeps",
-    "preprocess_short_square_sweeps",
-    "preprocess_ramp_sweeps",
-])
+@pytest.mark.parametrize(
+    "failing_function",
+    [
+        "preprocess_long_square_sweeps",
+        "preprocess_short_square_sweeps",
+        "preprocess_ramp_sweeps",
+    ],
+)
 def test_sweep_preprocessing_errors(monkeypatch, failing_function):
     monkeypatch.setattr(su, failing_function, raise_runtime_error)
 
@@ -416,6 +455,7 @@ def test_feature_calculation_error(monkeypatch):
 
 # --- run_feature_vector_extraction ---
 
+
 def run_extraction(output_dir, specimen_ids, run_parallel=False, **overrides):
     kwargs = dict(
         specimen_ids=specimen_ids,
@@ -426,7 +466,7 @@ def run_extraction(output_dir, specimen_ids, run_parallel=False, **overrides):
         sweep_qc_record_df=empty_qc_record(),
         manual_fail_sweep_dict=None,
         extract_from_ramp=True,
-        amp_tolerance=4.,
+        amp_tolerance=4.0,
         additional_fvs=[],
         extend_durations=copy.deepcopy(DEFAULT_EXTEND_DURATIONS),
         ap_waveforms=copy.deepcopy(DEFAULT_AP_WAVEFORMS),
@@ -442,7 +482,9 @@ def read_outputs(output_dir, output_code="TEST"):
         h5_data = {k: h5[k][...] for k in h5.keys()}
     with open(os.path.join(output_dir, f"fv_errors_{output_code}.json")) as f:
         errors = json.load(f)
-    with open(os.path.join(output_dir, f"fv_amplitudes_with_data_{output_code}.json")) as f:
+    with open(
+        os.path.join(output_dir, f"fv_amplitudes_with_data_{output_code}.json")
+    ) as f:
         amplitudes = json.load(f)
     return h5_data, errors, amplitudes
 
@@ -477,20 +519,30 @@ def test_extraction_writes_amplitudes_json(serial_outputs):
     _, _, amplitudes = serial_outputs
 
     assert amplitudes == {
-        str(SPECIMEN_A): {"rheobase_i": 90, "amplitudes_with_data": [0, 20, 40, 60, 80]},
-        str(SPECIMEN_B): {"rheobase_i": 80, "amplitudes_with_data": [0, 10, 30, 50, 70, 90]},
+        str(SPECIMEN_A): {
+            "rheobase_i": 90,
+            "amplitudes_with_data": [0, 20, 40, 60, 80],
+        },
+        str(SPECIMEN_B): {
+            "rheobase_i": 80,
+            "amplitudes_with_data": [0, 10, 30, 50, 70, 90],
+        },
     }
 
 
 def test_parallel_extraction_matches_serial(tmp_path, serial_outputs):
-    run_extraction(tmp_path, [SPECIMEN_A, MISSING_SPECIMEN, SPECIMEN_B], run_parallel=True)
+    run_extraction(
+        tmp_path, [SPECIMEN_A, MISSING_SPECIMEN, SPECIMEN_B], run_parallel=True
+    )
     h5_data, errors, amplitudes = read_outputs(tmp_path)
     serial_h5, serial_errors, serial_amplitudes = serial_outputs
 
     assert set(h5_data.keys()) == set(serial_h5.keys())
     for key in h5_data:
         assert np.allclose(h5_data[key], serial_h5[key], equal_nan=True), key
-    assert [e["specimen_id"] for e in errors] == [e["specimen_id"] for e in serial_errors]
+    assert [e["specimen_id"] for e in errors] == [
+        e["specimen_id"] for e in serial_errors
+    ]
     assert amplitudes == serial_amplitudes
 
 
@@ -517,8 +569,9 @@ def test_extraction_feature_error_drops_only_that_specimen(tmp_path, monkeypatch
 
     monkeypatch.setattr(fv, "subthresh_rebound", rebound_only_first)
 
-    run_extraction(tmp_path, [SPECIMEN_A, SPECIMEN_B],
-                   additional_fvs=["subthresh_rebound"])
+    run_extraction(
+        tmp_path, [SPECIMEN_A, SPECIMEN_B], additional_fvs=["subthresh_rebound"]
+    )
     h5_data, errors, _ = read_outputs(tmp_path)
 
     assert h5_data["ids"].tolist() == [SPECIMEN_A]
@@ -533,11 +586,15 @@ def test_extraction_with_all_specimens_failing_writes_only_errors(tmp_path):
 
     with open(os.path.join(tmp_path, "fv_errors_TEST.json")) as f:
         errors = json.load(f)
-    assert [e["specimen_id"] for e in errors] == [MISSING_SPECIMEN, other_missing_specimen]
+    assert [e["specimen_id"] for e in errors] == [
+        MISSING_SPECIMEN,
+        other_missing_specimen,
+    ]
     assert sorted(os.listdir(tmp_path)) == ["fv_errors_TEST.json"]
 
 
 # --- main ---
+
 
 @pytest.fixture
 def captured_run(monkeypatch):
@@ -556,53 +613,65 @@ def fail_if_called(*args, **kwargs):
 
 def test_main_with_input_files(tmp_path, specimen_id_file, captured_run, monkeypatch):
     monkeypatch.setattr(flex.lq, "get_nwb_file_paths_for_specimen_ids", fail_if_called)
-    monkeypatch.setattr(flex.lq, "get_sweep_states_and_tags_for_specimens", fail_if_called)
+    monkeypatch.setattr(
+        flex.lq, "get_sweep_states_and_tags_for_specimens", fail_if_called
+    )
 
     nwb_path_file = tmp_path / "nwb_paths.json"
     nwb_path_file.write_text(json.dumps({str(k): v for k, v in FILE_LIST.items()}))
 
     qc_file = tmp_path / "sweep_qc.csv"
-    pd.DataFrame({
-        "specimen_id": [SPECIMEN_A, SPECIMEN_A],
-        "sweep_number": [10, 11],
-        "workflow_state": ["auto_passed", "auto_failed"],
-        "tag_name": [None, "Vm delta out of range"],
-    }).to_csv(qc_file)
+    pd.DataFrame(
+        {
+            "specimen_id": [SPECIMEN_A, SPECIMEN_A],
+            "sweep_number": [10, 11],
+            "workflow_state": ["auto_passed", "auto_failed"],
+            "tag_name": [None, "Vm delta out of range"],
+        }
+    ).to_csv(qc_file)
 
     manual_fail_file = tmp_path / "manual_fail.csv"
-    pd.DataFrame({
-        "specimen_id": [SPECIMEN_A, SPECIMEN_A, SPECIMEN_B],
-        "sweep_number": [5, 7, 9],
-    }).to_csv(manual_fail_file, index=False)
+    pd.DataFrame(
+        {
+            "specimen_id": [SPECIMEN_A, SPECIMEN_A, SPECIMEN_B],
+            "sweep_number": [5, 7, 9],
+        }
+    ).to_csv(manual_fail_file, index=False)
 
-    args = flex.CollectFeatureVectorParameters().load({
-        "specimen_id_file": specimen_id_file,
-        "nwb_path_file": str(nwb_path_file),
-        "sweep_qc_record_file": str(qc_file),
-        "manual_fail_sweep_file": str(manual_fail_file),
-        "output_dir": str(tmp_path),
-        "output_code": "MAIN",
-        "sweep_qc_option": "passed-only",
-        "extract_from_ramp": False,
-        "amp_tolerance": 2.,
-        "additional_fvs": ["subthresh_rebound"],
-        "needed_amplitudes": [0, 20],
-        "run_parallel": False,
-    })
+    args = flex.CollectFeatureVectorParameters().load(
+        {
+            "specimen_id_file": specimen_id_file,
+            "nwb_path_file": str(nwb_path_file),
+            "sweep_qc_record_file": str(qc_file),
+            "manual_fail_sweep_file": str(manual_fail_file),
+            "output_dir": str(tmp_path),
+            "output_code": "MAIN",
+            "sweep_qc_option": "passed-only",
+            "extract_from_ramp": False,
+            "amp_tolerance": 2.0,
+            "additional_fvs": ["subthresh_rebound"],
+            "needed_amplitudes": [0, 20],
+            "run_parallel": False,
+        }
+    )
     flex.main(args)
 
     assert captured_run["specimen_ids"] == [SPECIMEN_A, SPECIMEN_B]
     assert captured_run["file_list"] == FILE_LIST
     assert captured_run["sweep_qc_record_df"]["tag_name"].tolist() == [
-        "None", "Vm delta out of range"]
+        "None",
+        "Vm delta out of range",
+    ]
     assert captured_run["sweep_qc_record_df"]["sweep_number"].tolist() == [10, 11]
     assert captured_run["manual_fail_sweep_dict"] == {
-        SPECIMEN_A: [5, 7], SPECIMEN_B: [9]}
+        SPECIMEN_A: [5, 7],
+        SPECIMEN_B: [9],
+    }
     assert captured_run["output_dir"] == str(tmp_path)
     assert captured_run["output_code"] == "MAIN"
     assert captured_run["sweep_qc_option"] == "passed-only"
     assert captured_run["extract_from_ramp"] is False
-    assert captured_run["amp_tolerance"] == 2.
+    assert captured_run["amp_tolerance"] == 2.0
     assert captured_run["additional_fvs"] == ["subthresh_rebound"]
     assert captured_run["needed_amplitudes"] == [0, 20]
     assert captured_run["run_parallel"] is False
@@ -610,8 +679,9 @@ def test_main_with_input_files(tmp_path, specimen_id_file, captured_run, monkeyp
     assert captured_run["ap_waveforms"] == DEFAULT_AP_WAVEFORMS
 
 
-def test_main_queries_lims_when_files_not_given(tmp_path, specimen_id_file,
-                                                captured_run, monkeypatch):
+def test_main_queries_lims_when_files_not_given(
+    tmp_path, specimen_id_file, captured_run, monkeypatch
+):
     lims_calls = {}
 
     def fake_nwb_paths(ids):
@@ -621,45 +691,70 @@ def test_main_queries_lims_when_files_not_given(tmp_path, specimen_id_file,
     def fake_sweep_states(ids):
         lims_calls["qc"] = ids
         return [
-            {"specimen_id": SPECIMEN_A, "sweep_number": 1,
-             "workflow_state": "auto_passed", "tag_name": None},
-            {"specimen_id": SPECIMEN_B, "sweep_number": 2,
-             "workflow_state": "auto_failed", "tag_name": "Vm delta out of range"},
+            {
+                "specimen_id": SPECIMEN_A,
+                "sweep_number": 1,
+                "workflow_state": "auto_passed",
+                "tag_name": None,
+            },
+            {
+                "specimen_id": SPECIMEN_B,
+                "sweep_number": 2,
+                "workflow_state": "auto_failed",
+                "tag_name": "Vm delta out of range",
+            },
         ]
 
     monkeypatch.setattr(flex.lq, "get_nwb_file_paths_for_specimen_ids", fake_nwb_paths)
-    monkeypatch.setattr(flex.lq, "get_sweep_states_and_tags_for_specimens", fake_sweep_states)
+    monkeypatch.setattr(
+        flex.lq, "get_sweep_states_and_tags_for_specimens", fake_sweep_states
+    )
 
-    args = flex.CollectFeatureVectorParameters().load({
-        "specimen_id_file": specimen_id_file,
-        "output_dir": str(tmp_path),
-    })
+    args = flex.CollectFeatureVectorParameters().load(
+        {
+            "specimen_id_file": specimen_id_file,
+            "output_dir": str(tmp_path),
+        }
+    )
     flex.main(args)
 
-    assert lims_calls == {"nwb": [SPECIMEN_A, SPECIMEN_B], "qc": [SPECIMEN_A, SPECIMEN_B]}
+    assert lims_calls == {
+        "nwb": [SPECIMEN_A, SPECIMEN_B],
+        "qc": [SPECIMEN_A, SPECIMEN_B],
+    }
     assert captured_run["file_list"] == FILE_LIST
     assert captured_run["sweep_qc_record_df"]["tag_name"].tolist() == [
-        "None", "Vm delta out of range"]
+        "None",
+        "Vm delta out of range",
+    ]
     assert captured_run["manual_fail_sweep_dict"] is None
 
 
 def test_main_single_specimen_id(tmp_path, captured_run, monkeypatch):
-    monkeypatch.setattr(flex.lq, "get_nwb_file_paths_for_specimen_ids", lambda ids: FILE_LIST)
-    monkeypatch.setattr(flex.lq, "get_sweep_states_and_tags_for_specimens",
-                        lambda ids: pd.DataFrame(columns=QC_COLUMNS))
+    monkeypatch.setattr(
+        flex.lq, "get_nwb_file_paths_for_specimen_ids", lambda ids: FILE_LIST
+    )
+    monkeypatch.setattr(
+        flex.lq,
+        "get_sweep_states_and_tags_for_specimens",
+        lambda ids: pd.DataFrame(columns=QC_COLUMNS),
+    )
     id_file = tmp_path / "one_id.txt"
     id_file.write_text(f"{SPECIMEN_A}\n")
 
-    args = flex.CollectFeatureVectorParameters().load({
-        "specimen_id_file": str(id_file),
-        "output_dir": str(tmp_path),
-    })
+    args = flex.CollectFeatureVectorParameters().load(
+        {
+            "specimen_id_file": str(id_file),
+            "output_dir": str(tmp_path),
+        }
+    )
     flex.main(args)
 
     assert captured_run["specimen_ids"] == [SPECIMEN_A]
 
 
 # --- Command line ---
+
 
 def test_command_line_end_to_end(tmp_path):
     id_file = tmp_path / "specimen_ids.txt"
@@ -672,17 +767,30 @@ def test_command_line_end_to_end(tmp_path):
     output_dir.mkdir()
 
     completed = subprocess.run(
-        [sys.executable, "-m", "ipfx.bin.run_feature_vector_extraction_flex",
-         "--specimen_id_file", str(id_file),
-         "--nwb_path_file", str(nwb_path_file),
-         "--sweep_qc_record_file", str(qc_file),
-         "--output_dir", str(output_dir),
-         "--output_code", "CLI",
-         "--run_parallel", "False",
-         "--additional_fvs", "['subthresh_rebound']",
-         "--ap_waveforms.ramp.use", "False",
-         ],
-        capture_output=True, text=True, cwd=os.path.dirname(TESTS_DIR),
+        [
+            sys.executable,
+            "-m",
+            "ipfx.bin.run_feature_vector_extraction_flex",
+            "--specimen_id_file",
+            str(id_file),
+            "--nwb_path_file",
+            str(nwb_path_file),
+            "--sweep_qc_record_file",
+            str(qc_file),
+            "--output_dir",
+            str(output_dir),
+            "--output_code",
+            "CLI",
+            "--run_parallel",
+            "False",
+            "--additional_fvs",
+            "['subthresh_rebound']",
+            "--ap_waveforms.ramp.use",
+            "False",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=os.path.dirname(TESTS_DIR),
     )
     assert completed.returncode == 0, completed.stderr
 

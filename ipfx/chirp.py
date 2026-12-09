@@ -18,9 +18,7 @@ def extract_chirp_feature_vector(data_set, chirp_sweep_numbers):
 
     # Average the amplitudes and phases from the different stimulus types
     arr_list = [r["chirp"] for r in features_list]
-    features = {
-        "chirp": np.vstack(arr_list).mean(axis=0)
-    }
+    features = {"chirp": np.vstack(arr_list).mean(axis=0)}
 
     return features
 
@@ -37,10 +35,11 @@ def divide_chirps_by_stimulus(sweep_set):
     return [SweepSet(chirp_sets[k]) for k in chirp_sets]
 
 
-def feature_vectors_chirp(chirp_sweeps, min_freq=0.2, max_freq=40.):
+def feature_vectors_chirp(chirp_sweeps, min_freq=0.2, max_freq=40.0):
     result = {}
     amp, phase, freq = chirp_amp_phase(
-        chirp_sweeps, min_freq=min_freq, max_freq=max_freq)
+        chirp_sweeps, min_freq=min_freq, max_freq=max_freq
+    )
     if amp is None:
         return None
 
@@ -48,9 +47,10 @@ def feature_vectors_chirp(chirp_sweeps, min_freq=0.2, max_freq=40.):
     return result
 
 
-def chirp_amp_phase(sweep_set, start=0.6, end=20.6, down_rate=2000,
-        min_freq=0.2, max_freq=40.):
-    """ Calculate amplitude and phase of chirp responses
+def chirp_amp_phase(
+    sweep_set, start=0.6, end=20.6, down_rate=2000, min_freq=0.2, max_freq=40.0
+):
+    """Calculate amplitude and phase of chirp responses
 
     Parameters
     ----------
@@ -108,7 +108,7 @@ def chirp_amp_phase(sweep_set, start=0.6, end=20.6, down_rate=2000,
 
     N = len(ds_v[start_index:end_index])
     T = ds_t[1] - ds_t[0]
-    xf = np.linspace(0.0, 1.0/(2.0*T), N//2)
+    xf = np.linspace(0.0, 1.0 / (2.0 * T), N // 2)
 
     v_fft = fftpack.fft(ds_v[start_index:end_index])
     i_fft = fftpack.fft(ds_i[start_index:end_index])
@@ -116,14 +116,14 @@ def chirp_amp_phase(sweep_set, start=0.6, end=20.6, down_rate=2000,
     R = np.real(Z)
     X = np.imag(Z)
 
-    resistance = np.abs(Z)[0:N//2]
-    reactance = np.arctan(X / R)[0:N//2]
+    resistance = np.abs(Z)[0 : N // 2]
+    reactance = np.arctan(X / R)[0 : N // 2]
 
     low_ind = tsu.find_time_index(xf, min_freq)
     high_ind = tsu.find_time_index(xf, max_freq)
 
-    return resistance[low_ind:high_ind], reactance[low_ind:high_ind], xf[low_ind:high_ind]
-
-
-
-
+    return (
+        resistance[low_ind:high_ind],
+        reactance[low_ind:high_ind],
+        xf[low_ind:high_ind],
+    )

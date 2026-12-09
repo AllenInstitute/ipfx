@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import logging
 import os
 import json
@@ -30,12 +31,14 @@ class StartEndDurationSchema(ags.schemas.DefaultSchema):
 
 
 class ExtendDurationSchema(ags.schemas.DefaultSchema):
-    step_subthresh = ags.fields.Nested(StartEndDurationSchema,
+    step_subthresh = ags.fields.Nested(
+        StartEndDurationSchema,
         required=True,
         default={"before": 0.2, "after": 0.2},
         description="parameters for extending duration around step subthreshold analysis",
     )
-    subthresh_norm = ags.fields.Nested(StartEndDurationSchema,
+    subthresh_norm = ags.fields.Nested(
+        StartEndDurationSchema,
         required=True,
         default={"before": 0.2, "after": 0.2},
         description="parameters for extending duration around normalized subthreshold analysis",
@@ -54,15 +57,18 @@ class ApWaveformSchema(ags.schemas.DefaultSchema):
 
 
 class ApWaveformForStimuliSchema(ags.schemas.DefaultSchema):
-    ssq = ags.fields.Nested(ApWaveformSchema,
+    ssq = ags.fields.Nested(
+        ApWaveformSchema,
         default={},
         description="analysis parameters for short square AP waveform",
     )
-    lsq = ags.fields.Nested(ApWaveformSchema,
+    lsq = ags.fields.Nested(
+        ApWaveformSchema,
         default={},
         description="analysis parameters for long square AP waveform",
     )
-    ramp = ags.fields.Nested(ApWaveformSchema,
+    ramp = ags.fields.Nested(
+        ApWaveformSchema,
         default={},
         description="analysis parameters for ramp AP waveform",
     )
@@ -70,25 +76,27 @@ class ApWaveformForStimuliSchema(ags.schemas.DefaultSchema):
 
 class CollectFeatureVectorParameters(ags.ArgSchema):
     output_dir = ags.fields.OutputDir(
-        description="Destination directory for output files",
-        default="."
+        description="Destination directory for output files", default="."
     )
     output_code = ags.fields.String(
-        description="Code used for naming of output files",
-        default="test"
+        description="Code used for naming of output files", default="test"
     )
     specimen_id_file = ags.fields.InputFile(
         description=("Input file of specimen IDs (one per line)"),
     )
     nwb_path_file = ags.fields.InputFile(
-        description=("JSON file with paths to each specimen's NWB file - "
-            "if not supplied, LIMS will be queried for them"),
+        description=(
+            "JSON file with paths to each specimen's NWB file - "
+            "if not supplied, LIMS will be queried for them"
+        ),
         default=None,
         allow_none=True,
     )
     sweep_qc_record_file = ags.fields.InputFile(
-        description=("File with sweep QC status and tags - "
-            "if not supplied, LIMS will be queried for them"),
+        description=(
+            "File with sweep QC status and tags - "
+            "if not supplied, LIMS will be queried for them"
+        ),
         default=None,
         allow_none=True,
     )
@@ -98,7 +106,8 @@ class CollectFeatureVectorParameters(ags.ArgSchema):
         allow_none=True,
     )
     sweep_qc_option = ags.fields.String(
-        description=("Sweep-level QC option - "
+        description=(
+            "Sweep-level QC option - "
             "'none': use all sweeps; "
             "'passed-only': check passed status with LIMS and "
             "only used passed sweeps "
@@ -107,8 +116,8 @@ class CollectFeatureVectorParameters(ags.ArgSchema):
             "'passed-except-delta-vm-and-rms': check status with LIMS and "
             "use passed sweeps and sweeps where only failure criterion is delta_vm,"
             "but also re-calculate RMS values with current code"
-            ),
-        default='none'
+        ),
+        default="none",
     )
     extract_from_ramp = ags.fields.Boolean(
         description="whether to run analysis on ramp sweep",
@@ -116,32 +125,30 @@ class CollectFeatureVectorParameters(ags.ArgSchema):
     )
     amp_tolerance = ags.fields.Float(
         description="how much deviation from expected stimulus amplitudes is acceptable (in pA)",
-        default=4.
+        default=4.0,
     )
-    additional_fvs = ags.fields.List(ags.fields.String,
+    additional_fvs = ags.fields.List(
+        ags.fields.String,
         allow_none=True,
         default=[],
         cli_as_single_argument=True,
     )
-    extend_durations = ags.fields.Nested(ExtendDurationSchema,
+    extend_durations = ags.fields.Nested(
+        ExtendDurationSchema,
         description="parameters for extending time windows for analyses",
         default={},
     )
-    ap_waveforms = ags.fields.Nested(ApWaveformForStimuliSchema,
+    ap_waveforms = ags.fields.Nested(
+        ApWaveformForStimuliSchema,
         default={},
         description="parameters for AP waveform analysis",
     )
     needed_amplitudes = ags.fields.List(
-        ags.fields.Integer,
-        allow_none=True,
-        default=None,
-        cli_as_single_argument=True
+        ags.fields.Integer, allow_none=True, default=None, cli_as_single_argument=True
     )
     run_parallel = ags.fields.Boolean(
-        description="boolean - use multiprocessing",
-        default=True
+        description="boolean - use multiprocessing", default=True
     )
-
 
 
 def data_for_specimen_id(
@@ -155,7 +162,7 @@ def data_for_specimen_id(
     additional_fvs,
     target_sampling_rate=50000,
     needed_amplitudes=None,
-    amp_tolerance=0.,
+    amp_tolerance=0.0,
     manual_fail_sweeps=None,
 ):
     """
@@ -185,80 +192,153 @@ def data_for_specimen_id(
     try:
         data_set = create_ephys_data_set(nwb_file=file_list[specimen_id])
     except Exception as detail:
-        logging.warning("Exception when creating data set for specimen {:d}".format(specimen_id))
+        logging.warning(
+            "Exception when creating data set for specimen {:d}".format(specimen_id)
+        )
         logging.warning(detail)
-        return {"error": {"type": "data_set", "details": traceback.format_exc(limit=None)}, "specimen_id": specimen_id}
+        return {
+            "error": {"type": "data_set", "details": traceback.format_exc(limit=None)},
+            "specimen_id": specimen_id,
+        }
 
     # Identify and preprocess long square sweeps
     try:
-        lsq_sweep_numbers = su.categorize_iclamp_sweeps(data_set,
-            data_set.ontology.long_square_names, sweep_qc_option=sweep_qc_option,
-            specimen_id=specimen_id, sweep_qc_record=sweep_qc_record)
+        lsq_sweep_numbers = su.categorize_iclamp_sweeps(
+            data_set,
+            data_set.ontology.long_square_names,
+            sweep_qc_option=sweep_qc_option,
+            specimen_id=specimen_id,
+            sweep_qc_record=sweep_qc_record,
+        )
 
         if manual_fail_sweeps is not None and specimen_id in manual_fail_sweeps:
-            lsq_sweep_numbers = np.array([sn for sn in lsq_sweep_numbers if sn not in manual_fail_sweeps[specimen_id]])
+            lsq_sweep_numbers = np.array(
+                [
+                    sn
+                    for sn in lsq_sweep_numbers
+                    if sn not in manual_fail_sweeps[specimen_id]
+                ]
+            )
 
-        (lsq_sweeps,
-        lsq_features,
-        _,
-        lsq_stim_timing) = su.preprocess_long_square_sweeps(data_set, lsq_sweep_numbers)
+        (lsq_sweeps, lsq_features, _, lsq_stim_timing) = (
+            su.preprocess_long_square_sweeps(data_set, lsq_sweep_numbers)
+        )
 
         # Create stimulus timing dictionary keyed on sweep number
-        lsq_stim_timing_dict = {lsq_sweeps.sweeps[i].sweep_number: lsq_stim_timing[i]
-            for i in range(len(lsq_stim_timing))}
+        lsq_stim_timing_dict = {
+            lsq_sweeps.sweeps[i].sweep_number: lsq_stim_timing[i]
+            for i in range(len(lsq_stim_timing))
+        }
     except Exception as detail:
-        logging.warning("Exception when preprocessing long square sweeps from specimen {:d}".format(specimen_id))
+        logging.warning(
+            "Exception when preprocessing long square sweeps from specimen {:d}".format(
+                specimen_id
+            )
+        )
         logging.warning(detail)
-        return {"error": {"type": "sweep_table", "details": traceback.format_exc(limit=None)}, "specimen_id": specimen_id}
-
+        return {
+            "error": {
+                "type": "sweep_table",
+                "details": traceback.format_exc(limit=None),
+            },
+            "specimen_id": specimen_id,
+        }
 
     # Identify and preprocess short square sweeps
     try:
-        ssq_sweep_numbers = su.categorize_iclamp_sweeps(data_set,
-            data_set.ontology.short_square_names, sweep_qc_option=sweep_qc_option,
-            specimen_id=specimen_id, sweep_qc_record=sweep_qc_record)
+        ssq_sweep_numbers = su.categorize_iclamp_sweeps(
+            data_set,
+            data_set.ontology.short_square_names,
+            sweep_qc_option=sweep_qc_option,
+            specimen_id=specimen_id,
+            sweep_qc_record=sweep_qc_record,
+        )
 
         if manual_fail_sweeps is not None and specimen_id in manual_fail_sweeps:
-            ssq_sweep_numbers = np.array([sn for sn in ssq_sweep_numbers if sn not in manual_fail_sweeps[specimen_id]])
+            ssq_sweep_numbers = np.array(
+                [
+                    sn
+                    for sn in ssq_sweep_numbers
+                    if sn not in manual_fail_sweeps[specimen_id]
+                ]
+            )
 
-        ssq_sweeps, ssq_features, _ = su.preprocess_short_square_sweeps(data_set,
-            ssq_sweep_numbers)
+        ssq_sweeps, ssq_features, _ = su.preprocess_short_square_sweeps(
+            data_set, ssq_sweep_numbers
+        )
     except Exception as detail:
-        logging.warning("Exception when preprocessing short square sweeps from specimen {:d}".format(specimen_id))
+        logging.warning(
+            "Exception when preprocessing short square sweeps from specimen {:d}".format(
+                specimen_id
+            )
+        )
         logging.warning(detail)
-        return {"error": {"type": "sweep_table", "details": traceback.format_exc(limit=None)}, "specimen_id": specimen_id}
+        return {
+            "error": {
+                "type": "sweep_table",
+                "details": traceback.format_exc(limit=None),
+            },
+            "specimen_id": specimen_id,
+        }
 
     # Identify and preprocess ramp sweeps
     if extract_from_ramp:
         logging.debug("Identifying and processing ramp sweeps")
         try:
-            ramp_sweep_numbers = su.categorize_iclamp_sweeps(data_set,
-                data_set.ontology.ramp_names, sweep_qc_option=sweep_qc_option,
-                specimen_id=specimen_id, sweep_qc_record=sweep_qc_record)
+            ramp_sweep_numbers = su.categorize_iclamp_sweeps(
+                data_set,
+                data_set.ontology.ramp_names,
+                sweep_qc_option=sweep_qc_option,
+                specimen_id=specimen_id,
+                sweep_qc_record=sweep_qc_record,
+            )
             if manual_fail_sweeps is not None and specimen_id in manual_fail_sweeps:
-                ramp_sweep_numbers = np.array([sn for sn in ramp_sweep_numbers if sn not in manual_fail_sweeps[specimen_id]])
-            ramp_sweeps, ramp_features, _ = su.preprocess_ramp_sweeps(data_set,
-                ramp_sweep_numbers)
+                ramp_sweep_numbers = np.array(
+                    [
+                        sn
+                        for sn in ramp_sweep_numbers
+                        if sn not in manual_fail_sweeps[specimen_id]
+                    ]
+                )
+            ramp_sweeps, ramp_features, _ = su.preprocess_ramp_sweeps(
+                data_set, ramp_sweep_numbers
+            )
         except Exception as detail:
-            logging.warning("Exception when preprocessing ramp sweeps from specimen {:d}".format(specimen_id))
+            logging.warning(
+                "Exception when preprocessing ramp sweeps from specimen {:d}".format(
+                    specimen_id
+                )
+            )
             logging.warning(detail)
-            return {"error": {"type": "sweep_table", "details": traceback.format_exc(limit=None)}, "specimen_id": specimen_id}
+            return {
+                "error": {
+                    "type": "sweep_table",
+                    "details": traceback.format_exc(limit=None),
+                },
+                "specimen_id": specimen_id,
+            }
 
     # Calculate desired feature vectors
-    result = {"id": [specimen_id]} # list because of how the results are accumulated for output
+    result = {
+        "id": [specimen_id]
+    }  # list because of how the results are accumulated for output
 
     try:
-        (subthresh_hyperpol_dict,
-        hyperpol_deflect_dict) = fv.identify_subthreshold_hyperpol_with_amplitudes(lsq_features,
-            lsq_sweeps)
+        (subthresh_hyperpol_dict, hyperpol_deflect_dict) = (
+            fv.identify_subthreshold_hyperpol_with_amplitudes(lsq_features, lsq_sweeps)
+        )
         target_amps_for_step_subthresh = [-90, -70, -50, -30, -10]
         result["step_subthresh"] = fv.step_subthreshold(
-            subthresh_hyperpol_dict, target_amps_for_step_subthresh,
-            lsq_stim_timing_dict, amp_tolerance=amp_tolerance,
+            subthresh_hyperpol_dict,
+            target_amps_for_step_subthresh,
+            lsq_stim_timing_dict,
+            amp_tolerance=amp_tolerance,
             extend_duration_before=extend_durations["step_subthresh"]["before"],
             extend_duration_after=extend_durations["step_subthresh"]["after"],
         )
-        result["subthresh_norm"] = fv.subthresh_norm(subthresh_hyperpol_dict, hyperpol_deflect_dict,
+        result["subthresh_norm"] = fv.subthresh_norm(
+            subthresh_hyperpol_dict,
+            hyperpol_deflect_dict,
             lsq_stim_timing_dict,
             extend_duration_before=extend_durations["subthresh_norm"]["before"],
             extend_duration_after=extend_durations["subthresh_norm"]["after"],
@@ -266,17 +346,22 @@ def data_for_specimen_id(
         if "subthresh_rebound" in additional_fvs:
             result["subthresh_rebound"] = fv.subthresh_rebound(
                 subthresh_hyperpol_dict,
-                lsq_stim_timing_dict, dur=0.3,
+                lsq_stim_timing_dict,
+                dur=0.3,
             )
 
-        (subthresh_depol_dict,
-        depol_deflect_dict) = fv.identify_subthreshold_depol_with_amplitudes(lsq_features,
-            lsq_sweeps)
-        result["subthresh_depol_norm"] = fv.subthresh_depol_norm(subthresh_depol_dict,
-            depol_deflect_dict, lsq_stim_timing_dict)
+        (subthresh_depol_dict, depol_deflect_dict) = (
+            fv.identify_subthreshold_depol_with_amplitudes(lsq_features, lsq_sweeps)
+        )
+        result["subthresh_depol_norm"] = fv.subthresh_depol_norm(
+            subthresh_depol_dict, depol_deflect_dict, lsq_stim_timing_dict
+        )
         isi_sweep, isi_sweep_spike_info = fv.identify_sweep_for_isi_shape(
-            lsq_sweeps, lsq_features, lsq_stim_timing_dict)
-        result["isi_shape"] = fv.isi_shape(isi_sweep, isi_sweep_spike_info, lsq_stim_timing_dict)
+            lsq_sweeps, lsq_features, lsq_stim_timing_dict
+        )
+        result["isi_shape"] = fv.isi_shape(
+            isi_sweep, isi_sweep_spike_info, lsq_stim_timing_dict
+        )
 
         if result["isi_shape"] is None:
             # Failed to calculate a shape for the first value; try other sweeps
@@ -284,47 +369,66 @@ def data_for_specimen_id(
             while result["isi_shape"] is None:
                 exclude_sweeps_for_isi.append(isi_sweep.sweep_number)
                 isi_sweep, isi_sweep_spike_info = fv.identify_sweep_for_isi_shape(
-                    lsq_sweeps, lsq_features, lsq_stim_timing_dict, exclude_sweep_numbers=exclude_sweeps_for_isi)
-                result["isi_shape"] = fv.isi_shape(isi_sweep, isi_sweep_spike_info, lsq_stim_timing_dict)
-
+                    lsq_sweeps,
+                    lsq_features,
+                    lsq_stim_timing_dict,
+                    exclude_sweep_numbers=exclude_sweeps_for_isi,
+                )
+                result["isi_shape"] = fv.isi_shape(
+                    isi_sweep, isi_sweep_spike_info, lsq_stim_timing_dict
+                )
 
         # Calculate waveforms from each type of sweep - if multiple sweeps, use the earliest
         ap_v_list = []
         ap_dv_list = []
 
         if ap_waveforms["ssq"]["use"]:
-            spiking_ssq_sweep_list = [ssq_sweeps.sweeps[swp_ind]
-                for swp_ind in ssq_features["common_amp_sweeps"].index]
-            spiking_ssq_info_list = [ssq_features["spikes_set"][swp_ind]
-                for swp_ind in ssq_features["common_amp_sweeps"].index]
-            ssq_ap_v, ssq_ap_dv = fv.first_ap_vectors(spiking_ssq_sweep_list[:1],
+            spiking_ssq_sweep_list = [
+                ssq_sweeps.sweeps[swp_ind]
+                for swp_ind in ssq_features["common_amp_sweeps"].index
+            ]
+            spiking_ssq_info_list = [
+                ssq_features["spikes_set"][swp_ind]
+                for swp_ind in ssq_features["common_amp_sweeps"].index
+            ]
+            ssq_ap_v, ssq_ap_dv = fv.first_ap_vectors(
+                spiking_ssq_sweep_list[:1],
                 spiking_ssq_info_list[:1],
                 target_sampling_rate=target_sampling_rate,
                 window_length=ap_waveforms["ssq"]["duration"],
-                skip_clipped=True)
+                skip_clipped=True,
+            )
             ap_v_list.append(ssq_ap_v)
             ap_dv_list.append(ssq_ap_dv)
 
         if ap_waveforms["lsq"]["use"]:
             rheo_ind = lsq_features["rheobase_sweep"].name
             sweep = lsq_sweeps.sweeps[rheo_ind]
-            lsq_ap_v, lsq_ap_dv = fv.first_ap_vectors([sweep],
+            lsq_ap_v, lsq_ap_dv = fv.first_ap_vectors(
+                [sweep],
                 [lsq_features["spikes_set"][rheo_ind]],
                 target_sampling_rate=target_sampling_rate,
-                window_length=ap_waveforms["lsq"]["duration"])
+                window_length=ap_waveforms["lsq"]["duration"],
+            )
             ap_v_list.append(lsq_ap_v)
             ap_dv_list.append(lsq_ap_dv)
 
         if extract_from_ramp and ap_waveforms["ramp"]["use"]:
-            spiking_ramp_sweep_list = [ramp_sweeps.sweeps[swp_ind]
-                for swp_ind in ramp_features["spiking_sweeps"].index]
-            spiking_ramp_info_list = [ramp_features["spikes_set"][swp_ind]
-                for swp_ind in ramp_features["spiking_sweeps"].index]
-            ramp_ap_v, ramp_ap_dv = fv.first_ap_vectors(spiking_ramp_sweep_list[:1],
+            spiking_ramp_sweep_list = [
+                ramp_sweeps.sweeps[swp_ind]
+                for swp_ind in ramp_features["spiking_sweeps"].index
+            ]
+            spiking_ramp_info_list = [
+                ramp_features["spikes_set"][swp_ind]
+                for swp_ind in ramp_features["spiking_sweeps"].index
+            ]
+            ramp_ap_v, ramp_ap_dv = fv.first_ap_vectors(
+                spiking_ramp_sweep_list[:1],
                 spiking_ramp_info_list[:1],
                 target_sampling_rate=target_sampling_rate,
                 window_length=ap_waveforms["ramp"]["duration"],
-                skip_clipped=True)
+                skip_clipped=True,
+            )
             ap_v_list.append(ramp_ap_v)
             ap_dv_list.append(ramp_ap_dv)
 
@@ -339,18 +443,30 @@ def data_for_specimen_id(
             sweep_numbers=[swp.sweep_number for swp in lsq_sweeps.sweeps],
             shift=None,
             amp_tolerance=amp_tolerance,
-            needed_amplitudes=needed_amplitudes
+            needed_amplitudes=needed_amplitudes,
         )
 
-        supra_lsq_stim_timing_list = [lsq_stim_timing_dict[sn] if sn is not None else None for sn in supra_sweep_numbers]
+        supra_lsq_stim_timing_list = [
+            lsq_stim_timing_dict[sn] if sn is not None else None
+            for sn in supra_sweep_numbers
+        ]
 
-        actual_amps = [int(a) for a, si in zip(target_amplitudes, supra_info_list) if si is not None]
+        actual_amps = [
+            int(a)
+            for a, si in zip(target_amplitudes, supra_info_list)
+            if si is not None
+        ]
         actual_rheobase_i = int(lsq_features["rheobase_i"])
 
-        result["long_squares_data_info"] = {"rheobase_i": actual_rheobase_i, "amplitudes_with_data": actual_amps}
+        result["long_squares_data_info"] = {
+            "rheobase_i": actual_rheobase_i,
+            "amplitudes_with_data": actual_amps,
+        }
 
         result["psth"] = fv.psth_vector(supra_info_list, supra_lsq_stim_timing_list)
-        result["inst_freq"] = fv.inst_freq_vector(supra_info_list, supra_lsq_stim_timing_list)
+        result["inst_freq"] = fv.inst_freq_vector(
+            supra_info_list, supra_lsq_stim_timing_list
+        )
 
         spike_feature_list = [
             "upstroke_downstroke_ratio",
@@ -360,12 +476,19 @@ def data_for_specimen_id(
             "width",
         ]
         for feature in spike_feature_list:
-            result["spiking_" + feature] = fv.spike_feature_vector(feature,
-                supra_info_list, supra_lsq_stim_timing_list)
+            result["spiking_" + feature] = fv.spike_feature_vector(
+                feature, supra_info_list, supra_lsq_stim_timing_list
+            )
     except Exception as detail:
         logging.warning("Exception when processing specimen {:d}".format(specimen_id))
         logging.warning(detail)
-        return {"error": {"type": "processing", "details": traceback.format_exc(limit=None)}, "specimen_id": specimen_id}
+        return {
+            "error": {
+                "type": "processing",
+                "details": traceback.format_exc(limit=None),
+            },
+            "specimen_id": specimen_id,
+        }
 
     logging.info(f"Successfully processed {specimen_id}")
 
@@ -377,40 +500,44 @@ def data_for_specimen_id(
 
 
 def run_feature_vector_extraction(
-        specimen_ids,
-        output_dir,
-        output_code,
-        sweep_qc_option,
-        file_list,
-        sweep_qc_record_df,
-        manual_fail_sweep_dict,
-        extract_from_ramp,
-        amp_tolerance,
-        additional_fvs,
-        extend_durations,
-        ap_waveforms,
-        needed_amplitudes,
-        run_parallel=True,
-    ):
+    specimen_ids,
+    output_dir,
+    output_code,
+    sweep_qc_option,
+    file_list,
+    sweep_qc_record_df,
+    manual_fail_sweep_dict,
+    extract_from_ramp,
+    amp_tolerance,
+    additional_fvs,
+    extend_durations,
+    ap_waveforms,
+    needed_amplitudes,
+    run_parallel=True,
+):
     """
     Extract feature vectors from a list of cells and save results
     """
 
-    get_data_partial = partial(data_for_specimen_id,
-                               sweep_qc_option=sweep_qc_option,
-                               needed_amplitudes=needed_amplitudes,
-                               amp_tolerance=amp_tolerance,
-                               ap_waveforms=ap_waveforms,
-                               extend_durations=extend_durations,
-                               extract_from_ramp=extract_from_ramp,
-                               additional_fvs=additional_fvs,
-                               file_list=file_list,
-                               sweep_qc_record=sweep_qc_record_df,
-                               manual_fail_sweeps=manual_fail_sweep_dict)
+    get_data_partial = partial(
+        data_for_specimen_id,
+        sweep_qc_option=sweep_qc_option,
+        needed_amplitudes=needed_amplitudes,
+        amp_tolerance=amp_tolerance,
+        ap_waveforms=ap_waveforms,
+        extend_durations=extend_durations,
+        extract_from_ramp=extract_from_ramp,
+        additional_fvs=additional_fvs,
+        file_list=file_list,
+        sweep_qc_record=sweep_qc_record_df,
+        manual_fail_sweeps=manual_fail_sweep_dict,
+    )
 
     logging.info("Number of specimens to process: {:d}".format(len(specimen_ids)))
     if run_parallel:
-        with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 1) - 1)) as executor:
+        with ProcessPoolExecutor(
+            max_workers=max(1, (os.cpu_count() or 1) - 1)
+        ) as executor:
             results = executor.map(get_data_partial, specimen_ids)
     else:
         results = map(get_data_partial, specimen_ids)
@@ -425,13 +552,19 @@ def run_feature_vector_extraction(
 
     logging.info("Finished with {:d} processed specimens".format(len(used_ids)))
 
-    results_dict = su.organize_results(used_ids, results, skip_keys=["long_squares_data_info"])
+    results_dict = su.organize_results(
+        used_ids, results, skip_keys=["long_squares_data_info"]
+    )
 
     su.save_results_to_h5(used_ids, results_dict, output_dir, output_code)
 
-    amp_file_name = os.path.join(output_dir, "fv_amplitudes_with_data_{}.json".format(output_code))
+    amp_file_name = os.path.join(
+        output_dir, "fv_amplitudes_with_data_{}.json".format(output_code)
+    )
 
-    amp_info = {spec_id: r["long_squares_data_info"] for spec_id, r in zip(used_ids, results)}
+    amp_info = {
+        spec_id: r["long_squares_data_info"] for spec_id, r in zip(used_ids, results)
+    }
 
     with open(amp_file_name, "w") as f:
         json.dump(amp_info, f)
@@ -466,7 +599,9 @@ def main(args):
         manual_fail_df = pd.read_csv(manual_fail_sweep_file)
         manual_fail_sweep_dict = {}
         for specimen_id in manual_fail_df.specimen_id.unique():
-            sweeps_for_specimen = manual_fail_df.loc[manual_fail_df.specimen_id == specimen_id, "sweep_number"].tolist()
+            sweeps_for_specimen = manual_fail_df.loc[
+                manual_fail_df.specimen_id == specimen_id, "sweep_number"
+            ].tolist()
             manual_fail_sweep_dict[specimen_id] = sweeps_for_specimen
     else:
         manual_fail_sweep_dict = None
@@ -487,6 +622,7 @@ def main(args):
         needed_amplitudes=args["needed_amplitudes"],
         run_parallel=args["run_parallel"],
     )
+
 
 if __name__ == "__main__":
     module = ags.ArgSchemaParser(schema_type=CollectFeatureVectorParameters)

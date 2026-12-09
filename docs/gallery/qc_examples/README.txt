@@ -2,6 +2,3 @@
 
 Quality Control
 ---------------
-
-
-

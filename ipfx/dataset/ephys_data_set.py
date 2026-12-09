@@ -1,6 +1,4 @@
-from typing import (
-    Optional, List, Dict, Tuple, Collection, Sequence, Union
-)
+from typing import Optional, List, Dict, Tuple, Collection, Sequence, Union
 import logging
 from collections import defaultdict
 import copy as cp
@@ -15,21 +13,21 @@ from ipfx.sweep import Sweep, SweepSet
 
 
 class EphysDataSet(object):
+    STIMULUS_UNITS = "stimulus_units"
+    STIMULUS_CODE = "stimulus_code"
+    STIMULUS_AMPLITUDE = "stimulus_amplitude"
+    STIMULUS_NAME = "stimulus_name"
+    SWEEP_NUMBER = "sweep_number"
+    CLAMP_MODE = "clamp_mode"
 
-    STIMULUS_UNITS = 'stimulus_units'
-    STIMULUS_CODE = 'stimulus_code'
-    STIMULUS_AMPLITUDE = 'stimulus_amplitude'
-    STIMULUS_NAME = 'stimulus_name'
-    SWEEP_NUMBER = 'sweep_number'
-    CLAMP_MODE = 'clamp_mode'
-
-    COLUMN_NAMES = [STIMULUS_UNITS,
-                    STIMULUS_CODE,
-                    STIMULUS_AMPLITUDE,
-                    STIMULUS_NAME,
-                    CLAMP_MODE,
-                    SWEEP_NUMBER,
-                    ]
+    COLUMN_NAMES = [
+        STIMULUS_UNITS,
+        STIMULUS_CODE,
+        STIMULUS_AMPLITUDE,
+        STIMULUS_NAME,
+        CLAMP_MODE,
+        SWEEP_NUMBER,
+    ]
 
     VOLTAGE_CLAMP = "VoltageClamp"
     CURRENT_CLAMP = "CurrentClamp"
@@ -80,9 +78,7 @@ class EphysDataSet(object):
             del self._sweep_table
 
     def __init__(
-            self,
-            data: EphysDataInterface,
-            sweep_info: Optional[List[Dict]] = None
+        self, data: EphysDataInterface, sweep_info: Optional[List[Dict]] = None
     ):
         """EphysDataSet is the preferred interface for running analyses or
         pipeline code.
@@ -112,14 +108,13 @@ class EphysDataSet(object):
         for sweep_number in self._data.sweep_numbers:
             code = self.get_stimulus_code(sweep_number)
             stimulus_counters[code] += 1
-            self._stimulus_repeat_lookup[sweep_number] = \
-                stimulus_counters[code]
+            self._stimulus_repeat_lookup[sweep_number] = stimulus_counters[code]
 
     def filtered_sweep_table(
-            self,
-            clamp_mode: Optional[str] = None,
-            stimuli: Optional[Collection[str]] = None,
-            stimuli_exclude: Optional[Collection[str]] = None,
+        self,
+        clamp_mode: Optional[str] = None,
+        stimuli: Optional[Collection[str]] = None,
+        stimuli_exclude: Optional[Collection[str]] = None,
     ) -> pd.DataFrame:
         """Utility for filtering the sweep table
 
@@ -141,9 +136,7 @@ class EphysDataSet(object):
 
         if stimuli:
             mask = st[self.STIMULUS_CODE].apply(
-                self.ontology.stimulus_has_any_tags,
-                args=(stimuli,),
-                tag_type="code"
+                self.ontology.stimulus_has_any_tags, args=(stimuli,), tag_type="code"
             )
             st = st[mask.astype(bool)]
 
@@ -151,16 +144,14 @@ class EphysDataSet(object):
             mask = ~st[self.STIMULUS_CODE].apply(
                 self.ontology.stimulus_has_any_tags,
                 args=(stimuli_exclude,),
-                tag_type="code"
+                tag_type="code",
             )
             st = st[mask.astype(bool)]
 
         return st
 
     def get_sweep_numbers(
-            self,
-            stimuli: Collection[str] = None,
-            clamp_mode: Optional[str] = None
+        self, stimuli: Collection[str] = None, clamp_mode: Optional[str] = None
     ) -> List[int]:
         """Return the integer identifier of all sweeps matching argued criteria
 
@@ -187,9 +178,7 @@ class EphysDataSet(object):
 
     @deprecated("call .get_sweep_numbers()[-1] instead")
     def get_sweep_number(
-            self,
-            stimuli: Collection[str],
-            clamp_mode: Optional[str] = None
+        self, stimuli: Collection[str], clamp_mode: Optional[str] = None
     ) -> int:
         """Convenience for getting the integer identifier of the temporally
         latest sweep matching argued criteria.
@@ -222,9 +211,7 @@ class EphysDataSet(object):
         sweep_data = self.get_sweep_data(sweep_number)
         sweep_metadata = self._data.get_sweep_metadata(sweep_number)
 
-        time = np.arange(
-            len(sweep_data["stimulus"])
-        ) / sweep_data["sampling_rate"]
+        time = np.arange(len(sweep_data["stimulus"])) / sweep_data["sampling_rate"]
 
         voltage, current = type(self)._voltage_current(
             sweep_data["stimulus"],
@@ -251,8 +238,7 @@ class EphysDataSet(object):
         return sweep
 
     def sweep_set(
-            self,
-            sweep_numbers: Union[Sequence[int], int, None] = None
+        self, sweep_numbers: Union[Sequence[int], int, None] = None
     ) -> SweepSet:
         """Construct a SweepSet object, which offers convenient access to an
         ordered collection of sweeps.
@@ -283,10 +269,7 @@ class EphysDataSet(object):
         -------
         a string, formatted like: "%Y-%m-%d %H:%M:%S" in local time
         """
-        return (
-            self._data.get_full_recording_date()
-                .strftime("%Y-%m-%d %H:%M:%S")
-        )
+        return self._data.get_full_recording_date().strftime("%Y-%m-%d %H:%M:%S")
 
     def get_sweep_data(self, sweep_number: int) -> Dict:
         """Obtain the recorded data for a given sweep.
@@ -377,11 +360,11 @@ class EphysDataSet(object):
 
     @classmethod
     def _voltage_current(
-            cls,
-            stimulus: np.ndarray,
-            response: np.ndarray,
-            clamp_mode: str,
-            enforce_equal_length: bool = True
+        cls,
+        stimulus: np.ndarray,
+        response: np.ndarray,
+        clamp_mode: str,
+        enforce_equal_length: bool = True,
     ) -> Tuple[np.array, np.array]:
         """Resolve the stimulus and response arrays from a sweep's data into
         voltage and current, using the clamp mode as a guide
@@ -417,10 +400,8 @@ class EphysDataSet(object):
 
         return voltage, current
 
-def _nan_trailing_zeros(
-        array: np.ndarray,
-        inplace: bool = False
-) -> np.ndarray:
+
+def _nan_trailing_zeros(array: np.ndarray, inplace: bool = False) -> np.ndarray:
     """If an array ends with one or more zeros, replace those zeros with
     np.nan
     """
@@ -432,5 +413,5 @@ def _nan_trailing_zeros(
     if len(nonzero) == 0 or nonzero[-1] + 1 >= len(array):
         return array
 
-    array[nonzero[-1] + 1:] = np.nan
+    array[nonzero[-1] + 1 :] = np.nan
     return array

@@ -41,6 +41,7 @@ from . import time_series_utils as tsu
 from . import spike_detector as spkd
 from . import error as er
 
+
 def find_widths(v, t, spike_indexes, peak_indexes, trough_indexes, clipped=None):
     """Find widths at half-height for spikes.
 
@@ -72,43 +73,84 @@ def find_widths(v, t, spike_indexes, peak_indexes, trough_indexes, clipped=None)
     use_indexes[clipped] = False
 
     heights = np.zeros_like(trough_indexes) * np.nan
-    heights[use_indexes] = v[peak_indexes[use_indexes]] - v[trough_indexes[use_indexes].astype(int)]
+    heights[use_indexes] = (
+        v[peak_indexes[use_indexes]] - v[trough_indexes[use_indexes].astype(int)]
+    )
 
     width_levels = np.zeros_like(trough_indexes) * np.nan
-    width_levels[use_indexes] = heights[use_indexes] / 2. + v[trough_indexes[use_indexes].astype(int)]
-
+    width_levels[use_indexes] = (
+        heights[use_indexes] / 2.0 + v[trough_indexes[use_indexes].astype(int)]
+    )
 
     thresh_to_peak_levels = np.zeros_like(trough_indexes) * np.nan
-    thresh_to_peak_levels[use_indexes] = (v[peak_indexes[use_indexes]] - v[spike_indexes[use_indexes]]) / 2. + v[spike_indexes[use_indexes]]
+    thresh_to_peak_levels[use_indexes] = (
+        v[peak_indexes[use_indexes]] - v[spike_indexes[use_indexes]]
+    ) / 2.0 + v[spike_indexes[use_indexes]]
 
     # Some spikes in burst may have deep trough but short height, so can't use same
     # definition for width
 
-    width_levels[width_levels < v[spike_indexes]] = thresh_to_peak_levels[width_levels < v[spike_indexes]]
+    width_levels[width_levels < v[spike_indexes]] = thresh_to_peak_levels[
+        width_levels < v[spike_indexes]
+    ]
 
     width_starts = np.zeros_like(trough_indexes) * np.nan
-    width_starts[use_indexes] = np.array([pk - np.flatnonzero(v[pk:spk:-1] <= wl)[0] if
-                    np.flatnonzero(v[pk:spk:-1] <= wl).size > 0 else np.nan for pk, spk, wl
-                    in zip(peak_indexes[use_indexes], spike_indexes[use_indexes], width_levels[use_indexes])])
+    width_starts[use_indexes] = np.array(
+        [
+            pk - np.flatnonzero(v[pk:spk:-1] <= wl)[0]
+            if np.flatnonzero(v[pk:spk:-1] <= wl).size > 0
+            else np.nan
+            for pk, spk, wl in zip(
+                peak_indexes[use_indexes],
+                spike_indexes[use_indexes],
+                width_levels[use_indexes],
+            )
+        ]
+    )
     width_ends = np.zeros_like(trough_indexes) * np.nan
 
-    width_ends[use_indexes] = np.array([pk + np.flatnonzero(v[pk:tr] <= wl)[0] if
-                    np.flatnonzero(v[pk:tr] <= wl).size > 0 else np.nan for pk, tr, wl
-                    in zip(peak_indexes[use_indexes], trough_indexes[use_indexes].astype(int), width_levels[use_indexes])])
+    width_ends[use_indexes] = np.array(
+        [
+            pk + np.flatnonzero(v[pk:tr] <= wl)[0]
+            if np.flatnonzero(v[pk:tr] <= wl).size > 0
+            else np.nan
+            for pk, tr, wl in zip(
+                peak_indexes[use_indexes],
+                trough_indexes[use_indexes].astype(int),
+                width_levels[use_indexes],
+            )
+        ]
+    )
 
     missing_widths = np.isnan(width_starts) | np.isnan(width_ends)
     widths = np.zeros_like(width_starts, dtype=np.float64)
-    widths[~missing_widths] = t[width_ends[~missing_widths].astype(int)] - \
-                              t[width_starts[~missing_widths].astype(int)]
+    widths[~missing_widths] = (
+        t[width_ends[~missing_widths].astype(int)]
+        - t[width_starts[~missing_widths].astype(int)]
+    )
     if any(missing_widths):
         widths[missing_widths] = np.nan
 
     return widths
 
 
-def analyze_trough_details(v, t, spike_indexes, peak_indexes, clipped=None, end=None, filter=10.,
-                           heavy_filter=1., term_frac=0.01, adp_thresh=0.5, tol=0.5,
-                           flat_interval=0.002, adp_max_delta_t=0.005, adp_max_delta_v=10., dvdt=None):
+def analyze_trough_details(
+    v,
+    t,
+    spike_indexes,
+    peak_indexes,
+    clipped=None,
+    end=None,
+    filter=10.0,
+    heavy_filter=1.0,
+    term_frac=0.01,
+    adp_thresh=0.5,
+    tol=0.5,
+    flat_interval=0.002,
+    adp_max_delta_t=0.005,
+    adp_max_delta_v=10.0,
+    dvdt=None,
+):
     """Analyze trough to determine if an ADP exists and whether the reset is a 'detour' or 'direct'
 
     Parameters
@@ -161,7 +203,9 @@ def analyze_trough_details(v, t, spike_indexes, peak_indexes, clipped=None, end=
     isi_types = []
 
     update_clipped = []
-    for peak, next_spk in zip(valid_peak_indexes, np.append(valid_spike_indexes[1:], end_index)):
+    for peak, next_spk in zip(
+        valid_peak_indexes, np.append(valid_spike_indexes[1:], end_index)
+    ):
         downstroke = dvdt[peak:next_spk].argmin() + peak
         target = term_frac * dvdt[downstroke]
 
@@ -192,10 +236,14 @@ def analyze_trough_details(v, t, spike_indexes, peak_indexes, clipped=None, end=
                 zero_return_vals = np.flatnonzero(dvdt_hvy[cross:next_spk] <= 0)
                 if zero_return_vals.size:
                     putative_adp_index = zero_return_vals[0] + cross
-                    min_index = v[putative_adp_index:next_spk].argmin() + putative_adp_index
-                    if (v[putative_adp_index] - v[min_index] >= tol and
-                            v[putative_adp_index] - v[terminated] <= adp_max_delta_v and
-                            t[putative_adp_index] - t[terminated] <= adp_max_delta_t):
+                    min_index = (
+                        v[putative_adp_index:next_spk].argmin() + putative_adp_index
+                    )
+                    if (
+                        v[putative_adp_index] - v[min_index] >= tol
+                        and v[putative_adp_index] - v[terminated] <= adp_max_delta_v
+                        and t[putative_adp_index] - t[terminated] <= adp_max_delta_t
+                    ):
                         adp_index = putative_adp_index
                         slow_phase_min_index = min_index
                         isi_type = "detour"
@@ -236,8 +284,8 @@ def analyze_trough_details(v, t, spike_indexes, peak_indexes, clipped=None, end=
     # magnitude of the difference will be less than in many of the erroneous
     # cases seen otherwise
 
-    output[2][-1] = np.nan # ADP
-    output[3][-1] = np.nan # slow trough
+    output[2][-1] = np.nan  # ADP
+    output[3][-1] = np.nan  # slow trough
 
     clipped[~clipped] = update_clipped
     return output, clipped
@@ -266,13 +314,15 @@ def fit_prespike_time_constant(t, v, start, spike_time, dv_limit=-0.001, tau_lim
     start_index = tsu.find_time_index(t, start)
     end_index = tsu.find_time_index(t, spike_time)
     if end_index <= start_index:
-        raise er.FeatureError("Start for pre-spike time constant fit cannot be after the spike time.")
+        raise er.FeatureError(
+            "Start for pre-spike time constant fit cannot be after the spike time."
+        )
 
     v_slice = v[start_index:end_index]
     t_slice = t[start_index:end_index]
 
     # Solve linear version with single exponential first to guess at the time constant
-    y0 = v_slice.max() + 5e-6 # set y0 slightly above v_slice maximum
+    y0 = v_slice.max() + 5e-6  # set y0 slightly above v_slice maximum
     y = -v_slice + y0
     y = np.log(y)
 
@@ -280,8 +330,11 @@ def fit_prespike_time_constant(t, v, start, spike_time, dv_limit=-0.001, tau_lim
 
     # End the fit interval if the voltage starts dropping
     new_end_indexes = np.flatnonzero(dy <= dv_limit)
-    cross_limit = 0.0005 # sec
-    if not new_end_indexes.size or t_slice[new_end_indexes[0]] - t_slice[0] < cross_limit:
+    cross_limit = 0.0005  # sec
+    if (
+        not new_end_indexes.size
+        or t_slice[new_end_indexes[0]] - t_slice[0] < cross_limit
+    ):
         # either never crosses or crosses too early
         new_end_index = len(v_slice)
     else:
@@ -292,7 +345,12 @@ def fit_prespike_time_constant(t, v, start, spike_time, dv_limit=-0.001, tau_lim
 
     dbl_exp_y0 = partial(_dbl_exp_fit, y0)
     try:
-        popt, pcov = curve_fit(dbl_exp_y0, t_slice - t_slice[0], v_slice, p0=(-A / 2.0, -1.0 / K, -A / 2.0, -1.0 / K))
+        popt, pcov = curve_fit(
+            dbl_exp_y0,
+            t_slice - t_slice[0],
+            v_slice,
+            p0=(-A / 2.0, -1.0 / K, -A / 2.0, -1.0 / K),
+        )
     except RuntimeError:
         # Fall back to single fit
         tau = -1.0 / K
@@ -307,7 +365,7 @@ def fit_prespike_time_constant(t, v, start, spike_time, dv_limit=-0.001, tau_lim
     # These are all empirical values
     if np.abs(faster_weight) > np.abs(slower_weight):
         tau = faster_tau
-    elif (slower_tau - faster_tau) / slower_tau <= 0.1: # close enough; just use slower
+    elif (slower_tau - faster_tau) / slower_tau <= 0.1:  # close enough; just use slower
         tau = slower_tau
     elif slower_tau > tau_limit and slower_weight / faster_weight < 2.0:
         tau = faster_tau
@@ -324,7 +382,9 @@ def _dbl_exp_fit(y0, x, A1, tau1, A2, tau2):
     return y0 + A1 * np.exp(-x / tau1) + A2 * np.exp(-x / tau2) + penalty
 
 
-def estimate_adjusted_detection_parameters(v_set, t_set, interval_start, interval_end, filter=10):
+def estimate_adjusted_detection_parameters(
+    v_set, t_set, interval_start, interval_end, filter=10
+):
     """
     Estimate adjusted values for spike detection by analyzing a period when the voltage
     changes quickly but passively (due to strong current stimulation), which can result
@@ -385,14 +445,16 @@ def estimate_adjusted_detection_parameters(v_set, t_set, interval_start, interva
 
     all_upstrokes = np.array([])
     for v, t, dv in zip(v_set, t_set, dv_set):
-        putative_spikes = spkd.detect_putative_spikes(v, t, dv_cutoff=new_dv_cutoff, filter=filter)
+        putative_spikes = spkd.detect_putative_spikes(
+            v, t, dv_cutoff=new_dv_cutoff, filter=filter
+        )
         peaks = spkd.find_peak_indexes(v, t, putative_spikes)
-        putative_spikes, peaks = spkd.filter_putative_spikes(v, t, putative_spikes, peaks, dvdt=dv, filter=filter)
+        putative_spikes, peaks = spkd.filter_putative_spikes(
+            v, t, putative_spikes, peaks, dvdt=dv, filter=filter
+        )
         upstrokes = spkd.find_upstroke_indexes(v, t, putative_spikes, peaks, dvdt=dv)
         if upstrokes.size:
             all_upstrokes = np.append(all_upstrokes, dv[upstrokes])
     new_thresh_frac = min_thresh / all_upstrokes.mean()
 
     return new_dv_cutoff, new_thresh_frac
-
-

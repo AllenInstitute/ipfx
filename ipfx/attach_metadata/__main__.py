@@ -1,11 +1,8 @@
-""" Executable for attaching metadata to an ICEPHYS NWB file (and other sinks)
-"""
+"""Executable for attaching metadata to an ICEPHYS NWB file (and other sinks)"""
 
 import logging
 import copy as cp
-from typing import (
-    List, Optional, Dict, Sequence, Type
-)
+from typing import List, Optional, Dict, Sequence, Type
 
 from argschema.argschema_parser import ArgSchemaParser
 
@@ -14,21 +11,21 @@ from ipfx.attach_metadata._schemas import InputParameters, OutputParameters
 
 
 def attach_metadata(
-        sinks: Dict[str, MetadataSink],
-        metadata: List[Dict],
+    sinks: Dict[str, MetadataSink],
+    metadata: List[Dict],
 ):
-    """Attaches metadata inplace to a collection of sinks. Metadata can be 
+    """Attaches metadata inplace to a collection of sinks. Metadata can be
     provided at the cell and sweep levels.
 
     Parameters
     ----------
-    sinks : Configured sinks for outputs. Will be modified by metadata 
+    sinks : Configured sinks for outputs. Will be modified by metadata
         attachment
     metadata : Each is a dictionary with the following fields
 
     Raises
     ------
-    ValueError : If a piece of metadata is argued to 
+    ValueError : If a piece of metadata is argued to
         an incompatible sink.
 
     """
@@ -38,25 +35,25 @@ def attach_metadata(
             sinks[sink_name].register(
                 metadatum["name"],
                 metadatum["value"],
-                metadatum.get("sweep_number", None)
+                metadatum.get("sweep_number", None),
             )
 
 
 def configure_sinks(
-        sink_specs: Sequence[Dict],
-        sink_kinds: Optional[Dict[str, Type[MetadataSink]]] = None
+    sink_specs: Sequence[Dict],
+    sink_kinds: Optional[Dict[str, Type[MetadataSink]]] = None,
 ) -> Dict[str, MetadataSink]:
-    """ Configures metadata sinks based on supplied specifications
+    """Configures metadata sinks based on supplied specifications
 
     Parameters
     ----------
     sink_specs : Each defines a sink. Must have fields:
         name : str. The unique identifier of this sink
         kind : str. Identifies the class of sink to be configured
-        config : dict, optional. Elements are passed as kwargs to sink 
+        config : dict, optional. Elements are passed as kwargs to sink
             constructor
-        targets : list of dict, technically optional. Elements used to 
-            configure targets - the external resources to which sinks will 
+        targets : list of dict, technically optional. Elements used to
+            configure targets - the external resources to which sinks will
             write.
     sink_kinds : Mapping from human-readable names to well-known sink classes.
         Used to initialize sinks based on user input
@@ -81,21 +78,18 @@ def configure_sinks(
     return sinks
 
 
-def run_attach_metadata(
-        sink_specs: Sequence[Dict],
-        metadata: List[Dict]
-):
-    """Attaches metadata to a set of sinks, serializes those sinks to 
+def run_attach_metadata(sink_specs: Sequence[Dict], metadata: List[Dict]):
+    """Attaches metadata to a set of sinks, serializes those sinks to
     external stores.
 
     Parameters
     ----------
     sink_configs : Each is used to construct a MetadataSink
     metadata : Will be attached to sinks. Each has
-        name : str. Used by the sinks to determine how this value ought to be 
+        name : str. Used by the sinks to determine how this value ought to be
             attached
         value : anything. Attached to the sinks
-        sweep_number : int or None. If present, this is sweep metadata and will 
+        sweep_number : int or None. If present, this is sweep metadata and will
             be attached to the identified sweep.
 
     Returns
@@ -108,21 +102,14 @@ def run_attach_metadata(
     for sink in sinks.values():
         sink.serialize()
 
-    return {
-        "sinks": {
-            spec["name"]: spec
-            for spec in sink_specs
-        }
-    }
+    return {"sinks": {spec["name"]: spec for spec in sink_specs}}
 
 
 def main():
-    """ CLI entry point for attaching metadata to an ICEPHYS NWB file
-    """
+    """CLI entry point for attaching metadata to an ICEPHYS NWB file"""
 
     parser = ArgSchemaParser(
-        schema_type=InputParameters,
-        output_schema_type=OutputParameters
+        schema_type=InputParameters, output_schema_type=OutputParameters
     )
 
     inputs_record = cp.deepcopy(parser.args)
@@ -133,7 +120,7 @@ def main():
     output.update(
         run_attach_metadata(
             inputs_record["nwb2_sinks"] + inputs_record["dandi_sinks"],
-            inputs_record["metadata"]
+            inputs_record["metadata"],
         )
     )
 

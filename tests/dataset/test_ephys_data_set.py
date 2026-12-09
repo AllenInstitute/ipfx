@@ -37,11 +37,9 @@ DEFAULT_ONT = StimulusOntology(_default_ont_data)
 
 
 class EphysDataFixture(EphysDataInterface):
-    """
-    """
+    """ """
 
-    REC_DATE = datetime.strptime(
-        "2020-03-19 10:30:12 +1000", "%Y-%m-%d %H:%M:%S %z")
+    REC_DATE = datetime.strptime("2020-03-19 10:30:12 +1000", "%Y-%m-%d %H:%M:%S %z")
 
     SWEEPS: Dict[int, Dict[str, Dict[str, Any]]] = {
         1: {
@@ -53,13 +51,13 @@ class EphysDataFixture(EphysDataInterface):
                 "stimulus_scale_factor": "1.0",
                 "stimulus_code": "PS_SupraThresh",
                 "stimulus_name": "Long Square",
-                "clamp_mode": "CurrentClamp"
+                "clamp_mode": "CurrentClamp",
             },
             "data": {
                 "stimulus": np.array([0, 1, 1, 0, 1, 1, 1, 1, 0, 0]),
                 "response": np.arange(0, 5, 0.5),
-                "sampling_rate": 1.5
-            }
+                "sampling_rate": 1.5,
+            },
         },
         2: {
             "meta": {
@@ -70,13 +68,13 @@ class EphysDataFixture(EphysDataInterface):
                 "stimulus_scale_factor": "1.0",
                 "stimulus_code": "PS_SupraThresh",
                 "stimulus_name": "Long Square",
-                "clamp_mode": "CurrentClamp"
+                "clamp_mode": "CurrentClamp",
             },
             "data": {
                 "stimulus": np.array([0, 1, 1, 0, 1, 1, 1, 1, 0, 0]),
                 "response": np.arange(10)[::-1],
-                "sampling_rate": 1.5
-            }
+                "sampling_rate": 1.5,
+            },
         },
         3: {
             "meta": {
@@ -87,14 +85,14 @@ class EphysDataFixture(EphysDataInterface):
                 "stimulus_scale_factor": "1.0",
                 "stimulus_code": "shortsquaretemp",
                 "stimulus_name": "Short Square",
-                "clamp_mode": "VoltageClamp"
+                "clamp_mode": "VoltageClamp",
             },
             "data": {
                 "stimulus": np.array([0, 1, 1, 0, 1, 1, 1, 1, 0, 0]),
                 "response": np.arange(10),
-                "sampling_rate": 1.5
-            }
-        }
+                "sampling_rate": 1.5,
+            },
+        },
     }
 
     @property
@@ -122,6 +120,7 @@ class EphysDataFixture(EphysDataInterface):
     def get_clamp_mode(self, sweep_number):
         return self.SWEEPS[sweep_number]["meta"]["clamp_mode"]
 
+
 @pytest.fixture
 def dataset():
     return EphysDataSet(EphysDataFixture(DEFAULT_ONT))
@@ -132,35 +131,28 @@ def test_ontology(dataset):
 
 
 def test_sweep_table(dataset):
-    expected = pd.DataFrame([
-        swp["meta"] for swp in EphysDataFixture.SWEEPS.values()
-    ])
-    pd.testing.assert_frame_equal(
-        expected, dataset.sweep_table, check_like=True
-    )
+    expected = pd.DataFrame([swp["meta"] for swp in EphysDataFixture.SWEEPS.values()])
+    pd.testing.assert_frame_equal(expected, dataset.sweep_table, check_like=True)
+
 
 def test_sweep_info_setter(dataset):
     dataset.sweep_info = [{"sweep_number": 2}, {"sweep_number": 3}]
     assert set(dataset.sweep_table["sweep_number"].tolist()) == {2, 3}
 
+
 def test_filtered_sweep_table(dataset):
-    expected = pd.DataFrame([
-        swp["meta"]
-        for num, swp in EphysDataFixture.SWEEPS.items()
-        if num in {1, 2}
-    ])
+    expected = pd.DataFrame(
+        [swp["meta"] for num, swp in EphysDataFixture.SWEEPS.items() if num in {1, 2}]
+    )
     pd.testing.assert_frame_equal(
         expected,
         dataset.filtered_sweep_table(clamp_mode=EphysDataSet.CURRENT_CLAMP),
-        check_like=True
+        check_like=True,
     )
 
 
 def test_get_sweep_numbers(dataset):
-    assert np.allclose(
-        [1, 2],
-        dataset.get_sweep_numbers(stimuli=["PS_SupraThresh"])
-    )
+    assert np.allclose([1, 2], dataset.get_sweep_numbers(stimuli=["PS_SupraThresh"]))
 
 
 def test_sweep(dataset):
@@ -173,8 +165,7 @@ def test_sweep(dataset):
 def test_sweep_set(dataset):
     sweepset = dataset.sweep_set([1, 3])
     assert np.allclose(
-        [np.arange(0, 5, 0.5), np.array([0, 1, 1, 0, 1, 1, 1, 1, 0, 0])],
-        sweepset.v
+        [np.arange(0, 5, 0.5), np.array([0, 1, 1, 0, 1, 1, 1, 1, 0, 0])], sweepset.v
     )
 
 

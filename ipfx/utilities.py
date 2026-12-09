@@ -9,10 +9,11 @@ from ipfx.dataset.ephys_data_set import EphysDataSet
 from pynwb.icephys import SweepTable
 import pynwb
 
+
 def drop_failed_sweeps(
-        dataset: EphysDataSet,
-        stimulus_ontology: Optional[StimulusOntology] = None,
-        qc_criteria: Optional[Dict] = None
+    dataset: EphysDataSet,
+    stimulus_ontology: Optional[StimulusOntology] = None,
+    qc_criteria: Optional[Dict] = None,
 ) -> List[Dict]:
     """A convenience which extracts and QCs sweeps in preparation for dataset
     feature extraction. This function:
@@ -36,12 +37,11 @@ def drop_failed_sweeps(
     sweep_features = sweep_qc_features(dataset)
     sweep_props.drop_tagged_sweeps(sweep_features)
     sweep_props.remove_sweep_feature("tags", sweep_features)
-    sweep_states = qcp.qc_sweeps(
-        stimulus_ontology, sweep_features, qc_criteria
-    )
+    sweep_states = qcp.qc_sweeps(stimulus_ontology, sweep_features, qc_criteria)
     sweep_props.assign_sweep_states(sweep_states, sweep_features)
 
     dataset.sweep_info = sweep_features
+
 
 def inject_sweep_table(nwbfile: pynwb.NWBFile):
     """
@@ -49,6 +49,6 @@ def inject_sweep_table(nwbfile: pynwb.NWBFile):
     """
 
     sweep_table = SweepTable.__new__(SweepTable, parent=nwbfile, in_construct_mode=True)
-    sweep_table.__init__(name='sweep_table')
+    sweep_table.__init__(name="sweep_table")
     sweep_table._in_construct_mode = False
     nwbfile.sweep_table = sweep_table

@@ -12,18 +12,18 @@ class MIESNWBData(EphysNWBData):
     """
 
     def __init__(
-            self,
-            nwb_file: str,
-            notebook: LabNotebookReader,
-            ontology: StimulusOntology,
-            load_into_memory: bool = True,
-            validate_stim: bool = True
+        self,
+        nwb_file: str,
+        notebook: LabNotebookReader,
+        ontology: StimulusOntology,
+        load_into_memory: bool = True,
+        validate_stim: bool = True,
     ):
         super(MIESNWBData, self).__init__(
             nwb_file=nwb_file,
             ontology=ontology,
             load_into_memory=load_into_memory,
-            validate_stim=validate_stim
+            validate_stim=validate_stim,
         )
         self.notebook = notebook
 
@@ -47,7 +47,7 @@ class MIESNWBData(EphysNWBData):
             ),
             "stimulus_code": self.get_stimulus_code(sweep_number),
             "stimulus_code_ext": self.get_stim_code_ext(sweep_number),
-            "clamp_mode": self.get_clamp_mode(sweep_number)
+            "clamp_mode": self.get_clamp_mode(sweep_number),
         }
 
         if self.ontology:

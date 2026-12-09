@@ -11,7 +11,8 @@ def test_get_specimen_info_from_lims_by_id():
     specimen_id = 500844783
     result = lq.get_specimen_info_from_lims_by_id(specimen_id)
 
-    assert result == (u'Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.01', 500844779, 500844783)
+    assert result == ("Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.01", 500844779, 500844783)
+
 
 @pytest.mark.requires_lims
 def test_get_nwb_path_from_lims():
@@ -19,7 +20,11 @@ def test_get_nwb_path_from_lims():
     ephys_roi_result = 500844779
     result = lq.get_nwb_path_from_lims(ephys_roi_result)
 
-    assert result == "/allen/programs/celltypes/production/mousecelltypes/prod589/Ephys_Roi_Result_500844779/nwb2_Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.nwb"
+    assert (
+        result
+        == "/allen/programs/celltypes/production/mousecelltypes/prod589/Ephys_Roi_Result_500844779/nwb2_Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.nwb"
+    )
+
 
 @pytest.mark.requires_lims
 def test_get_igorh5_path_from_lims():
@@ -27,7 +32,11 @@ def test_get_igorh5_path_from_lims():
     ephys_roi_result = 500844779
 
     result = lq.get_igorh5_path_from_lims(ephys_roi_result)
-    assert result == "/allen/programs/celltypes/production/mousecelltypes/prod589/Ephys_Roi_Result_500844779/Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.h5"
+    assert (
+        result
+        == "/allen/programs/celltypes/production/mousecelltypes/prod589/Ephys_Roi_Result_500844779/Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.h5"
+    )
+
 
 @pytest.mark.requires_lims
 def test_get_nwb_file_paths_for_specimen_ids():
@@ -38,10 +47,12 @@ def test_get_nwb_file_paths_for_specimen_ids():
         500844783: "/allen/programs/celltypes/production/mousecelltypes/prod589/Ephys_Roi_Result_500844779/nwb2_Vip-IRES-Cre;Ai14(IVSCC)-226110.03.01.nwb"
     }
 
+
 @pytest.mark.requires_lims
 def test_get_nwb_file_paths_for_specimen_ids_empty():
 
     assert lq.get_nwb_file_paths_for_specimen_ids([]) == {}
+
 
 @pytest.mark.requires_lims
 def test_get_sweep_states_and_tags_for_specimens():
@@ -84,27 +95,32 @@ def fake_lims(monkeypatch):
         type_id = int(match.group(1))
         state["queried"].append(type_id)
         if type_id in state["available"]:
-            return [{"filename": FILENAMES[type_id],
-                     "storage_directory": STORAGE_DIR}]
+            return [{"filename": FILENAMES[type_id], "storage_directory": STORAGE_DIR}]
         return []
 
     monkeypatch.setattr(lq, "query", fake_query)
     return state
 
 
-@pytest.mark.parametrize("available, expected_type, expected_queries", [
-    # NWB2 present: preferred, and no fallback queries are made
-    ({NWB2_TYPE_ID, NWB_IGOR_TYPE_ID, NWB_TYPE_ID},
-     NWB2_TYPE_ID, [NWB2_TYPE_ID]),
-    # First fallback: no NWB2, so NWBIgor is used ahead of plain NWB
-    ({NWB_IGOR_TYPE_ID, NWB_TYPE_ID},
-     NWB_IGOR_TYPE_ID, [NWB2_TYPE_ID, NWB_IGOR_TYPE_ID]),
-    # Second fallback: only the processed NWB file exists
-    ({NWB_TYPE_ID},
-     NWB_TYPE_ID, [NWB2_TYPE_ID, NWB_IGOR_TYPE_ID, NWB_TYPE_ID]),
-], ids=["nwb2-preferred", "fallback-nwbigor", "fallback-nwb"])
+@pytest.mark.parametrize(
+    "available, expected_type, expected_queries",
+    [
+        # NWB2 present: preferred, and no fallback queries are made
+        ({NWB2_TYPE_ID, NWB_IGOR_TYPE_ID, NWB_TYPE_ID}, NWB2_TYPE_ID, [NWB2_TYPE_ID]),
+        # First fallback: no NWB2, so NWBIgor is used ahead of plain NWB
+        (
+            {NWB_IGOR_TYPE_ID, NWB_TYPE_ID},
+            NWB_IGOR_TYPE_ID,
+            [NWB2_TYPE_ID, NWB_IGOR_TYPE_ID],
+        ),
+        # Second fallback: only the processed NWB file exists
+        ({NWB_TYPE_ID}, NWB_TYPE_ID, [NWB2_TYPE_ID, NWB_IGOR_TYPE_ID, NWB_TYPE_ID]),
+    ],
+    ids=["nwb2-preferred", "fallback-nwbigor", "fallback-nwb"],
+)
 def test_get_nwb_path_from_lims_fallbacks(
-        fake_lims, available, expected_type, expected_queries):
+    fake_lims, available, expected_type, expected_queries
+):
     fake_lims["available"] = available
 
     result = lq.get_nwb_path_from_lims(123)

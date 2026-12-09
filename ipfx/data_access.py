@@ -7,27 +7,26 @@ DATA_DIR = os.path.join(PARENT_DIR, "data_release")
 ARCHIVE_INFO = pd.DataFrame(
     {
         "dataset": ["human", "mouse"],
-        "size (GB)": [12,114],
+        "size (GB)": [12, 114],
         "archive_url": [
             "https://dandiarchive.org/dandiset/000023",
             "https://dandiarchive.org/dandiset/000020",
         ],
-        "file_manifest_path":[
+        "file_manifest_path": [
             os.path.join(DATA_DIR, "2020-06-26_human_file_manifest.csv"),
             os.path.join(DATA_DIR, "2020-06-26_mouse_file_manifest.csv"),
         ],
         "experiment_metadata_path": [
             os.path.join(DATA_DIR, "20200625_patchseq_metadata_human.csv"),
-            os.path.join(DATA_DIR, "20200625_patchseq_metadata_mouse.csv")
+            os.path.join(DATA_DIR, "20200625_patchseq_metadata_mouse.csv"),
         ],
     }
 ).set_index("dataset")
 
 
 def get_archive_info(
-        dataset: str, 
-        archive_info:pd.DataFrame = ARCHIVE_INFO
-)-> Tuple[str, pd.DataFrame, pd.DataFrame]:
+    dataset: str, archive_info: pd.DataFrame = ARCHIVE_INFO
+) -> Tuple[str, pd.DataFrame, pd.DataFrame]:
     """
     Provide information about released archive
 
@@ -36,8 +35,8 @@ def get_archive_info(
     dataset : name of the dataset to query. Currently supported options are:
         - human
         - mouse
-    archive_info : dataframe of metadata and manifest files for each supported 
-        dataset. Dataset name is the index. 
+    archive_info : dataframe of metadata and manifest files for each supported
+        dataset. Dataset name is the index.
 
     Returns
     -------

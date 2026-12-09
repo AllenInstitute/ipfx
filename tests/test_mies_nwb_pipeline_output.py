@@ -9,13 +9,13 @@ import importlib.resources
 from dictdiffer import diff
 
 
-ref = importlib.resources.files('ipfx') / '../tests/test_mies_nwb2_specimens.csv'
+ref = importlib.resources.files("ipfx") / "../tests/test_mies_nwb2_specimens.csv"
 with importlib.resources.as_file(ref) as path:
     test_specimens = pd.read_csv(path, sep=" ")
 test_specimens_params = [tuple(sp) for sp in test_specimens.values]
 
 
-def rebase(new_base: str, path: str, mkdir: bool = False) ->  str:
+def rebase(new_base: str, path: str, mkdir: bool = False) -> str:
     """Utility for joining a path prefix onto a (potentially absolute) path
 
     Parameters
@@ -42,8 +42,10 @@ def rebase(new_base: str, path: str, mkdir: bool = False) ->  str:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize('input_json,output_json', test_specimens_params)
-@pytest.mark.filterwarnings("ignore:.*Use of icephys_filtering is deprecated and will be removed in PyNWB 4.0. Use the IntracellularElectrode.filtering field instead")
+@pytest.mark.parametrize("input_json,output_json", test_specimens_params)
+@pytest.mark.filterwarnings(
+    "ignore:.*Use of icephys_filtering is deprecated and will be removed in PyNWB 4.0. Use the IntracellularElectrode.filtering field instead"
+)
 def test_mies_nwb_pipeline_output(input_json, output_json, tmpdir_factory):
     """
     Runs pipeline, saves to a json file and compares to the existing pipeline output.
@@ -62,7 +64,9 @@ def test_mies_nwb_pipeline_output(input_json, output_json, tmpdir_factory):
     pipeline_input = ju.read(input_json)
     test_dir = str(tmpdir_factory.mktemp("test_mies_nwb2_specimens"))
 
-    pipeline_input["output_nwb_file"] = os.path.join(test_dir, "output.nwb")  # Modify path for the test output
+    pipeline_input["output_nwb_file"] = os.path.join(
+        test_dir, "output.nwb"
+    )  # Modify path for the test output
     pipeline_input["qc_figs_dir"] = None
 
     stimulus_ontology_file = pipeline_input.get("stimulus_ontology_file", None)
@@ -73,11 +77,11 @@ def test_mies_nwb_pipeline_output(input_json, output_json, tmpdir_factory):
         stimulus_ontology_file,
         pipeline_input["qc_figs_dir"],
         pipeline_input["qc_criteria"],
-        pipeline_input["manual_sweep_states"]
+        pipeline_input["manual_sweep_states"],
     )
 
-    ju.write(os.path.join(test_dir, 'pipeline_output.json'), obtained)
-    obtained = ju.read(os.path.join(test_dir, 'pipeline_output.json'))
+    ju.write(os.path.join(test_dir, "pipeline_output.json"), obtained)
+    obtained = ju.read(os.path.join(test_dir, "pipeline_output.json"))
     expected = ju.read(output_json)
 
     output_diff = list(diff(expected, obtained, tolerance=0.001))

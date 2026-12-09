@@ -8,12 +8,12 @@ from .helpers_for_tests import download_file
 import ipfx.lims_queries as lq
 
 
-TEST_DATA_PATH = os.path.join(os.path.dirname(__file__), 'data')
+TEST_DATA_PATH = os.path.join(os.path.dirname(__file__), "data")
 TEST_DATA_PATH_INHOUSE = "/allen/aibs/informatics/module_test_data/ipfx/nwb"
 
 
 def load_array_from_zip_file(zip_file, file_name):
-    with zipfile.ZipFile(os.path.join(TEST_DATA_PATH, zip_file), 'r') as f:
+    with zipfile.ZipFile(os.path.join(TEST_DATA_PATH, zip_file), "r") as f:
         sdata = f.read(file_name)
         data = np.genfromtxt(io.BytesIO(sdata))
     return data
@@ -21,9 +21,7 @@ def load_array_from_zip_file(zip_file, file_name):
 
 @pytest.fixture()
 def spike_test_pair():
-    return load_array_from_zip_file(
-        "spike_test_pair.txt.zip", "spike_test_pair.txt"
-    )
+    return load_array_from_zip_file("spike_test_pair.txt.zip", "spike_test_pair.txt")
 
 
 @pytest.fixture()
@@ -62,6 +60,8 @@ def NWB_file_inhouse(request):
 
 
 _timeout_seconds = float(os.environ.get("IPFX_TEST_TIMEOUT", "0.0"))
+
+
 @pytest.fixture
 def timeout_seconds():
     return _timeout_seconds
@@ -75,19 +75,17 @@ def pytest_collection_modifyitems(config, items):
 
     skip_requires_lims = pytest.mark.skipif(
         os.environ.get("SKIP_LIMS", "false") == "true",
-        reason='This test requires connection to lims'
+        reason="This test requires connection to lims",
     )
 
     skip_internal = pytest.mark.skipif(
-        os.getenv('TEST_INHOUSE') != 'true',
-        reason='depend on resources internal to the Allen Institute.'
+        os.getenv("TEST_INHOUSE") != "true",
+        reason="depend on resources internal to the Allen Institute.",
     )
 
     skip_timeout = pytest.mark.skipif(
         abs(_timeout_seconds) <= sys.float_info.epsilon,
-        reason=(
-            "This test has a timeout (s) and this timeout was set to 0 seconds"
-        )
+        reason=("This test has a timeout (s) and this timeout was set to 0 seconds"),
     )
 
     for item in items:

@@ -1,3 +1,2 @@
 docs/gallery/data/* filter=lfs diff=lfs merge=lfs -text
 tests/data/** filter=lfs diff=lfs merge=lfs -text
-

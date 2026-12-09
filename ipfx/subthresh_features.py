@@ -5,7 +5,10 @@ from scipy.optimize import curve_fit
 from scipy.signal import savgol_filter
 from . import error as er
 
-def baseline_voltage(t, v, start, baseline_interval=0.1, baseline_detect_thresh=0.3, filter_frequency=1.0):
+
+def baseline_voltage(
+    t, v, start, baseline_interval=0.1, baseline_detect_thresh=0.3, filter_frequency=1.0
+):
     # Look at baseline interval before start if start is defined
     if start is not None:
         return tsu.average_voltage(v, t, start - baseline_interval, start)
@@ -21,14 +24,20 @@ def baseline_voltage(t, v, start, baseline_interval=0.1, baseline_detect_thresh=
     if long_flat_intervals.size > 0:
         interval_index = long_flat_intervals[0] + 1
         baseline_end_time = t[non_flat_points[interval_index]]
-        return tsu.average_voltage(v, t, baseline_end_time - baseline_interval,
-                               baseline_end_time)
+        return tsu.average_voltage(
+            v, t, baseline_end_time - baseline_interval, baseline_end_time
+        )
     else:
-        logging.info("Could not find sufficiently flat interval for automatic baseline voltage", RuntimeWarning)
+        logging.info(
+            "Could not find sufficiently flat interval for automatic baseline voltage",
+            RuntimeWarning,
+        )
         return np.nan
 
 
-def voltage_deflection(t, v, i, start, end, deflect_type=None, reject_transients=False, smoothing=True):
+def voltage_deflection(
+    t, v, i, start, end, deflect_type=None, reject_transients=False, smoothing=True
+):
     """Measure deflection (min or max, between start and end if specified).
 
     Parameters
@@ -54,7 +63,7 @@ def voltage_deflection(t, v, i, start, end, deflect_type=None, reject_transients
 
     if deflect_type is None:
         if i is not None:
-            halfway_index = tsu.find_time_index(t, (end - start) / 2. + start)
+            halfway_index = tsu.find_time_index(t, (end - start) / 2.0 + start)
             if i[halfway_index] >= 0:
                 deflect_type = "max"
             else:
@@ -82,12 +91,14 @@ def voltage_deflection(t, v, i, start, end, deflect_type=None, reject_transients
         nan_deflect_func = nan_deflect_dispatch[deflect_type]
 
         # use an adaptive threshold to avoid treating the start of the step as a transient
-        dvdt_thresh = 1.0 # mV/ms
+        dvdt_thresh = 1.0  # mV/ms
         t_envelope = 1e3 * (t[start_index:end_index] - t[start_index])
         dvdt_thresh_envelope = 5 * np.exp(-t_envelope / 2) + dvdt_thresh
 
         window_width = 400
-        dvdt = savgol_filter(v, 50, 2, deriv=1, delta=1e3 * (t[1] - t[0])) # mV/ms, smoothed
+        dvdt = savgol_filter(
+            v, 50, 2, deriv=1, delta=1e3 * (t[1] - t[0])
+        )  # mV/ms, smoothed
         if smoothing:
             temp_v = v_smooth.copy()
         else:
@@ -111,15 +122,24 @@ def voltage_deflection(t, v, i, start, end, deflect_type=None, reject_transients
 
             # find start
             search_start = min(deflect_index, peak_dvdt_ind)
-            transient_start_index = np.flatnonzero(np.abs(dvdt[search_start:start_index - 1:-1]) < dvdt_thresh_envelope[search_start - start_index::-1] / 5)[0]
+            transient_start_index = np.flatnonzero(
+                np.abs(dvdt[search_start : start_index - 1 : -1])
+                < dvdt_thresh_envelope[search_start - start_index :: -1] / 5
+            )[0]
             transient_start_index = search_start - transient_start_index
 
-            transient_base_avg = np.mean(v[transient_start_index - window_width * 2:transient_start_index])
-            transient_base_range = 3 * np.std(v[transient_start_index - window_width:transient_start_index])
+            transient_base_avg = np.mean(
+                v[transient_start_index - window_width * 2 : transient_start_index]
+            )
+            transient_base_range = 3 * np.std(
+                v[transient_start_index - window_width : transient_start_index]
+            )
 
             # find end
             search_start = max(deflect_index, peak_dvdt_ind)
-            baseline_return = np.flatnonzero(np.abs(v[search_start:] - transient_base_avg) < transient_base_range)
+            baseline_return = np.flatnonzero(
+                np.abs(v[search_start:] - transient_base_avg) < transient_base_range
+            )
             if len(baseline_return) > 0:
                 transient_end_index = baseline_return[0]
                 transient_end_index += search_start
@@ -128,8 +148,8 @@ def voltage_deflection(t, v, i, start, end, deflect_type=None, reject_transients
 
             # blank out the transient
 
-            temp_v[transient_start_index:transient_end_index + 1] = np.nan
-            dvdt[transient_start_index:transient_end_index + 1] = np.nan
+            temp_v[transient_start_index : transient_end_index + 1] = np.nan
+            dvdt[transient_start_index : transient_end_index + 1] = np.nan
 
             # find a new peak
             v_window = temp_v[start_index:end_index]
@@ -146,8 +166,9 @@ def voltage_deflection(t, v, i, start, end, deflect_type=None, reject_transients
     return v[deflect_index], deflect_index
 
 
-def time_constant(t, v, i, start, end, max_fit_end=None,
-                  frac=0.1, baseline_interval=0.1, min_snr=20.):
+def time_constant(
+    t, v, i, start, end, max_fit_end=None, frac=0.1, baseline_interval=0.1, min_snr=20.0
+):
     """Calculate the membrane time constant by fitting the voltage response with a
     single exponential.
 
@@ -181,7 +202,8 @@ def time_constant(t, v, i, start, end, max_fit_end=None,
         reject_transients = False
 
     v_peak, peak_index = voltage_deflection(
-        t, v, i, start, end, "min", reject_transients=reject_transients)
+        t, v, i, start, end, "min", reject_transients=reject_transients
+    )
     if max_fit_end is not None:
         max_peak_index = tsu.find_time_index(t, max_fit_end)
         peak_index = min(max_peak_index, peak_index)
@@ -194,15 +216,21 @@ def time_constant(t, v, i, start, end, max_fit_end=None,
     signal = np.abs(v_baseline - v_peak)
     noise_interval_start_index = tsu.find_time_index(t, start - baseline_interval)
     noise = np.std(v[noise_interval_start_index:start_index])
-    if noise == 0: # noiseless - likely a deterministic model
+    if noise == 0:  # noiseless - likely a deterministic model
         snr = np.inf
     else:
         snr = signal / noise
     if snr < min_snr:
-        logging.debug("signal-to-noise ratio too low for time constant estimate ({:g} < {:g})".format(snr, min_snr))
+        logging.debug(
+            "signal-to-noise ratio too low for time constant estimate ({:g} < {:g})".format(
+                snr, min_snr
+            )
+        )
         return np.nan
 
-    search_result = np.flatnonzero(v[start_index:] <= frac * (v_peak - v_baseline) + v_baseline)
+    search_result = np.flatnonzero(
+        v[start_index:] <= frac * (v_peak - v_baseline) + v_baseline
+    )
 
     if not search_result.size:
         raise er.FeatureError("could not find interval for time constant estimate")
@@ -211,7 +239,7 @@ def time_constant(t, v, i, start, end, max_fit_end=None,
 
     a, inv_tau, y0 = fit_membrane_time_constant(t, v, fit_start, fit_end)
 
-    return 1. / inv_tau
+    return 1.0 / inv_tau
 
 
 def sag(t, v, i, start, end, peak_width=0.005, baseline_interval=0.03):
@@ -235,10 +263,21 @@ def sag(t, v, i, start, end, peak_width=0.005, baseline_interval=0.03):
     else:
         reject_transients = False
 
-    v_peak, peak_index = voltage_deflection(t, v, i,
-        start, end - baseline_interval, "min", reject_transients=reject_transients)
-    v_peak_avg = tsu.average_voltage(v, t, start=t[peak_index] - peak_width / 2.,
-                                 end=t[peak_index] + peak_width / 2.)
+    v_peak, peak_index = voltage_deflection(
+        t,
+        v,
+        i,
+        start,
+        end - baseline_interval,
+        "min",
+        reject_transients=reject_transients,
+    )
+    v_peak_avg = tsu.average_voltage(
+        v,
+        t,
+        start=t[peak_index] - peak_width / 2.0,
+        end=t[peak_index] + peak_width / 2.0,
+    )
     v_baseline = baseline_voltage(t, v, start, baseline_interval=baseline_interval)
     v_steady = tsu.average_voltage(v, t, start=end - baseline_interval, end=end)
     sag = (v_peak_avg - v_steady) / (v_peak_avg - v_baseline)
@@ -262,7 +301,8 @@ def input_resistance(t_set, i_set, v_set, start, end, baseline_interval=0.1):
 
     for t, i, v, start, end in zip(t_set, i_set, v_set, starts, ends):
         v_peak, min_index = voltage_deflection(
-            t, v, i, start, end, 'min', reject_transients=True)
+            t, v, i, start, end, "min", reject_transients=True
+        )
         v_baseline = baseline_voltage(t, v, start, baseline_interval=baseline_interval)
         v_vals.append(v_peak - v_baseline)
         i_vals.append(i[min_index])
@@ -272,8 +312,8 @@ def input_resistance(t_set, i_set, v_set, start, end, baseline_interval=0.1):
 
     if len(v) == 1:
         # If there's just one sweep, have to add zero deflection, zero stimulus point
-        v = np.append(v, 0.)
-        i = np.append(i, 0.)
+        v = np.append(v, 0.0)
+        i = np.append(i, 0.0)
 
     A = np.vstack([i, np.ones_like(i)]).T
     m, c = np.linalg.lstsq(A, v, rcond=None)[0]
@@ -281,7 +321,7 @@ def input_resistance(t_set, i_set, v_set, start, end, baseline_interval=0.1):
     return m * 1e3
 
 
-def fit_membrane_time_constant(t, v, start, end, rmse_max_tol = 1.0):
+def fit_membrane_time_constant(t, v, start, end, rmse_max_tol=1.0):
     """Fit an exponential to estimate membrane time constant between start and end
 
     Parameters
@@ -302,7 +342,7 @@ def fit_membrane_time_constant(t, v, start, end, rmse_max_tol = 1.0):
     start_index = tsu.find_time_index(t, start)
     end_index = tsu.find_time_index(t, end)
 
-    guess = (v[start_index] - v[end_index], 50., v[end_index])
+    guess = (v[start_index] - v[end_index], 50.0, v[end_index])
     t_window = (t[start_index:end_index] - t[start_index]).astype(np.float64)
     v_window = v[start_index:end_index].astype(np.float64)
     try:
@@ -313,17 +353,17 @@ def fit_membrane_time_constant(t, v, start, end, rmse_max_tol = 1.0):
 
     pred = _exp_curve(t_window, *popt)
 
-    rmse = np.sqrt(np.mean((pred - v_window)**2))
+    rmse = np.sqrt(np.mean((pred - v_window) ** 2))
 
     if rmse > rmse_max_tol:
-        logging.debug("RMSE %f for the Curve fit for membrane time constant exceeded the maximum tolerance of %f" % (rmse,rmse_max_tol))
+        logging.debug(
+            "RMSE %f for the Curve fit for membrane time constant exceeded the maximum tolerance of %f"
+            % (rmse, rmse_max_tol)
+        )
         return np.nan, np.nan, np.nan
 
     return popt
 
+
 def _exp_curve(x, a, inv_tau, y0):
     return y0 + a * np.exp(-inv_tau * x)
-
-
-
-

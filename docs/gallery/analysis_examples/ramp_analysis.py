@@ -12,18 +12,14 @@ from ipfx.epochs import get_stim_epoch
 from ipfx.dataset.create import create_ephys_data_set
 from ipfx.utilities import drop_failed_sweeps
 
-from ipfx.feature_extractor import (
-    SpikeFeatureExtractor, SpikeTrainFeatureExtractor
-)
+from ipfx.feature_extractor import SpikeFeatureExtractor, SpikeTrainFeatureExtractor
 from ipfx.stimulus_protocol_analysis import RampAnalysis
 
 # Download and access the experimental data from DANDI archive per instructions in the documentation
 # Example below will use an nwb file provided with the package
 
 nwb_file = os.path.join(
-    os.path.dirname(os.getcwd()),
-    "data",
-    "nwb2_H17.03.008.11.03.05.nwb"
+    os.path.dirname(os.getcwd()), "data", "nwb2_H17.03.008.11.03.05.nwb"
 )
 # Create Ephys Data Set
 data_set = create_ephys_data_set(nwb_file=nwb_file)
@@ -32,9 +28,7 @@ data_set = create_ephys_data_set(nwb_file=nwb_file)
 drop_failed_sweeps(data_set)
 
 # get sweep table of Ramp sweeps
-ramp_table = data_set.filtered_sweep_table(
-    stimuli=data_set.ontology.ramp_names
-)
+ramp_table = data_set.filtered_sweep_table(stimuli=data_set.ontology.ramp_names)
 ramp_sweeps = data_set.sweep_set(ramp_table.sweep_number)
 
 # Select epoch corresponding to the actual recording from the sweeps

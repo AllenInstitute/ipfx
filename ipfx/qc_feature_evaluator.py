@@ -5,17 +5,18 @@ import numpy as np
 import ipfx.qc_features as qcf
 import ipfx.sweep_props as sp
 
-DEFAULT_QC_CRITERIA_FILE = os.path.join(os.path.dirname(__file__), 'defaults/qc_criteria.json')
+DEFAULT_QC_CRITERIA_FILE = os.path.join(
+    os.path.dirname(__file__), "defaults/qc_criteria.json"
+)
 
 
 def load_default_qc_criteria():
     logging.debug("loading default qc criteria file: %s", DEFAULT_QC_CRITERIA_FILE)
-    with open(DEFAULT_QC_CRITERIA_FILE,"r") as f:
+    with open(DEFAULT_QC_CRITERIA_FILE, "r") as f:
         return json.load(f)
 
 
 def qc_experiment(ontology, cell_features, sweep_features, qc_criteria=None):
-
     """
 
     Parameters
@@ -39,7 +40,7 @@ def qc_experiment(ontology, cell_features, sweep_features, qc_criteria=None):
 
     cell_state = qc_cell(cell_features, qc_criteria)
 
-    sweep_states = qc_sweeps(ontology,sweep_features,qc_criteria)
+    sweep_states = qc_sweeps(ontology, sweep_features, qc_criteria)
 
     num_passed_sweeps, num_sweeps = sp.count_sweep_states(sweep_states)
 
@@ -64,9 +65,10 @@ def qc_sweeps(ontology, sweep_features, qc_criteria):
     sweep_states = []
 
     for sweep in sweep_features:
-
         sweep_num = sweep["sweep_number"]
-        is_ramp = ontology.stimulus_has_any_tags(sweep["stimulus_code"], ontology.ramp_names)
+        is_ramp = ontology.stimulus_has_any_tags(
+            sweep["stimulus_code"], ontology.ramp_names
+        )
         fail_tags = qc_current_clamp_sweep(sweep, is_ramp, qc_criteria)
         sweep_state = sp.create_sweep_state(sweep_num, fail_tags)
         sweep_states.append(sweep_state)
@@ -98,29 +100,34 @@ def qc_cell(cell_data, qc_criteria=None):
     cell_state = {}
 
     # blowout voltage
-    cell_state["failed_blowout"] = evaluate_blowout(cell_data.get('blowout_mv', None),
-                                                    qc_criteria['blowout_mv_min'],
-                                                    qc_criteria['blowout_mv_max'],
-                                                    cell_fail_tags)
+    cell_state["failed_blowout"] = evaluate_blowout(
+        cell_data.get("blowout_mv", None),
+        qc_criteria["blowout_mv_min"],
+        qc_criteria["blowout_mv_max"],
+        cell_fail_tags,
+    )
 
     # "electrode 0"
-    cell_state["failed_electrode_0"] = evaluate_electrode_0(cell_data.get('electrode_0_pa', None),
-                                                            qc_criteria['electrode_0_pa_max'],
-                                                            cell_fail_tags)
+    cell_state["failed_electrode_0"] = evaluate_electrode_0(
+        cell_data.get("electrode_0_pa", None),
+        qc_criteria["electrode_0_pa_max"],
+        cell_fail_tags,
+    )
 
     # measure clamp seal
-    cell_state["failed_seal"] = evaluate_seal(cell_data.get('seal_gohm', None),
-                                              qc_criteria['seal_gohm_min'],
-                                              cell_fail_tags)
+    cell_state["failed_seal"] = evaluate_seal(
+        cell_data.get("seal_gohm", None), qc_criteria["seal_gohm_min"], cell_fail_tags
+    )
 
     # input and access resistance
-    cell_state["failed_input_access_resistance"] = \
-        evaluate_input_and_access_resistance(cell_data.get("input_access_resistance_ratio", None),
-                                             qc_criteria["input_vs_access_resistance_max"],
-                                             cell_data.get("initial_access_resistance_mohm", None),
-                                             qc_criteria["access_resistance_mohm_min"],
-                                             qc_criteria["access_resistance_mohm_max"],
-                                             cell_fail_tags)
+    cell_state["failed_input_access_resistance"] = evaluate_input_and_access_resistance(
+        cell_data.get("input_access_resistance_ratio", None),
+        qc_criteria["input_vs_access_resistance_max"],
+        cell_data.get("initial_access_resistance_mohm", None),
+        qc_criteria["access_resistance_mohm_min"],
+        qc_criteria["access_resistance_mohm_max"],
+        cell_fail_tags,
+    )
 
     cell_state["fail_tags"] = cell_fail_tags
 
@@ -154,25 +161,44 @@ def qc_current_clamp_sweep(sweep, is_ramp, qc_criteria=None):
     fail_tags = []
 
     if sweep["pre_noise_rms_mv"] > qc_criteria["pre_noise_rms_mv_max"]:
-        fail_tags.append("pre-noise: %.3f exceeded qc threshold: %.3f" %(sweep["pre_noise_rms_mv"],qc_criteria["pre_noise_rms_mv_max"]))
+        fail_tags.append(
+            "pre-noise: %.3f exceeded qc threshold: %.3f"
+            % (sweep["pre_noise_rms_mv"], qc_criteria["pre_noise_rms_mv_max"])
+        )
 
     # check Vm and noise at end of recording
     # do not check for ramps, because they do not have enough time to recover
 
     if not is_ramp:
         if sweep["post_noise_rms_mv"] > qc_criteria["post_noise_rms_mv_max"]:
-            fail_tags.append("post-noise: %.3f exceeded qc threshold: %.3f" % (sweep["post_noise_rms_mv"],qc_criteria["post_noise_rms_mv_max"]))
+            fail_tags.append(
+                "post-noise: %.3f exceeded qc threshold: %.3f"
+                % (sweep["post_noise_rms_mv"], qc_criteria["post_noise_rms_mv_max"])
+            )
     else:
         logging.info("sweep %d skipping vrest criteria on ramp", sweep["sweep_number"])
 
     if sweep["slow_noise_rms_mv"] > qc_criteria["slow_noise_rms_mv_max"]:
-        fail_tags.append("slow noise: %.3f above threshold: %.3f" % (sweep["slow_noise_rms_mv"], qc_criteria["slow_noise_rms_mv_max"]) )
+        fail_tags.append(
+            "slow noise: %.3f above threshold: %.3f"
+            % (sweep["slow_noise_rms_mv"], qc_criteria["slow_noise_rms_mv_max"])
+        )
 
-    if sweep["vm_delta_mv"] is not None and sweep["vm_delta_mv"] > qc_criteria["vm_delta_mv_max"]:
-        fail_tags.append("Vm delta: %.3f above threshold:%.3f" % (sweep["vm_delta_mv"], qc_criteria["vm_delta_mv_max"]))
+    if (
+        sweep["vm_delta_mv"] is not None
+        and sweep["vm_delta_mv"] > qc_criteria["vm_delta_mv_max"]
+    ):
+        fail_tags.append(
+            "Vm delta: %.3f above threshold:%.3f"
+            % (sweep["vm_delta_mv"], qc_criteria["vm_delta_mv_max"])
+        )
 
     if fail_tags:
-        logging.info("sweep: {}, {}, {}".format(sweep["sweep_number"], sweep["stimulus_name"], fail_tags))
+        logging.info(
+            "sweep: {}, {}, {}".format(
+                sweep["sweep_number"], sweep["stimulus_name"], fail_tags
+            )
+        )
 
     return fail_tags
 
@@ -194,7 +220,9 @@ def evaluate_electrode_0(electrode_0_pa, electrode_0_pa_max, fail_tags):
         return True
 
     if abs(electrode_0_pa) > electrode_0_pa_max:
-        fail_tags.append("electrode_0_pa %f exceeds max %f" % (electrode_0_pa, electrode_0_pa_max))
+        fail_tags.append(
+            "electrode_0_pa %f exceeds max %f" % (electrode_0_pa, electrode_0_pa_max)
+        )
         return True
 
     return False
@@ -212,12 +240,14 @@ def evaluate_seal(seal_gohm, seal_gohm_min, fail_tags):
     return False
 
 
-def evaluate_input_and_access_resistance(input_access_resistance_ratio,
-                                         input_vs_access_resistance_max,
-                                         initial_access_resistance_mohm,
-                                         access_resistance_mohm_min,
-                                         access_resistance_mohm_max,
-                                         fail_tags):
+def evaluate_input_and_access_resistance(
+    input_access_resistance_ratio,
+    input_vs_access_resistance_max,
+    initial_access_resistance_mohm,
+    access_resistance_mohm_min,
+    access_resistance_mohm_max,
+    fail_tags,
+):
 
     failed_bad_rs = False
 
@@ -233,15 +263,23 @@ def evaluate_input_and_access_resistance(input_access_resistance_ratio,
     if not failed_bad_rs:
         if initial_access_resistance_mohm < access_resistance_mohm_min:
             failed_bad_rs = True
-            sr_fail_tags.append("initial_access_resistance_mohm %f below min %f" % (initial_access_resistance_mohm, access_resistance_mohm_min))
+            sr_fail_tags.append(
+                "initial_access_resistance_mohm %f below min %f"
+                % (initial_access_resistance_mohm, access_resistance_mohm_min)
+            )
         elif initial_access_resistance_mohm > access_resistance_mohm_max:
             failed_bad_rs = True
-            sr_fail_tags.append("initial_access_resistance_mohm %f exceeds max %f" % (initial_access_resistance_mohm, access_resistance_mohm_max))
+            sr_fail_tags.append(
+                "initial_access_resistance_mohm %f exceeds max %f"
+                % (initial_access_resistance_mohm, access_resistance_mohm_max)
+            )
         if input_access_resistance_ratio > input_vs_access_resistance_max:
             failed_bad_rs = True
-            sr_fail_tags.append("input_access_resistance_ratio %f above max %f" % (input_access_resistance_ratio, input_vs_access_resistance_max))
+            sr_fail_tags.append(
+                "input_access_resistance_ratio %f above max %f"
+                % (input_access_resistance_ratio, input_vs_access_resistance_max)
+            )
 
     fail_tags += sr_fail_tags
 
     return failed_bad_rs
-

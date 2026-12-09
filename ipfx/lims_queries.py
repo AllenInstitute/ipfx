@@ -4,13 +4,7 @@ import pg8000.native
 
 from ipfx.string_utils import to_str
 
-TIMEOUT = os.environ.get(
-    "IPFX_LIMS_TIMEOUT",
-    os.environ.get(
-        "IPFX_TEST_TIMEOUT",
-        None
-    )
-)
+TIMEOUT = os.environ.get("IPFX_LIMS_TIMEOUT", os.environ.get("IPFX_TEST_TIMEOUT", None))
 if TIMEOUT is not None:
     TIMEOUT = float(TIMEOUT)  # type: ignore
 
@@ -20,7 +14,7 @@ LIMS_DB_CREDENTIAL_MAP = {
     "user": "LIMS_USER",
     "host": "LIMS_HOST",
     "password": "LIMS_PASSWORD",
-    "port": "LIMS_PORT"
+    "port": "LIMS_PORT",
 }
 
 
@@ -35,8 +29,10 @@ LIMS_DB_CREDENTIAL_DEFAULTS = {
 
 def _connect(timeout=TIMEOUT):
     # Get credentials from environment variables
-    credentials = dict((k, os.environ.get(env_var, LIMS_DB_CREDENTIAL_DEFAULTS[env_var]))
-        for k, env_var in LIMS_DB_CREDENTIAL_MAP.items())
+    credentials = dict(
+        (k, os.environ.get(env_var, LIMS_DB_CREDENTIAL_DEFAULTS[env_var]))
+        for k, env_var in LIMS_DB_CREDENTIAL_MAP.items()
+    )
 
     return pg8000.native.Connection(
         user=credentials["user"],
@@ -44,7 +40,7 @@ def _connect(timeout=TIMEOUT):
         database=credentials["dbname"],
         password=credentials["password"],
         port=int(credentials["port"]),
-        timeout=timeout
+        timeout=timeout,
     )
 
 
@@ -64,7 +60,7 @@ def able_to_connect_to_lims():
 
 
 def query(query, parameters=None):
-    """ Run a query against LIMS and return rows as dicts keyed by column name
+    """Run a query against LIMS and return rows as dicts keyed by column name
 
     Parameters are referenced by name in the query (e.g. ``:ids``) and
     supplied in the ``parameters`` dict (e.g. ``{"ids": [1, 2]}``).
@@ -80,16 +76,19 @@ def query(query, parameters=None):
 
 def get_input_nwb_file(specimen_id):
 
-    sql="""
+    sql = (
+        """
     select err.storage_directory||'EPHYS_FEATURE_EXTRACTION_V2_QUEUE_'||err.id||'_input.json' as input_v2_json,
            err.storage_directory||'EPHYS_FEATURE_EXTRACTION_QUEUE_'||err.id||'_input.json' as input_v1_json,
            err.storage_directory||err.id||'.nwb' as nwb_file
     from specimens sp
     join ephys_roi_results err on err.id = sp.ephys_roi_result_id
     where sp.id = %d
-    """ % specimen_id
+    """
+        % specimen_id
+    )
     res = query(sql)[0]
-    res = { k:v for k,v in res.items() }
+    res = {k: v for k, v in res.items()}
 
     # if the input_v2_json does not exist, then use input_v1_json instead:
     if os.path.isfile(res["input_v2_json"]):
@@ -97,23 +96,30 @@ def get_input_nwb_file(specimen_id):
     else:
         res["input_json"] = res["input_v1_json"]
 
-    nwb_file_name  = res['nwb_file']
+    nwb_file_name = res["nwb_file"]
 
     return nwb_file_name
 
 
 def get_input_h5_file(specimen_id):
 
-    h5_res = query("""
+    h5_res = query(
+        """
     select err.*, wkf.*,sp.name as specimen_name
     from ephys_roi_results err
     join specimens sp on sp.ephys_roi_result_id = err.id
     join well_known_files wkf on wkf.attachable_id = err.id
     where sp.id = %d
     and wkf.well_known_file_type_id = 306905526
-    """ % specimen_id)
+    """
+        % specimen_id
+    )
 
-    h5_file_name = os.path.join(h5_res[0]['storage_directory'], h5_res[0]['filename']) if len(h5_res) else None
+    h5_file_name = (
+        os.path.join(h5_res[0]["storage_directory"], h5_res[0]["filename"])
+        if len(h5_res)
+        else None
+    )
 
     return h5_file_name
 
@@ -122,19 +128,22 @@ def get_sweep_states(specimen_id):
 
     sweep_states = []
 
-    res = query("""
+    res = query(
+        """
         select sweep_number, workflow_state from ephys_sweeps
         where specimen_id = %d
-        """ % specimen_id)
+        """
+        % specimen_id
+    )
 
     for sweep in res:
         # only care about manual calls
         if sweep["workflow_state"] == "manual_passed":
-            sweep_states.append({'sweep_number': sweep["sweep_number"],
-                                 'passed': True})
+            sweep_states.append({"sweep_number": sweep["sweep_number"], "passed": True})
         elif sweep["workflow_state"] == "manual_failed":
-            sweep_states.append({'sweep_number': sweep["sweep_number"],
-                                 'passed': False})
+            sweep_states.append(
+                {"sweep_number": sweep["sweep_number"], "passed": False}
+            )
 
     return sweep_states
 
@@ -151,11 +160,14 @@ def get_stimuli_description():
 
 def get_specimen_info_from_lims_by_id(specimen_id):
 
-    result = query("""
+    result = query(
+        """
                   SELECT s.name, s.ephys_roi_result_id, s.id
                   FROM specimens s
                   WHERE s.id = %s
-                  """ % specimen_id)
+                  """
+        % specimen_id
+    )
     if len(result) == 0:
         logging.info("No result from query to find specimen information")
         return None, None, None
@@ -190,24 +202,33 @@ def get_nwb_path_from_lims(ephys_roi_result):
 
     """
 
-    result = query("""
+    result = query(
+        """
     SELECT f.filename, f.storage_directory FROM well_known_files f
     WHERE f.attachable_type = 'EphysRoiResult' AND f.attachable_id = %s AND f.well_known_file_type_id = 1016154283
-    """ % (ephys_roi_result,))
+    """
+        % (ephys_roi_result,)
+    )
 
     if len(result) == 0:
-        result = query("""
+        result = query(
+            """
         SELECT f.filename, f.storage_directory FROM well_known_files f
         WHERE f.attachable_type = 'EphysRoiResult' AND f.attachable_id = %s AND f.well_known_file_type_id = 570280085
-        """ % (ephys_roi_result,))
+        """
+            % (ephys_roi_result,)
+        )
 
     if len(result) == 0:
         logging.warning("Fall back to looking for NWB type")
 
-        result = query("""
+        result = query(
+            """
         SELECT f.filename, f.storage_directory FROM well_known_files f
         WHERE f.attachable_type = 'EphysRoiResult' AND f.attachable_id = %s AND f.well_known_file_type_id = 475137571
-        """ % (ephys_roi_result,))
+        """
+            % (ephys_roi_result,)
+        )
 
     if len(result) == 0:
         logging.info("Cannot find NWB file")
@@ -218,16 +239,18 @@ def get_nwb_path_from_lims(ephys_roi_result):
     return nwb_path
 
 
-
 def get_igorh5_path_from_lims(ephys_roi_result):
 
-    sql = """
+    sql = (
+        """
     SELECT f.filename, f.storage_directory
     FROM well_known_files f
     WHERE f.attachable_type = 'EphysRoiResult'
     AND f.attachable_id = %s
     AND f.well_known_file_type_id = 306905526
-    """ % ephys_roi_result
+    """
+        % ephys_roi_result
+    )
 
     result = query(sql)
     if len(result) == 0:
@@ -246,12 +269,15 @@ def get_igorh5_path_from_lims(ephys_roi_result):
 
 def project_specimen_ids(project, passed_only=True):
 
-    SQL = """
+    SQL = (
+        """
         SELECT sp.id FROM specimens sp
         JOIN ephys_roi_results err ON sp.ephys_roi_result_id = err.id
         JOIN projects prj ON prj.id = sp.project_id
         WHERE prj.code = '%s'
-        """ % project
+        """
+        % project
+    )
 
     if passed_only:
         SQL += "AND err.workflow_state = 'manual_passed'"
@@ -262,7 +288,7 @@ def project_specimen_ids(project, passed_only=True):
 
 
 def get_nwb_file_paths_for_specimen_ids(specimen_ids):
-    """ Get file path for each provided specimen ID
+    """Get file path for each provided specimen ID
 
     Note: only returns NWB2 file paths
     well known file type ID for EphysNWB2 files is 1016154283
@@ -279,8 +305,9 @@ def get_nwb_file_paths_for_specimen_ids(specimen_ids):
     """
     result = query(sql, {"ids": list(set(specimen_ids))})
 
-    file_list = {r["id"]: os.path.join(r["storage_directory"], r["filename"])
-        for r in result}
+    file_list = {
+        r["id"]: os.path.join(r["storage_directory"], r["filename"]) for r in result
+    }
     return file_list
 
 

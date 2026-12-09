@@ -10,8 +10,7 @@ import ipfx.json_utilities as ju
 import pytest
 
 
-ontology = StimulusOntology(
-    ju.read(StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE))
+ontology = StimulusOntology(ju.read(StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE))
 
 
 @pytest.fixture
@@ -292,7 +291,7 @@ def test_isi_shape():
         Sweep(),
         pd.DataFrame(sweep_spike_info),
         {0: StimulusTiming(0, 50, 50)},
-        n_points=10
+        n_points=10,
     )
     assert np.allclose(np.arange(3.5, 13.5, 1.0), obtained)
 
@@ -306,16 +305,14 @@ def test_identify_subthreshold_hyperpol_with_amplitudes(subthreshold_sweeps):
             nsweeps = len(subthreshold_sweeps["index"])
             return np.arange(nsweeps * ndata).reshape(nsweeps, ndata)
 
-    obtained, _ = \
-        fv.identify_subthreshold_hyperpol_with_amplitudes(
-            {"subthreshold_sweeps": pd.DataFrame(**subthreshold_sweeps)},
-            SomeSweeps()
-        )
+    obtained, _ = fv.identify_subthreshold_hyperpol_with_amplitudes(
+        {"subthreshold_sweeps": pd.DataFrame(**subthreshold_sweeps)}, SomeSweeps()
+    )
 
     expected = {
         -30.0: np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
         -50.0: np.array([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]),
-        -70.0: np.array([22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32])
+        -70.0: np.array([22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]),
     }
 
     differing = list(diff(expected, obtained))
@@ -334,14 +331,17 @@ def test_step_subthreshold():
         def t(self):
             return np.arange(10)
 
-    subthresh_hyperpol_dict = {
-        -30.0: Sweep()
-    }
+    subthresh_hyperpol_dict = {-30.0: Sweep()}
 
     obtained = fv.step_subthreshold(
-        subthresh_hyperpol_dict, [-30], {0: StimulusTiming(4, 6, 2)},
-        extend_duration_before=0, extend_duration_after=0,
-        subsample_interval=1, remove_transients=False)
+        subthresh_hyperpol_dict,
+        [-30],
+        {0: StimulusTiming(4, 6, 2)},
+        extend_duration_before=0,
+        extend_duration_after=0,
+        subsample_interval=1,
+        remove_transients=False,
+    )
     assert np.allclose(obtained, [4, 5])
 
 
@@ -361,8 +361,9 @@ def test_step_subthreshold_interpolation():
     clamp_mode = "CurrentClamp"
     for idx, a in enumerate(test_amps):
         v = np.hstack([np.zeros(2), np.ones(2) * a, np.zeros(2)])
-        test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate,
-                           sweep_number=idx, epochs=epochs)
+        test_sweep = Sweep(
+            t, v, i, clamp_mode, sampling_rate, sweep_number=idx, epochs=epochs
+        )
         test_sweep_list.append(test_sweep)
     amp_sweep_dict = dict(zip(test_amps, test_sweep_list))
     stim_timing_dict = {
@@ -397,8 +398,9 @@ def test_subthresh_norm_normalization():
     }
     sampling_rate = 1
     clamp_mode = "CurrentClamp"
-    test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate, sweep_number=0,
-                       epochs=epochs)
+    test_sweep = Sweep(
+        t, v, i, clamp_mode, sampling_rate, sweep_number=0, epochs=epochs
+    )
 
     base = v[0]
     deflect_v = np.min(v)
@@ -435,14 +437,15 @@ def test_subthresh_depol_norm_bad_steady_state_interval():
     deflect_dict = {50: (1, 2)}
     with pytest.raises(ValueError):
         fv.subthresh_depol_norm(
-            amp_sweep_dict, deflect_dict, {0: StimulusTiming(0, 1, 1)},
-            steady_state_interval=2
+            amp_sweep_dict,
+            deflect_dict,
+            {0: StimulusTiming(0, 1, 1)},
+            steady_state_interval=2,
         )
 
 
 def test_subthresh_depol_norm_empty_result():
-    output = fv.subthresh_depol_norm(
-        {}, {}, {0: StimulusTiming(1.02, 2.02, 1.0)})
+    output = fv.subthresh_depol_norm({}, {}, {0: StimulusTiming(1.02, 2.02, 1.0)})
     assert len(output) == 140
     assert np.all(np.isnan(output))
 
@@ -460,8 +463,9 @@ def test_subthresh_depol_norm_normalization():
     }
     sampling_rate = 1
     clamp_mode = "CurrentClamp"
-    test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate, sweep_number=0,
-                       epochs=epochs)
+    test_sweep = Sweep(
+        t, v, i, clamp_mode, sampling_rate, sweep_number=0, epochs=epochs
+    )
 
     base = v[0]
     deflect_v = np.max(v)
@@ -481,7 +485,6 @@ def test_subthresh_depol_norm_normalization():
     assert np.isclose(output[-1], 1)
 
 
-
 def test_identify_subthreshold_depol_with_amplitudes(subthreshold_sweeps):
 
     class SomeSweeps:
@@ -492,19 +495,18 @@ def test_identify_subthreshold_depol_with_amplitudes(subthreshold_sweeps):
             return np.arange(nsweeps * ndata).reshape(nsweeps, ndata)
 
     amp, deflect = fv.identify_subthreshold_depol_with_amplitudes(
-        {"subthreshold_sweeps": pd.DataFrame(**subthreshold_sweeps)},
-        SomeSweeps()
+        {"subthreshold_sweeps": pd.DataFrame(**subthreshold_sweeps)}, SomeSweeps()
     )
 
     expected = {
         "amp": {
             470.0: np.array([33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43]),
-            480.0: np.array([44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54])
+            480.0: np.array([44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]),
         },
         "deflect": {
             470.0: (-68.29730987548828, -30.550001),
-            480.0: (-68.26968383789062, -28.54375)
-        }
+            480.0: (-68.26968383789062, -28.54375),
+        },
     }
     obtained = {"amp": amp, "deflect": deflect}
     diffs = list(diff(obtained, expected))
@@ -528,11 +530,14 @@ def test_subthresh_depol_norm():
     deflect_dict = {50: (1, 2)}
 
     obtained = fv.subthresh_depol_norm(
-        amp_sweep_dict, deflect_dict, {0: StimulusTiming(4, 7, 3)},
-        extend_duration=0, subsample_interval=1,
-        steady_state_interval=2
+        amp_sweep_dict,
+        deflect_dict,
+        {0: StimulusTiming(4, 7, 3)},
+        extend_duration=0,
+        subsample_interval=1,
+        steady_state_interval=2,
     )
-    assert np.allclose([2/3, 8/9, 10/9], obtained)
+    assert np.allclose([2 / 3, 8 / 9, 10 / 9], obtained)
 
 
 def test_first_ap_no_sweeps():
@@ -609,8 +614,11 @@ def test_psth_sparse_firing():
 
     # All spikes are in own bins
     output = fv.psth_vector(
-        [spike_info], [StimulusTiming(start, end, end - start)],
-        width=width, duration=end - start)
+        [spike_info],
+        [StimulusTiming(start, end, end - start)],
+        width=width,
+        duration=end - start,
+    )
     assert np.sum(output > 0) == len(test_spike_times)
     assert np.max(output) == 1 / (width * 0.001)
 
@@ -624,8 +632,11 @@ def test_psth_compressed_firing():
 
     # All spikes are within one bin
     output = fv.psth_vector(
-        [spike_info], [StimulusTiming(start, end, end - start)],
-        width=width, duration=end - start)
+        [spike_info],
+        [StimulusTiming(start, end, end - start)],
+        width=width,
+        duration=end - start,
+    )
     assert np.sum(output > 0) == 1
     assert np.max(output) == len(test_spike_times) / (width * 0.001)
 
@@ -640,8 +651,11 @@ def test_psth_number_of_spikes():
     spike_info = pd.DataFrame({"threshold_t": test_spike_times})
 
     output = fv.psth_vector(
-        [spike_info], [StimulusTiming(start, end, end - start)],
-        width=width, duration=end - start)
+        [spike_info],
+        [StimulusTiming(start, end, end - start)],
+        width=width,
+        duration=end - start,
+    )
     assert np.isclose(output.mean(), n_spikes)
 
 
@@ -649,7 +663,11 @@ def test_psth_between_sweep_interpolation():
     test_spike_times = ([0.25, 0.75], [0.2, 0.5, 0.6, 0.7])
     available_list = []
     for tst in test_spike_times:
-        spike_info = pd.DataFrame({"threshold_t": tst,})
+        spike_info = pd.DataFrame(
+            {
+                "threshold_t": tst,
+            }
+        )
         available_list.append(spike_info)
 
     start = 0
@@ -660,7 +678,8 @@ def test_psth_between_sweep_interpolation():
     si_list = [None, available_list[0], None, available_list[1], None]
     stim_timing_list = [StimulusTiming(start, end, end - start)] * len(si_list)
     output = fv.psth_vector(
-        si_list, stim_timing_list, width=width, duration=end - start)
+        si_list, stim_timing_list, width=width, duration=end - start
+    )
 
     assert np.array_equal(output[:n_bins], output[n_bins : 2 * n_bins])
     assert np.array_equal(
@@ -688,11 +707,17 @@ def test_psth_duration_rounding():
     duration = 1.0
 
     output_a = fv.psth_vector(
-        [spike_info], [StimulusTiming(start_a, end_a, end_a - start_a)],
-        width=width, duration=duration)
+        [spike_info],
+        [StimulusTiming(start_a, end_a, end_a - start_a)],
+        width=width,
+        duration=duration,
+    )
     output_b = fv.psth_vector(
-        [spike_info], [StimulusTiming(start_b, end_b, end_b - start_b)],
-        width=width, duration=duration)
+        [spike_info],
+        [StimulusTiming(start_b, end_b, end_b - start_b)],
+        width=width,
+        duration=duration,
+    )
 
     assert output_a.shape == output_b.shape
 
@@ -704,8 +729,10 @@ def test_inst_freq_one_spike():
     end = 1
     width = 20
     output = fv.inst_freq_vector(
-        [spike_info], [StimulusTiming(start, end, end - start)],
-        width=width, duration=end - start
+        [spike_info],
+        [StimulusTiming(start, end, end - start)],
+        width=width,
+        duration=end - start,
     )
     assert np.all(output >= 1 / (end - start))
 
@@ -717,8 +744,11 @@ def test_inst_freq_initial_freq():
     end = 1
     width = 20
     output = fv.inst_freq_vector(
-        [spike_info], [StimulusTiming(start, end, end - start)],
-        width=width, duration=end - start)
+        [spike_info],
+        [StimulusTiming(start, end, end - start)],
+        width=width,
+        duration=end - start,
+    )
 
     # The instantaneous rate is now only estimated at spike times (the rate at
     # each spike being the inverse of the average of its adjacent ISIs), and
@@ -733,7 +763,11 @@ def test_inst_freq_between_sweep_interpolation():
     test_spike_times = ([0.25, 0.75], [0.2, 0.5, 0.6, 0.7])
     available_list = []
     for tst in test_spike_times:
-        spike_info = pd.DataFrame({"threshold_t": tst,})
+        spike_info = pd.DataFrame(
+            {
+                "threshold_t": tst,
+            }
+        )
         available_list.append(spike_info)
 
     start = 0
@@ -744,7 +778,8 @@ def test_inst_freq_between_sweep_interpolation():
     si_list = [None, available_list[0], None, available_list[1], None]
     stim_timing_list = [StimulusTiming(start, end, end - start)] * len(si_list)
     output = fv.inst_freq_vector(
-        si_list, stim_timing_list, width=width, duration=end - start)
+        si_list, stim_timing_list, width=width, duration=end - start
+    )
 
     assert np.array_equal(output[:n_bins], output[n_bins : 2 * n_bins])
     assert np.array_equal(
@@ -769,11 +804,17 @@ def test_inst_freq_duration_rounding():
     duration = 1.0
 
     output_a = fv.inst_freq_vector(
-        [spike_info], [StimulusTiming(start_a, end_a, end_a - start_a)],
-        width=width, duration=duration)
+        [spike_info],
+        [StimulusTiming(start_a, end_a, end_a - start_a)],
+        width=width,
+        duration=duration,
+    )
     output_b = fv.inst_freq_vector(
-        [spike_info], [StimulusTiming(start_b, end_b, end_b - start_b)],
-        width=width, duration=duration)
+        [spike_info],
+        [StimulusTiming(start_b, end_b, end_b - start_b)],
+        width=width,
+        duration=duration,
+    )
 
     assert output_a.shape == output_b.shape
 
@@ -793,8 +834,11 @@ def test_spike_feature_within_sweep_interpolation():
     end = 1
     width = 20
     output = fv.spike_feature_vector(
-        feature, [spike_info], [StimulusTiming(start, end, end - start)],
-        width=width, duration=end - start
+        feature,
+        [spike_info],
+        [StimulusTiming(start, end, end - start)],
+        width=width,
+        duration=end - start,
     )
     assert output[0] == test_feature_values[0]
     assert output[len(output) // 2] > test_feature_values[0]
@@ -842,21 +886,31 @@ def test_spike_feature_duration_rounding():
     feature = "test_feature_name"
     test_feature_values = [1, 2, 3, 4]
 
-    spike_info = pd.DataFrame({
-        "threshold_t": test_spike_times,
-        "clipped": np.zeros_like(test_spike_times).astype(bool),
-        feature: test_feature_values,
-    })
+    spike_info = pd.DataFrame(
+        {
+            "threshold_t": test_spike_times,
+            "clipped": np.zeros_like(test_spike_times).astype(bool),
+            feature: test_feature_values,
+        }
+    )
 
     width = 20
     duration = 1.0
 
     output_a = fv.spike_feature_vector(
-        feature, [spike_info], [StimulusTiming(start_a, end_a, end_a - start_a)],
-        width=width, duration=duration)
+        feature,
+        [spike_info],
+        [StimulusTiming(start_a, end_a, end_a - start_a)],
+        width=width,
+        duration=duration,
+    )
     output_b = fv.spike_feature_vector(
-        feature, [spike_info], [StimulusTiming(start_b, end_b, end_b - start_b)],
-        width=width, duration=duration)
+        feature,
+        [spike_info],
+        [StimulusTiming(start_b, end_b, end_b - start_b)],
+        width=width,
+        duration=duration,
+    )
 
     assert output_a.shape == output_b.shape
 
@@ -1041,7 +1095,10 @@ def test_identify_isi_shape_min_spike():
     test_avg_rate = [0, 1, 5, 5, 10, 20]
     test_features = {
         "sweeps": pd.DataFrame(
-            {"stim_amp": test_input_amplitudes, "avg_rate": test_avg_rate,}
+            {
+                "stim_amp": test_input_amplitudes,
+                "avg_rate": test_avg_rate,
+            }
         ),
         "spikes_set": [None] * len(test_avg_rate),
     }
@@ -1062,13 +1119,12 @@ def test_identify_isi_shape_min_spike():
     sweep_list = []
     for idx, a in enumerate(test_input_amplitudes):
         v = np.random.randn(n_points)
-        test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate,
-                           sweep_number=idx, epochs=epochs)
+        test_sweep = Sweep(
+            t, v, i, clamp_mode, sampling_rate, sweep_number=idx, epochs=epochs
+        )
         sweep_list.append(test_sweep)
     test_sweep_set = SweepSet(sweep_list)
-    stim_timing_dict = {
-        swp.sweep_number: StimulusTiming(0, 1, 1) for swp in sweep_list
-    }
+    stim_timing_dict = {swp.sweep_number: StimulusTiming(0, 1, 1) for swp in sweep_list}
 
     selected_sweep, _ = fv.identify_sweep_for_isi_shape(
         test_sweep_set, test_features, stim_timing_dict, min_spike=min_spike
@@ -1084,7 +1140,10 @@ def test_identify_isi_shape_largest_below_min_spike():
     test_avg_rate = [0, 1, 3, 4]
     test_features = {
         "sweeps": pd.DataFrame(
-            {"stim_amp": test_input_amplitudes, "avg_rate": test_avg_rate,}
+            {
+                "stim_amp": test_input_amplitudes,
+                "avg_rate": test_avg_rate,
+            }
         ),
         "spikes_set": [None] * len(test_avg_rate),
     }
@@ -1105,13 +1164,12 @@ def test_identify_isi_shape_largest_below_min_spike():
     sweep_list = []
     for idx, a in enumerate(test_input_amplitudes):
         v = np.random.randn(n_points)
-        test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate,
-                           sweep_number=idx, epochs=epochs)
+        test_sweep = Sweep(
+            t, v, i, clamp_mode, sampling_rate, sweep_number=idx, epochs=epochs
+        )
         sweep_list.append(test_sweep)
     test_sweep_set = SweepSet(sweep_list)
-    stim_timing_dict = {
-        swp.sweep_number: StimulusTiming(0, 1, 1) for swp in sweep_list
-    }
+    stim_timing_dict = {swp.sweep_number: StimulusTiming(0, 1, 1) for swp in sweep_list}
 
     selected_sweep, _ = fv.identify_sweep_for_isi_shape(
         test_sweep_set, test_features, stim_timing_dict, min_spike=min_spike
@@ -1127,7 +1185,10 @@ def test_identify_isi_shape_one_spike():
     test_avg_rate = [0, 1, 1, 1]
     test_features = {
         "sweeps": pd.DataFrame(
-            {"stim_amp": test_input_amplitudes, "avg_rate": test_avg_rate,}
+            {
+                "stim_amp": test_input_amplitudes,
+                "avg_rate": test_avg_rate,
+            }
         ),
         "spikes_set": [None] * len(test_avg_rate),
     }
@@ -1148,13 +1209,12 @@ def test_identify_isi_shape_one_spike():
     sweep_list = []
     for idx, a in enumerate(test_input_amplitudes):
         v = np.random.randn(n_points)
-        test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate,
-                           sweep_number=idx, epochs=epochs)
+        test_sweep = Sweep(
+            t, v, i, clamp_mode, sampling_rate, sweep_number=idx, epochs=epochs
+        )
         sweep_list.append(test_sweep)
     test_sweep_set = SweepSet(sweep_list)
-    stim_timing_dict = {
-        swp.sweep_number: StimulusTiming(0, 1, 1) for swp in sweep_list
-    }
+    stim_timing_dict = {swp.sweep_number: StimulusTiming(0, 1, 1) for swp in sweep_list}
 
     selected_sweep, _ = fv.identify_sweep_for_isi_shape(
         test_sweep_set, test_features, stim_timing_dict, min_spike=min_spike
@@ -1168,7 +1228,10 @@ def test_identify_supra_no_tolerance():
     test_avg_rate = [0, 1, 5, 10]
     test_features = {
         "spiking_sweeps": pd.DataFrame(
-            {"stim_amp": test_input_amplitudes, "avg_rate": test_avg_rate,}
+            {
+                "stim_amp": test_input_amplitudes,
+                "avg_rate": test_avg_rate,
+            }
         ),
         "rheobase_i": 20,
     }
@@ -1186,7 +1249,10 @@ def test_identify_supra_tolerance():
     test_avg_rate = [0, 1, 5, 10]
     test_features = {
         "spiking_sweeps": pd.DataFrame(
-            {"stim_amp": test_input_amplitudes, "avg_rate": test_avg_rate,}
+            {
+                "stim_amp": test_input_amplitudes,
+                "avg_rate": test_avg_rate,
+            }
         ),
         "rheobase_i": 20,
     }
@@ -1204,7 +1270,10 @@ def test_identify_supra_shift():
     test_avg_rate = [1, 2, 5, 10]
     test_features = {
         "spiking_sweeps": pd.DataFrame(
-            {"stim_amp": test_input_amplitudes, "avg_rate": test_avg_rate,}
+            {
+                "stim_amp": test_input_amplitudes,
+                "avg_rate": test_avg_rate,
+            }
         ),
         "rheobase_i": 10,
     }
@@ -1231,15 +1300,14 @@ def test_isi_shape_aligned():
     }
     sampling_rate = 1
     clamp_mode = "CurrentClamp"
-    test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate, sweep_number=0,
-                       epochs=epochs)
+    test_sweep = Sweep(
+        t, v, i, clamp_mode, sampling_rate, sweep_number=0, epochs=epochs
+    )
     end = t[-100]
 
     test_threshold_index = np.array([100, 220, 340])
     test_fast_trough_index = test_threshold_index + 20
-    test_threshold_v = np.random.randint(
-        -100, -20, size=len(test_threshold_index)
-    )
+    test_threshold_v = np.random.randint(-100, -20, size=len(test_threshold_index))
 
     test_spike_info = pd.DataFrame(
         {
@@ -1253,8 +1321,7 @@ def test_isi_shape_aligned():
 
     n_points = 100
     isi_norm = fv.isi_shape(
-        test_sweep, test_spike_info, {0: StimulusTiming(0, end, end)},
-        n_points=n_points
+        test_sweep, test_spike_info, {0: StimulusTiming(0, end, end)}, n_points=n_points
     )
     assert len(isi_norm) == n_points
     assert isi_norm[0] == np.mean(
@@ -1276,16 +1343,15 @@ def test_isi_shape_skip_short():
     }
     sampling_rate = 1
     clamp_mode = "CurrentClamp"
-    test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate, sweep_number=0,
-                       epochs=epochs)
+    test_sweep = Sweep(
+        t, v, i, clamp_mode, sampling_rate, sweep_number=0, epochs=epochs
+    )
     end = t[-100]
 
     test_subsample = 3
     test_threshold_index = np.array([100, 130, 150 + 100 * test_subsample])
     test_fast_trough_index = test_threshold_index + 20
-    test_threshold_v = np.random.randint(
-        -100, -20, size=len(test_threshold_index)
-    )
+    test_threshold_v = np.random.randint(-100, -20, size=len(test_threshold_index))
 
     test_spike_info = pd.DataFrame(
         {
@@ -1299,8 +1365,7 @@ def test_isi_shape_skip_short():
 
     n_points = 100
     isi_norm = fv.isi_shape(
-        test_sweep, test_spike_info, {0: StimulusTiming(0, end, end)},
-        n_points=n_points
+        test_sweep, test_spike_info, {0: StimulusTiming(0, end, end)}, n_points=n_points
     )
     assert len(isi_norm) == n_points
 
@@ -1329,27 +1394,33 @@ def test_isi_shape_one_spike():
     }
     sampling_rate = 1
     clamp_mode = "CurrentClamp"
-    test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate, sweep_number=0,
-                       epochs=epochs)
+    test_sweep = Sweep(
+        t, v, i, clamp_mode, sampling_rate, sweep_number=0, epochs=epochs
+    )
     end = t[-100]
 
     test_threshold_index = [80]
     test_fast_trough_index = [100]
     test_threshold_v = [0]
 
-    test_spike_info = pd.DataFrame({
-        "threshold_index": test_threshold_index,
-        "fast_trough_index": test_fast_trough_index,
-        "threshold_v": test_threshold_v,
-        "fast_trough_t": test_fast_trough_index,
-        "clipped": [False],
-    })
+    test_spike_info = pd.DataFrame(
+        {
+            "threshold_index": test_threshold_index,
+            "fast_trough_index": test_fast_trough_index,
+            "threshold_v": test_threshold_v,
+            "fast_trough_t": test_fast_trough_index,
+            "clipped": [False],
+        }
+    )
 
     n_points = 100
     isi_norm = fv.isi_shape(
-        test_sweep, test_spike_info, {0: StimulusTiming(0, end, end)},
+        test_sweep,
+        test_spike_info,
+        {0: StimulusTiming(0, end, end)},
         n_points=n_points,
-        steady_state_interval=10, single_max_duration=500
+        steady_state_interval=10,
+        single_max_duration=500,
     )
     assert len(isi_norm) == n_points
 

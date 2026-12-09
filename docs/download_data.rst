@@ -53,4 +53,3 @@ With client installed, you can easily download individual files or an entire arc
 
 where <DIRECTORY> is the existing directory on your file system
 and <URL> is the url of a file or an archive.
-

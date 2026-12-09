@@ -48,10 +48,7 @@ def test_width_calculation(spike_test_pair):
     troughs = np.array([1089, 3741])
 
     expected_widths = np.array([0.000545, 0.000585])
-    assert np.allclose(
-        spkf.find_widths(v, t, spikes, peaks, troughs), 
-        expected_widths
-    )
+    assert np.allclose(spkf.find_widths(v, t, spikes, peaks, troughs), expected_widths)
 
 
 def test_width_calculation_too_many_troughs(spike_test_pair):

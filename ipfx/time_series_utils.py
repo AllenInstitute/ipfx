@@ -6,7 +6,7 @@ import scipy.signal as signal
 
 
 def find_time_index(t, t_0):
-    """ Find the index value of a given time (t_0) in a time series (t).
+    """Find the index value of a given time (t_0) in a time series (t).
 
 
     Parameters
@@ -18,7 +18,11 @@ def find_time_index(t, t_0):
     -------
     idx: index of t closest to t_0
     """
-    assert t[0] <= t_0 <= t[-1], "Given time ({:f}) is outside of time range ({:f}, {:f})".format(t_0, t[0], t[-1])
+    assert t[0] <= t_0 <= t[-1], (
+        "Given time ({:f}) is outside of time range ({:f}, {:f})".format(
+            t_0, t[0], t[-1]
+        )
+    )
 
     # t is sorted (guaranteed by the assert above), so a binary search finds
     # the closest sample in O(log n) rather than scanning the whole array.
@@ -56,10 +60,16 @@ def calculate_dvdt(v, t, filter=None):
 
     if has_fixed_dt(t) and filter:
         delta_t = t[1] - t[0]
-        sample_freq = 1. / delta_t
-        filt_coeff = (filter * 1e3) / (sample_freq / 2.) # filter kHz -> Hz, then get fraction of Nyquist frequency
+        sample_freq = 1.0 / delta_t
+        filt_coeff = (filter * 1e3) / (
+            sample_freq / 2.0
+        )  # filter kHz -> Hz, then get fraction of Nyquist frequency
         if filt_coeff < 0 or filt_coeff >= 1:
-            raise ValueError("bessel coeff ({:f}) is outside of valid range [0,1); cannot filter sampling frequency {:.1f} kHz with cutoff frequency {:.1f} kHz.".format(filt_coeff, sample_freq / 1e3, filter))
+            raise ValueError(
+                "bessel coeff ({:f}) is outside of valid range [0,1); cannot filter sampling frequency {:.1f} kHz with cutoff frequency {:.1f} kHz.".format(
+                    filt_coeff, sample_freq / 1e3, filter
+                )
+            )
         b, a = _bessel_lowpass_coeffs(4, filt_coeff)
         v_filt = signal.filtfilt(b, a, v, axis=0)
         dv = np.diff(v_filt)
@@ -126,5 +136,3 @@ def flatnotnan(a):
     notnan = np.argwhere(~np.isnan(a))
 
     return notnan.flatten()
-
-

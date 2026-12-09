@@ -5,9 +5,7 @@ Long Square Analysis
 Calculate Features of Long Square sweeps
 """
 
-from ipfx.feature_extractor import (
-    SpikeFeatureExtractor, SpikeTrainFeatureExtractor
-)
+from ipfx.feature_extractor import SpikeFeatureExtractor, SpikeTrainFeatureExtractor
 import ipfx.stimulus_protocol_analysis as spa
 from ipfx.epochs import get_stim_epoch
 from ipfx.dataset.create import create_ephys_data_set
@@ -20,9 +18,7 @@ import matplotlib.pyplot as plt
 # Example below will use an nwb file provided with the package
 
 nwb_file = os.path.join(
-    os.path.dirname(os.getcwd()),
-    "data",
-    "nwb2_H17.03.008.11.03.05.nwb"
+    os.path.dirname(os.getcwd()), "data", "nwb2_H17.03.008.11.03.05.nwb"
 )
 # Create Ephys Data Set
 data_set = create_ephys_data_set(nwb_file=nwb_file)
@@ -56,23 +52,22 @@ long_square_analysis = spa.LongSquareAnalysis(spfx, sptfx, subthresh_min_amp=-10
 data = long_square_analysis.analyze(long_square_sweeps)
 
 fields_to_print = [
-    'tau',
-    'v_baseline',
-    'input_resistance',
-    'vm_for_sag',
-    'fi_fit_slope',
-    'sag',
-    'rheobase_i'
+    "tau",
+    "v_baseline",
+    "input_resistance",
+    "vm_for_sag",
+    "fi_fit_slope",
+    "sag",
+    "rheobase_i",
 ]
 
 for field in fields_to_print:
     print("%s: %s" % (field, str(data[field])))
 
 # Plot stimulus amplitude vs. firing rate
-spiking_sweeps = data['spiking_sweeps'].sort_values(by='stim_amp')
-plt.plot(spiking_sweeps.stim_amp,
-         spiking_sweeps.avg_rate)
-plt.xlabel('Stimulus amplitude (pA)')
-plt.ylabel('Average firing rate (Hz)')
+spiking_sweeps = data["spiking_sweeps"].sort_values(by="stim_amp")
+plt.plot(spiking_sweeps.stim_amp, spiking_sweeps.avg_rate)
+plt.xlabel("Stimulus amplitude (pA)")
+plt.ylabel("Average firing rate (Hz)")
 
 plt.show()

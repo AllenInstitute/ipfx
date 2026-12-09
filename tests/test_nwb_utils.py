@@ -1,10 +1,12 @@
 from ipfx.dataset.create import is_file_mies, create_ephys_data_set
 
-TEST_MIES_FILE_PATH = 'tests/data/nwb/Ctgf-T2A-dgCre;Ai14-495723.05.02.01.nwb'
-TEST_NON_MIES_FILE_PATH = 'tests/data/2018_03_20_0005.nwb'
+TEST_MIES_FILE_PATH = "tests/data/nwb/Ctgf-T2A-dgCre;Ai14-495723.05.02.01.nwb"
+TEST_NON_MIES_FILE_PATH = "tests/data/2018_03_20_0005.nwb"
+
 
 def test_is_file_mies():
     assert is_file_mies(TEST_MIES_FILE_PATH) == True
+
 
 def test_is_file_mies_with_non_mies_file():
     """

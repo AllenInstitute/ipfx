@@ -1,5 +1,5 @@
-"""
-"""
+""" """
+
 import os
 
 import yaml
@@ -21,16 +21,18 @@ def test_serialize(tmpdir_factory):
         assert obt["a"] == 1
 
 
-@pytest.mark.parametrize("name, value", [
-    ["species", "mouse"],
-    ["age", "56"],
-    ["sex", "M"],
-    ["gender", "F"],
-    ["date_of_birth", "3/5/2020"],
-    ["genotype", "wt"],
-    ["cre_line", "wt"],
-
-])
+@pytest.mark.parametrize(
+    "name, value",
+    [
+        ["species", "mouse"],
+        ["age", "56"],
+        ["sex", "M"],
+        ["gender", "F"],
+        ["date_of_birth", "3/5/2020"],
+        ["genotype", "wt"],
+        ["cre_line", "wt"],
+    ],
+)
 def test_register(name, value):
 
     sink = DandiYamlSink()

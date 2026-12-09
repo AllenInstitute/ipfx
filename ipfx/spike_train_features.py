@@ -56,7 +56,7 @@ def pause(t, spikes_df, start, end, cost_weight=1.0):
     pause_list = spkf.detect_pauses(isis, isi_types, cost_weight)
 
     if len(pause_list) == 0:
-        return 0, 0.
+        return 0, 0.0
 
     n_pauses = len(pause_list)
     pause_frac = isis[pause_list].sum()
@@ -84,17 +84,24 @@ def burst(t, spikes_df, tol=0.5, pause_cost=1.0):
     slow_tr_t = spikes_df["slow_trough_t"].values
     thr_v = spikes_df["threshold_v"].values
 
-    bursts = spkf.detect_bursts(isis, isi_types,
-                              fast_tr_v, fast_tr_t,
-                              slow_tr_v, slow_tr_t,
-                              thr_v, tol, pause_cost)
+    bursts = spkf.detect_bursts(
+        isis,
+        isi_types,
+        fast_tr_v,
+        fast_tr_t,
+        slow_tr_v,
+        slow_tr_t,
+        thr_v,
+        tol,
+        pause_cost,
+    )
 
     burst_info = np.array(bursts)
 
     if burst_info.shape[0] > 0:
         return burst_info[:, 0].max(), burst_info.shape[0]
     else:
-        return 0., 0
+        return 0.0, 0
 
 
 def delay(t, v, spikes_df, start, end):
@@ -109,7 +116,7 @@ def delay(t, v, spikes_df, start, end):
 
     if len(spikes_df) == 0:
         logging.info("No spikes available for delay calculation")
-        return 0., 0.
+        return 0.0, 0.0
 
     spike_time = spikes_df["threshold_t"].values[0]
 
@@ -130,7 +137,7 @@ def fit_fi_slope(stim_amps, avg_rates):
     y = avg_rates
 
     A = np.vstack([x, np.ones_like(x)]).T
-    m, c = np.linalg.lstsq(A, y,rcond=None)[0]
+    m, c = np.linalg.lstsq(A, y, rcond=None)[0]
 
     return m
 
@@ -197,10 +204,10 @@ def norm_diff(a):
         return np.nan
 
     a = a.astype(float)
-    if np.allclose((a[1:] + a[:-1]), 0.):
-        return 0.
+    if np.allclose((a[1:] + a[:-1]), 0.0):
+        return 0.0
     norm_diffs = (a[1:] - a[:-1]) / (a[1:] + a[:-1])
-    norm_diffs[(a[1:] == 0) & (a[:-1] == 0)] = 0.
+    norm_diffs[(a[1:] == 0) & (a[:-1] == 0)] = 0.0
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", category=RuntimeWarning, module="numpy")
         avg = np.nanmean(norm_diffs)
@@ -243,9 +250,15 @@ def detect_pauses(isis, isi_types, cost_weight=1.0):
         # Need some direct-type firing to have pauses
         return np.array([])
 
-    detour_candidates = [i for i, isi_type in enumerate(isi_types) if isi_type == "detour"]
+    detour_candidates = [
+        i for i, isi_type in enumerate(isi_types) if isi_type == "detour"
+    ]
     median_direct = np.median(isis[isi_types == "direct"])
-    direct_candidates = [i for i, isi_type in enumerate(isi_types) if isi_type == "direct" and isis[i] > 3 * median_direct]
+    direct_candidates = [
+        i
+        for i, isi_type in enumerate(isi_types)
+        if isi_type == "direct" and isis[i] > 3 * median_direct
+    ]
     candidates = detour_candidates + direct_candidates
 
     if not candidates:
@@ -277,8 +290,17 @@ def detect_pauses(isis, isi_types, cost_weight=1.0):
     return np.sort(pause_list)
 
 
-def detect_bursts(isis, isi_types, fast_tr_v, fast_tr_t, slow_tr_v, slow_tr_t,
-                  thr_v, tol=0.5, pause_cost=1.0):
+def detect_bursts(
+    isis,
+    isi_types,
+    fast_tr_v,
+    fast_tr_t,
+    slow_tr_v,
+    slow_tr_t,
+    thr_v,
+    tol=0.5,
+    pause_cost=1.0,
+):
     """Detect bursts in spike train.
 
     Parameters
@@ -305,7 +327,7 @@ def detect_bursts(isis, isi_types, fast_tr_v, fast_tr_t, slow_tr_v, slow_tr_t,
     if len(isis) != len(isi_types):
         raise er.FeatureError("Wrong number of ISIs")
 
-    if len(isis) < 2: # can't determine burstiness for a single ISI
+    if len(isis) < 2:  # can't determine burstiness for a single ISI
         return np.array([])
 
     fast_tr_v = fast_tr_v[:-1]
@@ -313,7 +335,7 @@ def detect_bursts(isis, isi_types, fast_tr_v, fast_tr_t, slow_tr_v, slow_tr_t,
     slow_tr_v = slow_tr_v[:-1]
     slow_tr_t = slow_tr_t[:-1]
 
-    isi_types = np.array(isi_types) # don't want to change the actual isi types data
+    isi_types = np.array(isi_types)  # don't want to change the actual isi types data
 
     # Burst transitions can't be at "pause"-like ISIs
     pauses = detect_pauses(isis, isi_types, cost_weight=pause_cost).astype(int)
@@ -328,17 +350,23 @@ def detect_bursts(isis, isi_types, fast_tr_v, fast_tr_t, slow_tr_v, slow_tr_t,
     isi_types[(thr_v[:-1] < (slow_tr_v + tol)) & (isi_types == "detour")] = "midburst"
 
     # Find transitions from direct -> detour and vice versa for burst boundaries
-    into_burst = np.array([i + 1 for i, (prev, cur) in
-                 enumerate(zip(isi_types[:-1], isi_types[1:])) if
-                 cur == "direct" and prev == "detour"],
-                 dtype=int)
+    into_burst = np.array(
+        [
+            i + 1
+            for i, (prev, cur) in enumerate(zip(isi_types[:-1], isi_types[1:]))
+            if cur == "direct" and prev == "detour"
+        ],
+        dtype=int,
+    )
     if isi_types[0] == "direct":
         into_burst = np.append(np.array([0]), into_burst)
 
     drop_into = []
     out_of_burst = []
-    for j, (into, next) in enumerate(zip(into_burst, np.append(into_burst[1:], len(isis)))):
-        for i, isi in enumerate(isi_types[into + 1:next]):
+    for j, (into, next) in enumerate(
+        zip(into_burst, np.append(into_burst[1:], len(isis)))
+    ):
+        for i, isi in enumerate(isi_types[into + 1 : next]):
             if isi == "detour":
                 out_of_burst.append(i + into + 1)
                 break
@@ -383,17 +411,17 @@ def detect_bursts(isis, isi_types, fast_tr_v, fast_tr_t, slow_tr_v, slow_tr_t,
 
     bursts = []
     for i, (into, outof) in enumerate(inout_pairs):
-        if i == len(inout_pairs) - 1: # last burst to evaluate
-            if outof <= len(isis) - 1: # are there spikes left after the burst?
+        if i == len(inout_pairs) - 1:  # last burst to evaluate
+            if outof <= len(isis) - 1:  # are there spikes left after the burst?
                 metric = _burstiness_index(isis[into:outof], isis[outof:])
-            elif i == 0: # was this the first one (and there weren't spikes after)?
+            elif i == 0:  # was this the first one (and there weren't spikes after)?
                 metric = _burstiness_index(isis[into:outof], isis[:into])
             else:
                 prev_burst = inout_pairs[i - 1]
-                metric = _burstiness_index(isis[into:outof], isis[prev_burst[1]:into])
+                metric = _burstiness_index(isis[into:outof], isis[prev_burst[1] : into])
         else:
             next_burst = inout_pairs[i + 1]
-            metric = _burstiness_index(isis[into:outof], isis[outof:next_burst[0]])
+            metric = _burstiness_index(isis[into:outof], isis[outof : next_burst[0]])
         bursts.append((metric, into, outof))
 
     return bursts
@@ -402,7 +430,7 @@ def detect_bursts(isis, isi_types, fast_tr_v, fast_tr_t, slow_tr_v, slow_tr_t,
 def _score_burst_set(bursts, isis, delta_t, c_n=0.1, c_tx=0.01):
     in_burst = np.zeros_like(isis, dtype=bool)
     for b in bursts:
-        in_burst[b[0]:b[1]] = True
+        in_burst[b[0] : b[1]] = True
 
     # If all ISIs are part of a burst, give it a bad score
     if len(isis[~in_burst]) == 0:
@@ -412,18 +440,18 @@ def _score_burst_set(bursts, isis, delta_t, c_n=0.1, c_tx=0.01):
 
     scores = []
     for b in bursts:
-        score = _burstiness_index(isis[b[0]:b[1]], isis[~in_burst]) # base score
+        score = _burstiness_index(isis[b[0] : b[1]], isis[~in_burst])  # base score
         if b[1] < len(delta_t):
-            score -= c_tx * (1. / (delta_frac[b[1]])) # cost for starting a burst
+            score -= c_tx * (1.0 / (delta_frac[b[1]]))  # cost for starting a burst
         if b[0] > 0:
-            score -= c_tx * (1. / delta_frac[b[0] - 1]) # cost for ending a burst
-        score -= c_n * (b[1] - b[0] - 1) # cost for extending a burst
+            score -= c_tx * (1.0 / delta_frac[b[0] - 1])  # cost for ending a burst
+        score -= c_n * (b[1] - b[0] - 1)  # cost for extending a burst
         scores.append(score)
 
     return scores
 
 
 def _burstiness_index(in_burst_isis, out_burst_isis):
-    burst_rate = 1. / in_burst_isis.min()
-    out_rate = 1. / out_burst_isis.min()
+    burst_rate = 1.0 / in_burst_isis.min()
+    out_rate = 1.0 / out_burst_isis.min()
     return (burst_rate - out_rate) / (burst_rate + out_rate)

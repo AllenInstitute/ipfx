@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 #!/usr/bin/env python
 
 """
@@ -19,14 +20,12 @@ from watchdog.observers import Observer
 #
 # Code heavily modified by Thomas Braun
 
-API_VERSION_STR = b'1.0.0.9'
+API_VERSION_STR = b"1.0.0.9"
 V_CLAMP_MODE = 0
 I_CLAMP_MODE = 1
 
 # clamp mode defintion
-MCC_MODE_DICT = {0: 'VC',
-                 1: 'IC',
-                 2: 'IEZ'}
+MCC_MODE_DICT = {0: "VC", 1: "IC", 2: "IEZ"}
 
 c_int_p = ct.POINTER(ct.c_int)
 c_uint_p = ct.POINTER(ct.c_uint)
@@ -35,7 +34,7 @@ c_double_p = ct.POINTER(ct.c_double)
 c_string_p = ct.POINTER(ct.c_char)
 
 
-class DataGatherer():
+class DataGatherer:
     """
     Collect data from all available MCC amplifiers
     """
@@ -68,53 +67,59 @@ class DataGatherer():
         the current amplifier and the current clamp mode.
         """
 
-        VCfuncs = ["GetHoldingEnable",
-                   "GetHolding",
-                   "GetOscKillerEnable",
-                   "GetRsCompBandwidth",
-                   "GetRsCompCorrection",
-                   "GetRsCompEnable",
-                   "GetRsCompPrediction",
-                   "GetWholeCellCompEnable",
-                   "GetWholeCellCompCap",
-                   "GetWholeCellCompResist",
-                   "GetFastCompCap",
-                   "GetSlowCompCap",
-                   "GetFastCompTau",
-                   "GetSlowCompTau",
-                   "GetSlowCompTauX20Enable",
-                   "GetZapDuration"]
+        VCfuncs = [
+            "GetHoldingEnable",
+            "GetHolding",
+            "GetOscKillerEnable",
+            "GetRsCompBandwidth",
+            "GetRsCompCorrection",
+            "GetRsCompEnable",
+            "GetRsCompPrediction",
+            "GetWholeCellCompEnable",
+            "GetWholeCellCompCap",
+            "GetWholeCellCompResist",
+            "GetFastCompCap",
+            "GetSlowCompCap",
+            "GetFastCompTau",
+            "GetSlowCompTau",
+            "GetSlowCompTauX20Enable",
+            "GetZapDuration",
+        ]
 
-        ICfuncs = ["GetBuzzDuration",
-                   "GetHoldingEnable",
-                   "GetHolding",
-                   "GetNeutralizationEnable",
-                   "GetNeutralizationCap",
-                   "GetBridgeBalEnable",
-                   "GetBridgeBalResist",
-                   "GetSlowCurrentInjEnable",
-                   "GetSlowCurrentInjLevel",
-                   "GetSlowCurrentInjSettlingTime"]
+        ICfuncs = [
+            "GetBuzzDuration",
+            "GetHoldingEnable",
+            "GetHolding",
+            "GetNeutralizationEnable",
+            "GetNeutralizationCap",
+            "GetBridgeBalEnable",
+            "GetBridgeBalResist",
+            "GetSlowCurrentInjEnable",
+            "GetSlowCurrentInjLevel",
+            "GetSlowCurrentInjSettlingTime",
+        ]
 
-        funcs = ["GetMode",
-                 "GetModeSwitchEnable",
-                 "GetPipetteOffset",
-                 "GetPrimarySignal",
-                 "GetPrimarySignalGain",
-                 "GetPrimarySignalLPF",
-                 "GetPrimarySignalHPF",
-                 "GetScopeSignalLPF",
-                 "GetSecondarySignal",
-                 "GetSecondarySignalGain",
-                 "GetSecondarySignalLPF",
-                 "GetOutputZeroEnable",
-                 "GetOutputZeroEnable",
-                 "GetLeakSubEnable",
-                 "GetLeakSubResist",
-                 "GetPulseAmplitude",
-                 "GetPulseDuration",
-                 "GetMeterResistEnable",
-                 "GetMeterIrmsEnable"]
+        funcs = [
+            "GetMode",
+            "GetModeSwitchEnable",
+            "GetPipetteOffset",
+            "GetPrimarySignal",
+            "GetPrimarySignalGain",
+            "GetPrimarySignalLPF",
+            "GetPrimarySignalHPF",
+            "GetScopeSignalLPF",
+            "GetSecondarySignal",
+            "GetSecondarySignalGain",
+            "GetSecondarySignalLPF",
+            "GetOutputZeroEnable",
+            "GetOutputZeroEnable",
+            "GetLeakSubEnable",
+            "GetLeakSubResist",
+            "GetPulseAmplitude",
+            "GetPulseDuration",
+            "GetMeterResistEnable",
+            "GetMeterIrmsEnable",
+        ]
 
         if clampMode == V_CLAMP_MODE:
             return VCfuncs + funcs
@@ -152,10 +157,16 @@ class MultiClampControl:
 
     def __init__(self, dllPath=None):
 
-        dllPaths = [("C:/Program Files/Molecular Devices/MultiClamp 700B Commander/"
-                     "3rd Party Support/AxMultiClampMsg/"),
-                    ("C:/Program Files (x86)/Molecular Devices/MultiClamp 700B Commander/"
-                     "3rd Party Support/AxMultiClampMsg/")]
+        dllPaths = [
+            (
+                "C:/Program Files/Molecular Devices/MultiClamp 700B Commander/"
+                "3rd Party Support/AxMultiClampMsg/"
+            ),
+            (
+                "C:/Program Files (x86)/Molecular Devices/MultiClamp 700B Commander/"
+                "3rd Party Support/AxMultiClampMsg/"
+            ),
+        ]
 
         if dllPath:
             dllPaths.insert(0, dllPath)
@@ -222,13 +233,15 @@ class MultiClampControl:
         Return a tuple with the error state (T/F), the error value and the error message
         """
 
-        errdict = {6000: 'MCCMSG_ERROR_NOERROR',
-                   6001: 'MCCMSG_ERROR_OUTOFMEMORY',
-                   6002: 'MCCMSG_ERROR_MCCNOTOPEN',
-                   6003: 'MCCMSG_ERROR_INVALIDDLLHANDLE',
-                   6004: 'MCCMSG_ERROR_INVALIDPARAMETER',
-                   6005: 'MCCMSG_ERROR_MSGTIMEOUT',
-                   6006: 'MCCMSG_ERROR_MCCCOMMANDFAIL'}
+        errdict = {
+            6000: "MCCMSG_ERROR_NOERROR",
+            6001: "MCCMSG_ERROR_OUTOFMEMORY",
+            6002: "MCCMSG_ERROR_MCCNOTOPEN",
+            6003: "MCCMSG_ERROR_INVALIDDLLHANDLE",
+            6004: "MCCMSG_ERROR_INVALIDPARAMETER",
+            6005: "MCCMSG_ERROR_MSGTIMEOUT",
+            6006: "MCCMSG_ERROR_MCCCOMMANDFAIL",
+        }
 
         if self._hasError():
             errval = self._clearError()
@@ -238,7 +251,7 @@ class MultiClampControl:
 
     def _extractValue(self, ptr, ptype):
         if self._hasError():
-            return float('nan')
+            return float("nan")
 
         return val(ptr, ptype)
 
@@ -251,17 +264,17 @@ class MultiClampControl:
             os.chdir(olddir)
         except IOError:
             os.chdir(olddir)
-            raise IOError('Multiclamp DLL not found! Check your install path!')
+            raise IOError("Multiclamp DLL not found! Check your install path!")
 
     def _returnUID(self, serial, channel):
-        """ give demo mccs a unique id channel correspondence"""
-        if serial == 'Demo':  # we know we have at least one demo channel
+        """give demo mccs a unique id channel correspondence"""
+        if serial == "Demo":  # we know we have at least one demo channel
             c1_count = 0
             c2_count = 0
             # have to deal with the fact that channels increment only AFTER the
             # first run through
             for uniqueID, tup in self.mcDict.items():
-                if uniqueID.count('Demo'):
+                if uniqueID.count("Demo"):
                     chan = tup[-1]
                     if chan == 1:
                         c1_count += 1
@@ -271,20 +284,20 @@ class MultiClampControl:
                 demo_count = c1_count + 1
             elif channel == 2:
                 demo_count = c2_count + 1
-            return serial + '%s' % demo_count
+            return serial + "%s" % demo_count
         else:
             return serial
 
     def _generateUIDFromMCCTuple(self, mcTuple):
-        serial = val(mcTuple[1], ct.c_char_p).decode('utf-8')
+        serial = val(mcTuple[1], ct.c_char_p).decode("utf-8")
         channel = mcTuple[-1]
-        serial = serial.strip('(').rstrip(')')
+        serial = serial.strip("(").rstrip(")")
         serial = self._returnUID(serial, channel)
-        mcid = '%s_%s' % (serial, channel)
+        mcid = "%s_%s" % (serial, channel)
         return mcid
 
     def getSerial(self):
-        return self.currentUniqueID.split('_')[0]
+        return self.currentUniqueID.split("_")[0]
 
     def getChannel(self):
         mcTuple = self.mcDict[self.currentUniqueID]
@@ -305,7 +318,9 @@ class MultiClampControl:
             mcTup = self.mcDict[uniqueID]
         except KeyError:
             print(self.mcDict.keys())
-            raise KeyError(f"I dont know where you got the UID {uniqueID} but it wasn't from here! Check your config!")
+            raise KeyError(
+                f"I dont know where you got the UID {uniqueID} but it wasn't from here! Check your config!"
+            )
 
         out = self.SelectMultiClamp(*mcTup)
         self.currentUniqueID = uniqueID
@@ -313,7 +328,7 @@ class MultiClampControl:
 
     """everything below interfaces with the MCC SDK API through ctypes"""
 
-# DLL functions
+    # DLL functions
     def CreateObject(self):
         """run this first to create self.hMCCmsg"""
         self.hMCCmsg = self.aDLL.MCCMSG_CreateObject(self._pnError)
@@ -323,7 +338,7 @@ class MultiClampControl:
         """Do this last if you do it"""
         return self.aDLL.MCCMSG_DestroyObject(self.hMCCmsg)
 
-# General funcs
+    # General funcs
     def SetTimeOut(self, u):
         uValue = ct.c_uint(u)
         self._clearError()
@@ -336,7 +351,7 @@ class MultiClampControl:
         """
 
         puModel = ct.byref(ct.c_uint(0))
-        pszSerialNum = ct.byref(ct.c_char_p(b''))
+        pszSerialNum = ct.byref(ct.c_char_p(b""))
         uBufSize = ct.c_uint(16)
         puCOMPortID = ct.byref(ct.c_uint(0))
         puDeviceID = ct.byref(ct.c_uint(0))
@@ -344,13 +359,23 @@ class MultiClampControl:
 
         self._clearError()
 
-        if self.aDLL.MCCMSG_FindFirstMultiClamp(self.hMCCmsg, puModel, pszSerialNum,
-                                                uBufSize, puCOMPortID, puDeviceID,
-                                                puChannelID, self._pnError):
-            return (val(puModel, c_uint_p), pszSerialNum,
-                    val(puCOMPortID, c_uint_p),
-                    val(puDeviceID, c_uint_p),
-                    val(puChannelID, c_uint_p))
+        if self.aDLL.MCCMSG_FindFirstMultiClamp(
+            self.hMCCmsg,
+            puModel,
+            pszSerialNum,
+            uBufSize,
+            puCOMPortID,
+            puDeviceID,
+            puChannelID,
+            self._pnError,
+        ):
+            return (
+                val(puModel, c_uint_p),
+                pszSerialNum,
+                val(puCOMPortID, c_uint_p),
+                val(puDeviceID, c_uint_p),
+                val(puChannelID, c_uint_p),
+            )
 
         return None
 
@@ -360,7 +385,7 @@ class MultiClampControl:
         """
 
         puModel = ct.byref(ct.c_uint(0))
-        pszSerialNum = ct.byref(ct.c_char_p(b''))
+        pszSerialNum = ct.byref(ct.c_char_p(b""))
         uBufSize = ct.c_uint(16)
         puCOMPortID = ct.byref(ct.c_uint(0))
         puDeviceID = ct.byref(ct.c_uint(0))
@@ -368,20 +393,39 @@ class MultiClampControl:
 
         self._clearError()
 
-        if self.aDLL.MCCMSG_FindNextMultiClamp(self.hMCCmsg, puModel, pszSerialNum,
-                                               uBufSize, puCOMPortID, puDeviceID,
-                                               puChannelID, self._pnError):
-            return (val(puModel, c_uint_p), pszSerialNum,
-                    val(puCOMPortID, c_uint_p),
-                    val(puDeviceID, c_uint_p),
-                    val(puChannelID, c_uint_p))
+        if self.aDLL.MCCMSG_FindNextMultiClamp(
+            self.hMCCmsg,
+            puModel,
+            pszSerialNum,
+            uBufSize,
+            puCOMPortID,
+            puDeviceID,
+            puChannelID,
+            self._pnError,
+        ):
+            return (
+                val(puModel, c_uint_p),
+                pszSerialNum,
+                val(puCOMPortID, c_uint_p),
+                val(puDeviceID, c_uint_p),
+                val(puChannelID, c_uint_p),
+            )
 
         return None
 
-    def SelectMultiClamp(self, uModel, _pszSerialNum, uCOMPortID, uDeviceID, uChannelID):
+    def SelectMultiClamp(
+        self, uModel, _pszSerialNum, uCOMPortID, uDeviceID, uChannelID
+    ):
         self._clearError()
-        self.aDLL.MCCMSG_SelectMultiClamp(self.hMCCmsg, uModel, _pszSerialNum,
-                                          uCOMPortID, uDeviceID, uChannelID, self._pnError)
+        self.aDLL.MCCMSG_SelectMultiClamp(
+            self.hMCCmsg,
+            uModel,
+            _pszSerialNum,
+            uCOMPortID,
+            uDeviceID,
+            uChannelID,
+            self._pnError,
+        )
         return self._handleError()
 
     def CheckAPIVersion(self):
@@ -394,12 +438,14 @@ class MultiClampControl:
         self._clearError()
         errval = val(self._pnError, c_int_p)
         txtBufLen = 256
-        txtBuf = ct.c_char_p(b' ' * txtBufLen)
+        txtBuf = ct.c_char_p(b" " * txtBufLen)
 
-        self.aDLL.MCCMSG_BuildErrorText(self.hMCCmsg, errval, txtBuf, txtBufLen, self._pnError)
-        return self._handleError(), val(txtBuf, ct.c_char_p).decode('utf-8')
+        self.aDLL.MCCMSG_BuildErrorText(
+            self.hMCCmsg, errval, txtBuf, txtBufLen, self._pnError
+        )
+        return self._handleError(), val(txtBuf, ct.c_char_p).decode("utf-8")
 
-# MCC mode funcs
+    # MCC mode funcs
     def SetMode(self, u):
         self._clearError()
         uValue = ct.c_uint(u)
@@ -419,10 +465,12 @@ class MultiClampControl:
 
     def GetModeSwitchEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetModeSwitchEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetModeSwitchEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
-# MCC holding funcs
+    # MCC holding funcs
     def SetHoldingEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -445,7 +493,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_GetHolding(self.hMCCmsg, self._pdPointer, self._pnError)
         return self._extractValue(self._pdPointer, c_double_p)
 
-# MCC seal test and tuning funcs
+    # MCC seal test and tuning funcs
     def SetTestSignalEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -454,7 +502,9 @@ class MultiClampControl:
 
     def GetTestSignalEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetTestSignalEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetTestSignalEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def SetTestSignalAmplitude(self, d):
@@ -465,7 +515,9 @@ class MultiClampControl:
 
     def GetTestSignalAmplitude(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetTestSignalAmplitude(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetTestSignalAmplitude(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def SetTestSignalFrequency(self, d):
@@ -476,10 +528,12 @@ class MultiClampControl:
 
     def GetTestSignalFrequency(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetTestSignalFrequency(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetTestSignalFrequency(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
-# MCC pipette offset funcs
+    # MCC pipette offset funcs
     def AutoPipetteOffset(self):
         self._clearError()
         self.aDLL.MCCMSG_AutoPipetteOffset(self.hMCCmsg, self._pnError)
@@ -496,7 +550,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_GetPipetteOffset(self.hMCCmsg, self._pdPointer, self._pnError)
         return self._extractValue(self._pdPointer, c_double_p)
 
-# IC ONLY MCC inject slow current
+    # IC ONLY MCC inject slow current
     def SetSlowCurrentInjEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -505,7 +559,9 @@ class MultiClampControl:
 
     def GetSlowCurrentInjEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetSlowCurrentInjEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetSlowCurrentInjEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def SetSlowCurrentInjLevel(self, d):
@@ -516,21 +572,27 @@ class MultiClampControl:
 
     def GetSlowCurrentInjLevel(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetSlowCurrentInjLevel(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetSlowCurrentInjLevel(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def SetSlowCurrentInjSettlingTime(self, d):
         self._clearError()
         dValue = ct.c_double(d)
-        self.aDLL.MCCMSG_SetSlowCurrentInjSettlingTime(self.hMCCmsg, dValue, self._pnError)
+        self.aDLL.MCCMSG_SetSlowCurrentInjSettlingTime(
+            self.hMCCmsg, dValue, self._pnError
+        )
         return self._handleError()
 
     def GetSlowCurrentInjSettlingTime(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetSlowCurrentInjSettlingTime(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetSlowCurrentInjSettlingTime(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
-# VC ONLY MCC compensation funcs
+    # VC ONLY MCC compensation funcs
     def SetFastCompCap(self, d):
         self._clearError()
         dValue = ct.c_double(d)
@@ -583,7 +645,9 @@ class MultiClampControl:
 
     def GetSlowCompTauX20Enable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetSlowCompTauX20Enable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetSlowCompTauX20Enable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def AutoFastComp(self):
@@ -596,7 +660,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_AutoSlowComp(self.hMCCmsg, self._pnError)
         return self._handleError()
 
-# IC ONLY MCC pipette capacitance neutralization funcs
+    # IC ONLY MCC pipette capacitance neutralization funcs
     def SetNeutralizationEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -605,7 +669,9 @@ class MultiClampControl:
 
     def GetNeutralizationEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetNeutralizationEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetNeutralizationEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def SetNeutralizationCap(self, d):
@@ -616,10 +682,12 @@ class MultiClampControl:
 
     def GetNeutralizationCap(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetNeutralizationCap(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetNeutralizationCap(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
-# VC ONLY MCC whole cell funcs
+    # VC ONLY MCC whole cell funcs
     def SetWholeCellCompEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -628,7 +696,9 @@ class MultiClampControl:
 
     def GetWholeCellCompEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetWholeCellCompEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetWholeCellCompEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def SetWholeCellCompCap(self, d):
@@ -639,7 +709,9 @@ class MultiClampControl:
 
     def GetWholeCellCompCap(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetWholeCellCompCap(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetWholeCellCompCap(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def SetWholeCellCompResist(self, d):
@@ -650,7 +722,9 @@ class MultiClampControl:
 
     def GetWholeCellCompResist(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetWholeCellCompResist(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetWholeCellCompResist(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def AutoWholeCellComp(self):
@@ -658,7 +732,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_AutoWholeCellComp(self.hMCCmsg, self._pnError)
         return self._handleError()
 
-# VC ONLY MCC rs compensation funcs
+    # VC ONLY MCC rs compensation funcs
     def SetRsCompEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -678,7 +752,9 @@ class MultiClampControl:
 
     def GetRsCompBandwidth(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetRsCompBandwidth(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetRsCompBandwidth(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def SetRsCompCorrection(self, d):
@@ -689,7 +765,9 @@ class MultiClampControl:
 
     def GetRsCompCorrection(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetRsCompCorrection(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetRsCompCorrection(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def SetRsCompPrediction(self, d):
@@ -700,10 +778,12 @@ class MultiClampControl:
 
     def GetRsCompPrediction(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetRsCompPrediction(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetRsCompPrediction(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
-# MCC oscillation killer funcs
+    # MCC oscillation killer funcs
     def SetOscKillerEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -712,10 +792,12 @@ class MultiClampControl:
 
     def GetOscKillerEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetOscKillerEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetOscKillerEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
-# MCC primary (or scaled) signal funcs
+    # MCC primary (or scaled) signal funcs
     def SetPrimarySignal(self, u):
         self._clearError()
         uValue = ct.c_uint(u)
@@ -735,7 +817,9 @@ class MultiClampControl:
 
     def GetPrimarySignalGain(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetPrimarySignalGain(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetPrimarySignalGain(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def SetPrimarySignalLPF(self, d):
@@ -746,7 +830,9 @@ class MultiClampControl:
 
     def GetPrimarySignalLPF(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetPrimarySignalLPF(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetPrimarySignalLPF(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def SetPrimarySignalHPF(self, d):
@@ -757,10 +843,12 @@ class MultiClampControl:
 
     def GetPrimarySignalHPF(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetPrimarySignalHPF(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetPrimarySignalHPF(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
-# MCC scope signal funcs
+    # MCC scope signal funcs
     def SetScopeSignalLPF(self, d):
         self._clearError()
         dValue = ct.c_double(d)
@@ -772,7 +860,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_GetScopeSignalLPF(self.hMCCmsg, self._pdPointer, self._pnError)
         return self._extractValue(self._pdPointer, c_double_p)
 
-# MCC secondary (or raw) signal funcs
+    # MCC secondary (or raw) signal funcs
     def SetSecondarySignal(self, u):
         self._clearError()
         uValue = ct.c_uint(u)
@@ -781,7 +869,9 @@ class MultiClampControl:
 
     def GetSecondarySignal(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetSecondarySignal(self.hMCCmsg, self._puPointer, self._pnError)
+        self.aDLL.MCCMSG_GetSecondarySignal(
+            self.hMCCmsg, self._puPointer, self._pnError
+        )
         return self._extractValue(self._puPointer, c_uint_p)
 
     def SetSecondarySignalGain(self, d):
@@ -792,7 +882,9 @@ class MultiClampControl:
 
     def GetSecondarySignalGain(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetSecondarySignalGain(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetSecondarySignalGain(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def SetSecondarySignalLPF(self, d):
@@ -803,10 +895,12 @@ class MultiClampControl:
 
     def GetSecondarySignalLPF(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetSecondarySignalLPF(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetSecondarySignalLPF(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
-# MCC output zero funcs
+    # MCC output zero funcs
     def SetOutputZeroEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -815,7 +909,9 @@ class MultiClampControl:
 
     def GetOutputZeroEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetOutputZeroEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetOutputZeroEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def SetOutputZeroAmplitude(self, d):
@@ -826,7 +922,9 @@ class MultiClampControl:
 
     def GetOutputZeroAmplitude(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetOutputZeroAmplitude(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetOutputZeroAmplitude(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def AutoOutputZero(self):
@@ -834,7 +932,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_AutoOutputZero(self.hMCCmsg, self._pnError)
         return self._handleError()
 
-# VC ONLY MCC leak subtraction funcs
+    # VC ONLY MCC leak subtraction funcs
     def SetLeakSubEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -862,7 +960,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_AutoLeakSub(self.hMCCmsg, self._pnError)
         return self._handleError()
 
-# IC ONLY MCC bridge balance funcs
+    # IC ONLY MCC bridge balance funcs
     def SetBridgeBalEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -871,7 +969,9 @@ class MultiClampControl:
 
     def GetBridgeBalEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetBridgeBalEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetBridgeBalEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def SetBridgeBalResist(self, d):
@@ -882,7 +982,9 @@ class MultiClampControl:
 
     def GetBridgeBalResist(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetBridgeBalResist(self.hMCCmsg, self._pdPointer, self._pnError)
+        self.aDLL.MCCMSG_GetBridgeBalResist(
+            self.hMCCmsg, self._pdPointer, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
     def AutoBridgeBal(self):
@@ -890,7 +992,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_AutoBridgeBal(self.hMCCmsg, self._pnError)
         return self._handleError()
 
-# IC ONLY MCC clear funcs
+    # IC ONLY MCC clear funcs
     def ClearPlus(self):
         self._clearError()
         self.aDLL.MCCMSG_ClearPlus(self.hMCCmsg, self._pnError)
@@ -901,7 +1003,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_ClearMinus(self.hMCCmsg, self._pnError)
         return self._handleError()
 
-# MCC pulse zap buzz!
+    # MCC pulse zap buzz!
     def Pulse(self):
         self._clearError()
         self.aDLL.MCCMSG_Pulse(self.hMCCmsg, self._pnError)
@@ -961,7 +1063,7 @@ class MultiClampControl:
         self.aDLL.MCCMSG_GetBuzzDuration(self.hMCCmsg, self._pdPointer, self._pnError)
         return self._extractValue(self._pdPointer, c_double_p)
 
-# MCC meter funcs
+    # MCC meter funcs
     def SetMeterResistEnable(self, b):
         self._clearError()
         bValue = ct.c_bool(b)
@@ -970,7 +1072,9 @@ class MultiClampControl:
 
     def GetMeterResistEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetMeterResistEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetMeterResistEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def SetMeterIrmsEnable(self, b):
@@ -981,16 +1085,20 @@ class MultiClampControl:
 
     def GetMeterIrmsEnable(self):
         self._clearError()
-        self.aDLL.MCCMSG_GetMeterIrmsEnable(self.hMCCmsg, self._pbPointer, self._pnError)
+        self.aDLL.MCCMSG_GetMeterIrmsEnable(
+            self.hMCCmsg, self._pbPointer, self._pnError
+        )
         return self._extractValue(self._pbPointer, c_bool_p)
 
     def GetMeterValue(self, u):
         self._clearError()
         uValue = ct.c_uint(u)
-        self.aDLL.MCCMSG_GetMeterValue(self.hMCCmsg, self._pdPointer, uValue, self._pnError)
+        self.aDLL.MCCMSG_GetMeterValue(
+            self.hMCCmsg, self._pdPointer, uValue, self._pnError
+        )
         return self._extractValue(self._pdPointer, c_double_p)
 
-# MCC toolbar funcs
+    # MCC toolbar funcs
     def Reset(self):
         self._clearError()
         self.aDLL.MCCMSG_Reset(self.hMCCmsg, self._pnError)
@@ -1052,9 +1160,10 @@ def writeSettingsToFile(settingsFile, filename):
 
 
 class SettingsFetcher(RegexMatchingEventHandler):
-
     def __init__(self, settingsFile):
-        super().__init__(regexes=[".*\.abf"], ignore_directories=True, case_sensitive=False)
+        super().__init__(
+            regexes=[".*\.abf"], ignore_directories=True, case_sensitive=False
+        )
 
         self.settingsFile = settingsFile
 
@@ -1071,18 +1180,32 @@ class SettingsFetcher(RegexMatchingEventHandler):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--settingsFile", "--idChannelMappingFromFile", type=str,
-                        help="JSON formatted file with the ADC name <-> Amplifier mapping and optional stimset scale factors.",
-                        required=True)
+    parser.add_argument(
+        "--settingsFile",
+        "--idChannelMappingFromFile",
+        type=str,
+        help="JSON formatted file with the ADC name <-> Amplifier mapping and optional stimset scale factors.",
+        required=True,
+    )
     feature_parser = parser.add_mutually_exclusive_group(required=True)
-    feature_parser.add_argument("--filename", type=str, help="Name of the generated JSON file", default="mcc-output.json")
-    feature_parser.add_argument("--watchFolder", type=str,
-                                help="Gather settings each time a new ABF file is created in this folder.")
+    feature_parser.add_argument(
+        "--filename",
+        type=str,
+        help="Name of the generated JSON file",
+        default="mcc-output.json",
+    )
+    feature_parser.add_argument(
+        "--watchFolder",
+        type=str,
+        help="Gather settings each time a new ABF file is created in this folder.",
+    )
 
     args = parser.parse_args()
 
     if not os.path.isfile(args.settingsFile):
-        raise ValueError("The parameter settingsFile requires an existing file in JSON format.")
+        raise ValueError(
+            "The parameter settingsFile requires an existing file in JSON format."
+        )
 
     if not args.watchFolder:
         writeSettingsToFile(args.settingsFile, args.filename)
@@ -1096,7 +1219,9 @@ def main():
     observer.schedule(eventHandler, args.watchFolder, recursive=False)
     observer.start()
 
-    print(f"Starting to watch {args.watchFolder} for ABF files to appear. Press Ctrl + Break to stop.")
+    print(
+        f"Starting to watch {args.watchFolder} for ABF files to appear. Press Ctrl + Break to stop."
+    )
 
     try:
         while True:
@@ -1107,7 +1232,7 @@ def main():
     observer.join()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
 
 """

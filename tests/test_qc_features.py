@@ -3,6 +3,7 @@ import ipfx.qc_features as qcf
 import numpy as np
 import pytest
 
+
 def test_measure_blowout():
     a = np.array([0, 0, 1, 1])
     b = qcf.measure_blowout(a, 0)
@@ -27,10 +28,10 @@ def test_measure_seal():
     # resistance. Build a cell-attached-style recording: v is a clean square
     # command (mV), curr is a step with a decaying capacitive transient (pA).
     dt = 1e-5
-    pulse_dur_pts = 500   # 5 ms
-    gap_pts = 400         # 4 ms between pulses
+    pulse_dur_pts = 500  # 5 ms
+    gap_pts = 400  # 4 ms between pulses
     lead_pts = 400
-    n_pulses = 4          # first is treated as the test pulse and skipped
+    n_pulses = 4  # first is treated as the test pulse and skipped
 
     delta_v_mV = 5.0
     r_seal = 1e9  # 1 GOhm
@@ -64,8 +65,8 @@ def test_measure_input_resistance():
     up_ind = 200
     down_ind = 800
 
-    delta_v = 5e-3        # V
-    r_expected = 50e6     # Ohm (50 MOhm)
+    delta_v = 5e-3  # V
+    r_expected = 50e6  # Ohm (50 MOhm)
     i_ss = delta_v / r_expected  # steady-state current, A
     peak_extra = 200e-12
     tau = 5e-5
@@ -80,17 +81,18 @@ def test_measure_input_resistance():
     t = dt * np.arange(n)
 
     r = qcf.get_r_from_stable_pulse_response_fit(
-        avg_v, avg_i, t, up_ind, down_ind, post_transient_shift_ms=1.0)
+        avg_v, avg_i, t, up_ind, down_ind, post_transient_shift_ms=1.0
+    )
     assert np.isclose(r, r_expected, rtol=1e-3)
 
 
 def test_get_square_pulse_idx():
 
-        v = [0, 0, 1, 1, 0, 0, 2, 2, 0, 0, 0, 2, 2, 0, 0, 2, 2, 2, 0, 0]
-        up_idx = [6,11,15]
-        down_idx = [7,12,17]
+    v = [0, 0, 1, 1, 0, 0, 2, 2, 0, 0, 0, 2, 2, 0, 0, 2, 2, 2, 0, 0]
+    up_idx = [6, 11, 15]
+    down_idx = [7, 12, 17]
 
-        assert up_idx,down_idx == qcf.get_square_pulse_idx(v)
+    assert up_idx, down_idx == qcf.get_square_pulse_idx(v)
 
 
 def test_truncated_pulse():

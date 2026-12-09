@@ -2,7 +2,9 @@ import ipfx.epochs as ep
 
 
 class Sweep(object):
-    def __init__(self, t, v, i, clamp_mode, sampling_rate, sweep_number=None, epochs=None):
+    def __init__(
+        self, t, v, i, clamp_mode, sampling_rate, sweep_number=None, epochs=None
+    ):
         self._t = t
         self._v = v
         self._i = i
@@ -27,24 +29,24 @@ class Sweep(object):
     @property
     def t(self):
         start_idx, end_idx = self.epochs[self.selected_epoch_name]
-        return self._t[start_idx:end_idx+1]
+        return self._t[start_idx : end_idx + 1]
 
     @property
     def v(self):
         start_idx, end_idx = self.epochs[self.selected_epoch_name]
-        return self._v[start_idx:end_idx+1]
+        return self._v[start_idx : end_idx + 1]
 
     @property
     def i(self):
         start_idx, end_idx = self.epochs[self.selected_epoch_name]
-        return self._i[start_idx:end_idx+1]
+        return self._i[start_idx : end_idx + 1]
 
     def select_epoch(self, epoch_name):
         self.selected_epoch_name = epoch_name
 
     def set_time_zero_to_index(self, time_step):
-        dt = 1. / self.sampling_rate
-        self._t = self._t - time_step*dt
+        dt = 1.0 / self.sampling_rate
+        self._t = self._t - time_step * dt
 
     def detect_epochs(self):
         """
@@ -69,7 +71,9 @@ class Sweep(object):
         if "stim" not in self.epochs:
             self.epochs["stim"] = ep.get_stim_epoch(stim, test_pulse)
         if "experiment" not in self.epochs:
-            self.epochs["experiment"] = ep.get_experiment_epoch(stim, self.sampling_rate, test_pulse)
+            self.epochs["experiment"] = ep.get_experiment_epoch(
+                stim, self.sampling_rate, test_pulse
+            )
 
 
 class SweepSet(object):
@@ -91,20 +95,20 @@ class SweepSet(object):
 
     @property
     def t(self):
-        return self._prop('t')
+        return self._prop("t")
 
     @property
     def v(self):
-        return self._prop('v')
+        return self._prop("v")
 
     @property
     def i(self):
-        return self._prop('i')
+        return self._prop("i")
 
     @property
     def sweep_number(self):
-        return self._prop('sweep_number')
+        return self._prop("sweep_number")
 
     @property
     def sampling_rate(self):
-        return self._prop('sampling_rate')
+        return self._prop("sampling_rate")

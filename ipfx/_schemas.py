@@ -1,7 +1,13 @@
 from argschema import ArgSchema
 from argschema.schemas import DefaultSchema
 from argschema.fields import (
-    Nested, InputFile, OutputFile, Integer, Boolean, String, Float
+    Nested,
+    InputFile,
+    OutputFile,
+    Integer,
+    Boolean,
+    String,
+    Float,
 )
 
 
@@ -28,9 +34,7 @@ class CellFeatures(DefaultSchema):
     electrode_0_pa = Float(description="blash", allow_none=True)
     input_access_resistance_ratio = Float(description="blash", allow_none=True)
     input_resistance_mohm = Float(description="blash", allow_none=True)
-    initial_access_resistance_mohm = Float(
-        description="blash", allow_none=True
-    )
+    initial_access_resistance_mohm = Float(description="blash", allow_none=True)
 
 
 class FxSweepFeatures(SweepFeatures):
@@ -39,9 +43,7 @@ class FxSweepFeatures(SweepFeatures):
 
 class QcSweepFeatures(SweepFeatures):
     pre_noise_rms_mv = Float(description="blah", required=True)
-    post_noise_rms_mv = Float(
-        description="blah", required=True, allow_none=True
-    )
+    post_noise_rms_mv = Float(description="blah", required=True, allow_none=True)
     slow_noise_rms_mv = Float(description="blah", required=True)
     vm_delta_mv = Float(description="blah", required=True, allow_none=True)
     stimulus_duration = Float(description="blah", required=True)
@@ -56,9 +58,7 @@ class FeatureExtractionParameters(ArgSchema):
         description="stimulus ontology JSON", required=False
     )
     output_nwb_file = OutputFile(description="output nwb file", required=True)
-    qc_fig_dir = OutputFile(
-        description="output qc figure directory", required=False
-    )
+    qc_fig_dir = OutputFile(description="output qc figure directory", required=False)
     sweep_features = Nested(FxSweepFeatures, many=True)
     cell_features = Nested(CellFeatures, required=True)
 
@@ -103,18 +103,18 @@ class PipelineParameters(ArgSchema):
     input_nwb_file = InputFile(description="input nwb file", required=True)
     stimulus_ontology_file = OutputFile(description="blash", required=False)
     output_nwb_file = OutputFile(description="output nwb file", required=True)
-    qc_fig_dir = OutputFile(
-        description="output qc figure directory", required=False
-    )
+    qc_fig_dir = OutputFile(description="output qc figure directory", required=False)
     qc_criteria = Nested(QcCriteria, required=True)
     manual_sweep_states = Nested(ManualSweepState, required=False, many=True)
     write_spikes = Boolean(description="Flag for writing spike times", required=False)
 
+
 class OutputSchema(DefaultSchema):
-    input_parameters = Nested(FeatureExtractionParameters,
-                              description=("Input parameters the module "
-                                           "was run with"),
-                              required=True)
+    input_parameters = Nested(
+        FeatureExtractionParameters,
+        description=("Input parameters the module was run with"),
+        required=True,
+    )
 
 
 class OutputParameters(OutputSchema):
