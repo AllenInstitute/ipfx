@@ -8,7 +8,6 @@ numpy
 pandas
 pg8000
 pillow
-pyabf
 pynwb==3.1.2
 pyYAML
 python-dateutil
