@@ -1,9 +1,8 @@
 import os
 import logging
-import pg8000
+import pg8000.native
 
 from ipfx.string_utils import to_str
-
 
 TIMEOUT = os.environ.get(
     "IPFX_LIMS_TIMEOUT",
@@ -39,7 +38,7 @@ def _connect(timeout=TIMEOUT):
     credentials = dict((k, os.environ.get(env_var, LIMS_DB_CREDENTIAL_DEFAULTS[env_var]))
         for k, env_var in LIMS_DB_CREDENTIAL_MAP.items())
 
-    conn = pg8000.connect(
+    return pg8000.native.Connection(
         user=credentials["user"],
         host=credentials["host"],
         database=credentials["dbname"],
@@ -47,14 +46,12 @@ def _connect(timeout=TIMEOUT):
         port=int(credentials["port"]),
         timeout=timeout
     )
-    return conn, conn.cursor()
 
 
 def able_to_connect_to_lims():
 
     try:
-        conn, cursor = _connect()
-        cursor.close()
+        conn = _connect()
         conn.close()
     except pg8000.Error:
         # the connection failed
@@ -66,24 +63,19 @@ def able_to_connect_to_lims():
     return True
 
 
-def _select(cursor, query, parameters=None):
-    if parameters is None:
-        cursor.execute(query)
-    else:
-        pg8000.paramstyle = 'numeric'
-        cursor.execute(query, parameters)
-    columns = [ to_str(d[0]) for d in cursor.description ]
-    return [ dict(zip(columns, c)) for c in cursor.fetchall() ]
-
-
 def query(query, parameters=None):
-    conn, cursor = _connect()
+    """ Run a query against LIMS and return rows as dicts keyed by column name
+
+    Parameters are referenced by name in the query (e.g. ``:ids``) and
+    supplied in the ``parameters`` dict (e.g. ``{"ids": [1, 2]}``).
+    """
+    conn = _connect()
     try:
-        results = _select(cursor, query, parameters=parameters)
+        rows = conn.run(query, **(parameters or {}))
+        columns = [to_str(c["name"]) for c in conn.columns or []]
     finally:
-        cursor.close()
         conn.close()
-    return results
+    return [dict(zip(columns, r)) for r in rows]
 
 
 def get_input_nwb_file(specimen_id):
@@ -173,15 +165,17 @@ def get_specimen_info_from_lims_by_id(specimen_id):
     if result:
         return result["name"], result["ephys_roi_result_id"], result["id"]
     else:
-        logging.info("Could not find specimen {:d}".format(specimen_id))
+        logging.info(f"Could not find specimen {specimen_id:d}")
         return None, None, None
 
 
 def get_nwb_path_from_lims(ephys_roi_result):
     """
-    Try to find NWBIgor file preferentially
-    If not found, look for a processed NWB file
+    Try to find EphysNWB2 file preferentially
+    If not found, find NWBIgor file
+    If also not found, look for a processed NWB file
 
+    well known file type ID for EphysNWB2 files is 1016154283
     well known file type ID for NWB files is 475137571
     well known file type ID for NWBIgor files is 570280085
 
@@ -198,8 +192,14 @@ def get_nwb_path_from_lims(ephys_roi_result):
 
     result = query("""
     SELECT f.filename, f.storage_directory FROM well_known_files f
-    WHERE f.attachable_type = 'EphysRoiResult' AND f.attachable_id = %s AND f.well_known_file_type_id = 570280085
+    WHERE f.attachable_type = 'EphysRoiResult' AND f.attachable_id = %s AND f.well_known_file_type_id = 1016154283
     """ % (ephys_roi_result,))
+
+    if len(result) == 0:
+        result = query("""
+        SELECT f.filename, f.storage_directory FROM well_known_files f
+        WHERE f.attachable_type = 'EphysRoiResult' AND f.attachable_id = %s AND f.well_known_file_type_id = 570280085
+        """ % (ephys_roi_result,))
 
     if len(result) == 0:
         logging.warning("Fall back to looking for NWB type")
@@ -209,14 +209,14 @@ def get_nwb_path_from_lims(ephys_roi_result):
         WHERE f.attachable_type = 'EphysRoiResult' AND f.attachable_id = %s AND f.well_known_file_type_id = 475137571
         """ % (ephys_roi_result,))
 
-    result = result[0]
-
-    if result:
-        nwb_path = result["storage_directory"] + result["filename"]
-        return nwb_path
-    else:
+    if len(result) == 0:
         logging.info("Cannot find NWB file")
         return None
+
+    result = result[0]
+    nwb_path = result["storage_directory"] + result["filename"]
+    return nwb_path
+
 
 
 def get_igorh5_path_from_lims(ephys_roi_result):
@@ -259,3 +259,40 @@ def project_specimen_ids(project, passed_only=True):
     results = query(SQL)
     sp_ids = [d["id"] for d in results]
     return sp_ids
+
+
+def get_nwb_file_paths_for_specimen_ids(specimen_ids):
+    """ Get file path for each provided specimen ID
+
+    Note: only returns NWB2 file paths
+    well known file type ID for EphysNWB2 files is 1016154283
+    """
+
+    sql = """
+    select specimens.id, f.filename, f.storage_directory
+    from specimens
+    join ephys_roi_results err on err.id = specimens.ephys_roi_result_id
+    join well_known_files f on f.attachable_id = err.id
+    where specimens.id = any(:ids)
+    and f.attachable_type = 'EphysRoiResult'
+    and f.well_known_file_type_id = 1016154283
+    """
+    result = query(sql, {"ids": list(set(specimen_ids))})
+
+    file_list = {r["id"]: os.path.join(r["storage_directory"], r["filename"])
+        for r in result}
+    return file_list
+
+
+def get_sweep_states_and_tags_for_specimens(specimen_ids):
+    sql = """
+    select swp.specimen_id, swp.sweep_number, swp.workflow_state, tag.name as tag_name
+    from ephys_sweeps swp
+    left join ephys_sweep_tags_ephys_sweeps estes on estes.ephys_sweep_id = swp.id
+    left join ephys_sweep_tags tag on tag.id = estes.ephys_sweep_tag_id
+    where swp.specimen_id = any(:ids)
+    order by swp.specimen_id, swp.sweep_number
+    """
+    result = query(sql, {"ids": list(set(specimen_ids))})
+
+    return result
