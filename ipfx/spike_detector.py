@@ -3,7 +3,10 @@ import logging
 from . import time_series_utils as tsu
 from . import error as er
 
-def detect_putative_spikes(v, t, start=None, end=None, filter=10., dv_cutoff=20., dvdt=None):
+
+def detect_putative_spikes(
+    v, t, start=None, end=None, filter=10.0, dv_cutoff=20.0, dvdt=None
+):
     """Perform initial detection of spikes and return their indexes.
 
     Parameters
@@ -38,8 +41,8 @@ def detect_putative_spikes(v, t, start=None, end=None, filter=10., dv_cutoff=20.
 
     start_index = tsu.find_time_index(t, start)
     end_index = tsu.find_time_index(t, end)
-    v_window = v[start_index:end_index + 1]
-    t_window = t[start_index:end_index + 1]
+    v_window = v[start_index : end_index + 1]
+    t_window = t[start_index : end_index + 1]
 
     if dvdt is None:
         dvdt = tsu.calculate_dvdt(v_window, t_window, filter)
@@ -47,15 +50,20 @@ def detect_putative_spikes(v, t, start=None, end=None, filter=10., dv_cutoff=20.
         dvdt = dvdt[start_index:end_index]
 
     # Find positive-going crossings of dV/dt cutoff level
-    putative_spikes = np.flatnonzero(np.diff(np.greater_equal(dvdt, dv_cutoff).astype(int)) == 1)
+    putative_spikes = np.flatnonzero(
+        np.diff(np.greater_equal(dvdt, dv_cutoff).astype(int)) == 1
+    )
 
     if len(putative_spikes) <= 1:
         # Set back to original index space (not just window)
         return np.array(putative_spikes) + start_index
 
     # Only keep spike times if dV/dt has dropped all the way to zero between putative spikes
-    putative_spikes = [putative_spikes[0]] + [s for i, s in enumerate(putative_spikes[1:])
-        if np.any(dvdt[putative_spikes[i]:s] < 0)]
+    putative_spikes = [putative_spikes[0]] + [
+        s
+        for i, s in enumerate(putative_spikes[1:])
+        if np.any(dvdt[putative_spikes[i] : s] < 0)
+    ]
 
     # Set back to original index space (not just window)
     return np.array(putative_spikes) + start_index
@@ -77,14 +85,24 @@ def find_peak_indexes(v, t, spike_indexes, end=None):
     end_index = tsu.find_time_index(t, end)
 
     spks_and_end = np.append(spike_indexes, end_index)
-    peak_indexes = [np.argmax(v[spk:next]) + spk for spk, next in
-                    zip(spks_and_end[:-1], spks_and_end[1:])]
+    peak_indexes = [
+        np.argmax(v[spk:next]) + spk
+        for spk, next in zip(spks_and_end[:-1], spks_and_end[1:])
+    ]
 
     return np.array(peak_indexes)
 
 
-def filter_putative_spikes(v, t, spike_indexes, peak_indexes, min_height=2.,
-                           min_peak=-30., filter=10., dvdt=None):
+def filter_putative_spikes(
+    v,
+    t,
+    spike_indexes,
+    peak_indexes,
+    min_height=2.0,
+    min_peak=-30.0,
+    filter=10.0,
+    dvdt=None,
+):
     """Filter out events that are unlikely to be spikes based on:
         * Height (threshold to peak)
         * Absolute peak level
@@ -112,9 +130,10 @@ def filter_putative_spikes(v, t, spike_indexes, peak_indexes, min_height=2.,
     if dvdt is None:
         dvdt = tsu.calculate_dvdt(v, t, filter)
 
-    diff_mask = [np.any(dvdt[peak_ind:spike_ind] < 0)
-                 for peak_ind, spike_ind
-                 in zip(peak_indexes[:-1], spike_indexes[1:])]
+    diff_mask = [
+        np.any(dvdt[peak_ind:spike_ind] < 0)
+        for peak_ind, spike_ind in zip(peak_indexes[:-1], spike_indexes[1:])
+    ]
     peak_indexes = peak_indexes[np.array(diff_mask + [True])]
     spike_indexes = spike_indexes[np.array([True] + diff_mask)]
 
@@ -129,7 +148,7 @@ def filter_putative_spikes(v, t, spike_indexes, peak_indexes, min_height=2.,
     return spike_indexes, peak_indexes
 
 
-def find_upstroke_indexes(v, t, spike_indexes, peak_indexes, filter=10., dvdt=None):
+def find_upstroke_indexes(v, t, spike_indexes, peak_indexes, filter=10.0, dvdt=None):
     """Find indexes of maximum upstroke of spike.
 
     Parameters
@@ -150,13 +169,17 @@ def find_upstroke_indexes(v, t, spike_indexes, peak_indexes, filter=10., dvdt=No
     if dvdt is None:
         dvdt = tsu.calculate_dvdt(v, t, filter)
 
-    upstroke_indexes = [np.argmax(dvdt[spike:peak]) + spike for spike, peak in
-                        zip(spike_indexes, peak_indexes)]
+    upstroke_indexes = [
+        np.argmax(dvdt[spike:peak]) + spike
+        for spike, peak in zip(spike_indexes, peak_indexes)
+    ]
 
     return np.array(upstroke_indexes)
 
 
-def refine_threshold_indexes(v, t, upstroke_indexes, thresh_frac=0.05, filter=10., dvdt=None):
+def refine_threshold_indexes(
+    v, t, upstroke_indexes, thresh_frac=0.05, filter=10.0, dvdt=None
+):
     """Refine threshold detection of previously-found spikes.
 
     Parameters
@@ -196,9 +219,21 @@ def refine_threshold_indexes(v, t, upstroke_indexes, thresh_frac=0.05, filter=10
     return np.array(threshold_indexes)
 
 
-def check_thresholds_and_peaks(v, t, spike_indexes, peak_indexes, upstroke_indexes, start=None, end=None,
-                               max_interval=0.005, thresh_frac=0.05, filter=10., dvdt=None,
-                               tol=1.0, reject_at_stim_start_interval=0.):
+def check_thresholds_and_peaks(
+    v,
+    t,
+    spike_indexes,
+    peak_indexes,
+    upstroke_indexes,
+    start=None,
+    end=None,
+    max_interval=0.005,
+    thresh_frac=0.05,
+    filter=10.0,
+    dvdt=None,
+    tol=1.0,
+    reject_at_stim_start_interval=0.0,
+):
     """Validate thresholds and peaks for set of spikes
 
     Check that peaks and thresholds for consecutive spikes do not overlap
@@ -255,7 +290,11 @@ def check_thresholds_and_peaks(v, t, spike_indexes, peak_indexes, upstroke_index
     too_long_spikes = []
     for i, (spk, peak) in enumerate(zip(spike_indexes, peak_indexes)):
         if t[peak] - t[spk] >= max_interval:
-            logging.info("Need to recalculate threshold-peak pair that exceeds maximum allowed interval ({:f} s)".format(max_interval))
+            logging.info(
+                "Need to recalculate threshold-peak pair that exceeds maximum allowed interval ({:f} s)".format(
+                    max_interval
+                )
+            )
             too_long_spikes.append(i)
 
     if too_long_spikes:
@@ -268,7 +307,9 @@ def check_thresholds_and_peaks(v, t, spike_indexes, peak_indexes, upstroke_index
             # First guessing that threshold is wrong and peak is right
             peak = peak_indexes[i]
             t_0 = tsu.find_time_index(t, t[peak] - max_interval)
-            below_target = np.flatnonzero(dvdt[upstroke_indexes[i]:t_0:-1] <= target)
+            below_target = np.flatnonzero(
+                dvdt[upstroke_indexes[i] : t_0 : -1] <= target
+            )
             if not below_target.size:
                 # Now try to see if threshold was right but peak was wrong
 
@@ -279,14 +320,17 @@ def check_thresholds_and_peaks(v, t, spike_indexes, peak_indexes, upstroke_index
 
                 # If that peak is okay (not outside the allowed window, not past the next spike)
                 # then keep it
-                if t[new_peak] - t[spike] < max_interval and \
-                   (i == len(spike_indexes) - 1 or t[new_peak] < t[spike_indexes[i + 1]]):
+                if t[new_peak] - t[spike] < max_interval and (
+                    i == len(spike_indexes) - 1 or t[new_peak] < t[spike_indexes[i + 1]]
+                ):
                     peak_indexes[i] = new_peak
                 else:
                     # Otherwise, log and get rid of the spike
-                    logging.info("Could not redetermine threshold-peak pair - dropping that pair")
+                    logging.info(
+                        "Could not redetermine threshold-peak pair - dropping that pair"
+                    )
                     drop_spikes.append(i)
-#                     raise FeatureError("Could not redetermine threshold")
+            #                     raise FeatureError("Could not redetermine threshold")
             else:
                 spike_indexes[i] = upstroke_indexes[i] - below_target[0]
 
@@ -326,16 +370,22 @@ def find_clipped_spikes(v, t, spike_indexes, peak_indexes, end_index, tol):
     """
     clipped = np.zeros_like(spike_indexes, dtype=bool)
 
-    if len(spike_indexes)>0:
-        vtail = v[peak_indexes[-1]:end_index + 1]
+    if len(spike_indexes) > 0:
+        vtail = v[peak_indexes[-1] : end_index + 1]
         if not np.any(vtail <= v[spike_indexes[-1]] + tol):
             logging.debug(
                 "Failed to return to threshold voltage + tolerance (%.2f) after last spike (min %.2f) - marking last spike as clipped",
-                v[spike_indexes[-1]] + tol, vtail.min())
+                v[spike_indexes[-1]] + tol,
+                vtail.min(),
+            )
             clipped[-1] = True
-            logging.debug("max %f, min %f, t(end_index):%f" % (np.max(vtail), np.min(vtail), t[end_index]))
+            logging.debug(
+                "max %f, min %f, t(end_index):%f"
+                % (np.max(vtail), np.min(vtail), t[end_index])
+            )
 
     return clipped
+
 
 def find_trough_indexes(v, t, spike_indexes, peak_indexes, clipped=None, end=None):
     """
@@ -365,24 +415,28 @@ def find_trough_indexes(v, t, spike_indexes, peak_indexes, clipped=None, end=Non
     end_index = tsu.find_time_index(t, end)
 
     trough_indexes = np.zeros_like(spike_indexes, dtype=float)
-    trough_indexes[:-1] = [v[peak:spk].argmin() + peak for peak, spk
-                           in zip(peak_indexes[:-1], spike_indexes[1:])]
+    trough_indexes[:-1] = [
+        v[peak:spk].argmin() + peak
+        for peak, spk in zip(peak_indexes[:-1], spike_indexes[1:])
+    ]
 
     if clipped[-1]:
         # If last spike is cut off by the end of the window, trough is undefined
         trough_indexes[-1] = np.nan
     else:
-        trough_indexes[-1] = v[peak_indexes[-1]:end_index].argmin() + peak_indexes[-1]
+        trough_indexes[-1] = v[peak_indexes[-1] : end_index].argmin() + peak_indexes[-1]
 
     # nwg - trying to remove this next part for now - can't figure out if this will be needed with new "clipped" method
 
     # If peak is the same point as the trough, drop that point
-#     trough_indexes = trough_indexes[np.where(peak_indexes[:len(trough_indexes)] != trough_indexes)]
+    #     trough_indexes = trough_indexes[np.where(peak_indexes[:len(trough_indexes)] != trough_indexes)]
 
     return trough_indexes
 
 
-def find_downstroke_indexes(v, t, peak_indexes, trough_indexes, clipped=None, filter=10., dvdt=None):
+def find_downstroke_indexes(
+    v, t, peak_indexes, trough_indexes, clipped=None, filter=10.0, dvdt=None
+):
     """Find indexes of minimum voltage (troughs) between spikes.
 
     Parameters
@@ -411,16 +465,17 @@ def find_downstroke_indexes(v, t, peak_indexes, trough_indexes, clipped=None, fi
 
     if len(peak_indexes) < len(trough_indexes):
         raise er.FeatureError("Cannot have more troughs than peaks")
-# Taking this out...with clipped info, should always have the same number of points
-#     peak_indexes = peak_indexes[:len(trough_indexes)]
+    # Taking this out...with clipped info, should always have the same number of points
+    #     peak_indexes = peak_indexes[:len(trough_indexes)]
 
     valid_peak_indexes = peak_indexes[~clipped].astype(int)
     valid_trough_indexes = trough_indexes[~clipped].astype(int)
 
     downstroke_indexes = np.zeros_like(peak_indexes) * np.nan
-    downstroke_index_values = [np.argmin(dvdt[peak:trough]) + peak for peak, trough
-                         in zip(valid_peak_indexes, valid_trough_indexes)]
+    downstroke_index_values = [
+        np.argmin(dvdt[peak:trough]) + peak
+        for peak, trough in zip(valid_peak_indexes, valid_trough_indexes)
+    ]
     downstroke_indexes[~clipped] = downstroke_index_values
 
     return downstroke_indexes
-

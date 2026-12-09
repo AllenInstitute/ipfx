@@ -2,7 +2,3 @@
 
 Spike Detection
 ---------------
-
-
-
-

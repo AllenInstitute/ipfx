@@ -13,12 +13,12 @@ A great way to contribute to the IPFX is by participating in the community discu
 the [forums](https://community.brain-map.org). By asking new questions and
 answering questions from other users you will help growing the forum as a go-to collaborative scientific resource.
 
-### Have a question? 
+### Have a question?
 
 Is your question about the IPFX, or about Allen Institute data and tools more generally?
 * If you have an IPFX question, first check the [documentation](https://ipfx.readthedocs.io) (including the [gallery of examples](https://ipfx.readthedocs.io/en/latest/auto_examples/index.html) and the [api reference](https://ipfx.readthedocs.io/en/latest/ipfx.html)) to make sure that your question is not already addressed.
     * If you can't find an answer in the documentation, please create an issue on Github.
-* If you have question about data and other tools, you should check our [online help](http://help.brain-map.org) or the [Allen Brain Map Community Forum](https://community.brain-map.org). 
+* If you have question about data and other tools, you should check our [online help](http://help.brain-map.org) or the [Allen Brain Map Community Forum](https://community.brain-map.org).
     * If you can't find what you are looking for with the aforementioned resources, you can submit your question using [this form](http://allins.convio.net/site/PageServer?pagename=send_us_a_message_ai).
 
 
@@ -26,10 +26,10 @@ Is your question about the IPFX, or about Allen Institute data and tools more ge
 
 Before reporting a bug or requesting a feature, use Github's issue search to see if anyone else has already done so.
 
-### Reporting bugs 
+### Reporting bugs
 If there is no existing issue, create a new one. You should include:
 * A brief, descriptive title
-* A clear description of the problem 
+* A clear description of the problem
 * If you are reporting a bug, your description should contain the following information:
     * What you did (preferably the actual code or commands that you ran)
     * What happened
@@ -46,7 +46,7 @@ as many details as possible in the issue template.
 
 When contributing a new feature to the IPFX, the maintenance burden is (by default)
 transferred to the IPFX team. This means that the benefit of the contribution must be
-weighed against the cost of maintaining the feature. 
+weighed against the cost of maintaining the feature.
 
 When suggesting a feature, consider:
 * Is the change clearly explained and motivated?
@@ -63,13 +63,13 @@ in the IPFX.
 
 ### Deciding What to Contribute
 
-Navigate to the Github ["issues"](https://github.com/AllenInstitute/ipfx/issues) 
+Navigate to the Github ["issues"](https://github.com/AllenInstitute/ipfx/issues)
 tab and start looking through
-issues. The IPFX team uses Github issues to track our internal development, so we 
+issues. The IPFX team uses Github issues to track our internal development, so we
 recommend filtering to issues with the "good first issue" label or issues with the
 "help wanted" label. These are issues that we believe are particularly well
 suited for outside contributions, often because we won't get to them right away.
-If you decide to start on an issue, leave a comment so that other people know that 
+If you decide to start on an issue, leave a comment so that other people know that
 you are working on it.
 
 Code contributions should be submitted in the form of a pull request. Here are the steps:
@@ -79,8 +79,8 @@ Code contributions should be submitted in the form of a pull request. Here are t
 * Check if changes are consistent with [Coding style](#style-guidelines)
 * Commit your code changes
 * [Write unit tests](#testing)
-* Run unit tests 
-* Update the "Unreleased" section in the CHANGELOG.md with the change made in this PR  
+* Run unit tests
+* Update the "Unreleased" section in the CHANGELOG.md with the change made in this PR
 * Make a pull request
 * Go through the review process
 
@@ -89,7 +89,7 @@ Code contributions should be submitted in the form of a pull request. Here are t
 * Make sure that there is an issue tracking your work. See [above](#bug-reports-and-feature-requests) for guidelines on creating effective issues.
 * Create a [fork](https://help.github.com/articles/fork-a-repo/) of the IPFX and clone it to your development environment.
 
-* Make a new branch for your code off of `main`. For consistency and use with 
+* Make a new branch for your code off of `main`. For consistency and use with
 visual git plugins, we prefer the following convention for branch naming:
 `GH-<issue-number>/<bugfix/feature>/<short-description>`. For example:
     ```
@@ -102,19 +102,19 @@ visual git plugins, we prefer the following convention for branch naming:
 ### Style guidelines
 We follow [PEP-8 guidelines](https://www.python.org/dev/peps/pep-0008/) for new python code.
 We also follow [PEP-484](https://www.python.org/dev/peps/pep-0484/) for type annotations.
-Before submitting a pull request, run [flake8](https://pypi.python.org/pypi/flake8/) and 
+Before submitting a pull request, run [flake8](https://pypi.python.org/pypi/flake8/) and
 [mypy](https://pypi.org/project/mypy/) linters to check the style of your code. All new code contributions should be compatible with Python 3.6+.
 
 Docstrings for new code should follow the [Numpy docstring standard](https://numpydoc.readthedocs.io/en/latest/format.html). This allows us to ensure consistency in our auto-generated API documentation.
 
 ### Committing
-Commit messages should have a subject line, separated by a blank line and then 
+Commit messages should have a subject line, separated by a blank line and then
 paragraphs of approximately 72 char lines. For the subject line, shorter is better --
 ideally 72 characters maximum. In the body of the commit message, more detail
 is better than less. See [Chris Beams](https://chris.beams.io/posts/git-commit/) for
 more guidelines about writing good commit messages.
 
-* Tag the issue number in your subject line. For Github issues, it's helpful to 
+* Tag the issue number in your subject line. For Github issues, it's helpful to
 use the abbreviation ("GH") to separate it from Jira tickets.
     ```
     GH #1111 - Add commit message guidelines
@@ -126,15 +126,15 @@ use the abbreviation ("GH") to separate it from Jira tickets.
     ```
 * Limit commits to the most granular changes that make sense. Group together small
 units of work into a single commit when applicable. Think about readability;
-your commits should tell a story about your changes that everyone can follow. 
+your commits should tell a story about your changes that everyone can follow.
 
 ### Testing
 All code you write should have unit tests, including bugfixes (since the presence of bugs
-likely indicates a gap in test coverage). We use [pytest](https://docs.pytest.org/en/latest/) 
+likely indicates a gap in test coverage). We use [pytest](https://docs.pytest.org/en/latest/)
 for running unit tests.
 
 If you write a new file `foo.py`, you should place its unit tests in `test_foo.py`.
-Follow the directory structure of the parent module(s) for your tests so that 
+Follow the directory structure of the parent module(s) for your tests so that
 they are easy to find. For example, tests for `ipfx/dataset/foo.py`
 should be in `ipfx/tests/dataset/test_foo.py`.
 
@@ -156,7 +156,7 @@ or visualizations can be very helpful during the review process.
 
 ### Review process
 Once your pull request has been made and your tests are passing, a member of the IPFX
-team will be assigned to review. Please be patient, as it can take some time to 
+team will be assigned to review. Please be patient, as it can take some time to
 assign team members. Once your pull request has been approved, the IPFX
 team member will merge your changes into the latest release candidate branch.
 Your changes will be included in the next release cycle. Releases typically

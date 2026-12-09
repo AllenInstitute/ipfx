@@ -1,7 +1,7 @@
 Attach Metadata
 ===============
 
-A utility for dispatching metadata (lightweight pieces of ancillary information about an experiment) to appropriate sinks. Currently, we support 
+A utility for dispatching metadata (lightweight pieces of ancillary information about an experiment) to appropriate sinks. Currently, we support
 
 - out-of-place NWB2 appending
 - writing to a yaml, for eventual upload to DANDI

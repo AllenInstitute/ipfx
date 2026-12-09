@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 #!/usr/bin/python
 import logging
 from ipfx.stimulus import StimulusOntology
@@ -34,15 +35,15 @@ def run_qc(stimulus_ontology_file, cell_features, sweep_features, qc_criteria):
 
     if not stimulus_ontology_file:
         stimulus_ontology_file = StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE
-        logging.info(F"Ontology is not provided, using default {StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE}")
+        logging.info(
+            f"Ontology is not provided, using default {StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE}"
+        )
 
     ont = StimulusOntology(ju.read(stimulus_ontology_file))
 
-    cell_state, sweep_states = qcp.qc_experiment(ont,
-                                                 cell_features,
-                                                 sweep_features,
-                                                 qc_criteria)
-
+    cell_state, sweep_states = qcp.qc_experiment(
+        ont, cell_features, sweep_features, qc_criteria
+    )
 
     qc_summary(sweep_features, sweep_states, cell_features, cell_state)
 
@@ -64,11 +65,11 @@ def qc_summary(sweep_features, sweep_states, cell_features, cell_state):
     -------
 
     """
-    lu.log_pretty_header("QC Summary:",level=2)
+    lu.log_pretty_header("QC Summary:", level=2)
 
     logging.info("Cell State:")
-    for k,v in cell_state.items():
-        logging.info("%s:%s" % (k,v))
+    for k, v in cell_state.items():
+        logging.info("%s:%s" % (k, v))
 
     logging.info("Sweep States:")
 
@@ -77,13 +78,20 @@ def qc_summary(sweep_features, sweep_states, cell_features, cell_state):
 
     if sweep_features:
         for stimulus_name, sg_table in sweep_table.groupby("stimulus_name"):
-            passed_sweep_numbers = sg_table[sg_table.passed == True].sweep_number.sort_values().values
-            failed_sweep_numbers = sg_table[sg_table.passed == False].sweep_number.sort_values().values
+            passed_sweep_numbers = (
+                sg_table[sg_table.passed == True].sweep_number.sort_values().values
+            )
+            failed_sweep_numbers = (
+                sg_table[sg_table.passed == False].sweep_number.sort_values().values
+            )
 
-            logging.info("{} sweeps passed: {}, failed {}".format(stimulus_name, passed_sweep_numbers,failed_sweep_numbers))
+            logging.info(
+                "{} sweeps passed: {}, failed {}".format(
+                    stimulus_name, passed_sweep_numbers, failed_sweep_numbers
+                )
+            )
     else:
         logging.warning("No current clamp sweeps available for QC")
-
 
 
 def main():
@@ -95,12 +103,15 @@ def main():
     """
     module = ags.ArgSchemaParser(schema_type=QcParameters)
 
-    output = run_qc(module.args.get("stimulus_ontology_file", None),
-                    module.args["cell_features"],
-                    module.args["sweep_features"],
-                    module.args["qc_criteria"])
+    output = run_qc(
+        module.args.get("stimulus_ontology_file", None),
+        module.args["cell_features"],
+        module.args["sweep_features"],
+        module.args["qc_criteria"],
+    )
 
     ju.write(module.args["output_json"], output)
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    main()

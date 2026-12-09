@@ -4,6 +4,7 @@ All Analysis
 
 Run analysis for all stimulus types on data in the NWB file
 """
+
 import os
 
 from ipfx.dataset.create import create_ephys_data_set
@@ -14,9 +15,7 @@ from ipfx.utilities import drop_failed_sweeps
 # Example below will use an nwb file provided with the package
 
 nwb_file = os.path.join(
-    os.path.dirname(os.getcwd()),
-    "data",
-    "nwb2_H17.03.008.11.03.05.nwb"
+    os.path.dirname(os.getcwd()), "data", "nwb2_H17.03.008.11.03.05.nwb"
 )
 
 # Create Ephys Data Set
@@ -26,7 +25,8 @@ data_set = create_ephys_data_set(nwb_file=nwb_file)
 drop_failed_sweeps(data_set)
 
 # Calculate ephys features
-cell_features, sweep_features, cell_record, sweep_records, _, _ = \
+cell_features, sweep_features, cell_record, sweep_records, _, _ = (
     extract_data_set_features(data_set, subthresh_min_amp=-100.0)
+)
 
 print(cell_record)

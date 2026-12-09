@@ -42,19 +42,22 @@ try:
 except (ModuleNotFoundError, ImportError):
     from numpy.exceptions import VisibleDeprecationWarning
 
+
 def deprecated(message=None):
 
     if message is None:
-        message = ''
+        message = ""
 
     def output_decorator(fn):
 
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
 
-            warnings.warn("Function {0} is deprecated. {1}".format(
-                          fn.__name__, message),
-                          category=VisibleDeprecationWarning, stacklevel=2)
+            warnings.warn(
+                "Function {0} is deprecated. {1}".format(fn.__name__, message),
+                category=VisibleDeprecationWarning,
+                stacklevel=2,
+            )
 
             return fn(*args, **kwargs)
 
@@ -66,7 +69,7 @@ def deprecated(message=None):
 def class_deprecated(message=None):
 
     if message is None:
-        message = ''
+        message = ""
 
     def output_class_decorator(cls):
 
@@ -74,9 +77,11 @@ def class_deprecated(message=None):
 
         @functools.wraps(cls.__init__)
         def wrapper(*args, **kwargs):
-            warnings.warn("Class {0} is deprecated. {1}".format(
-                          cls.__name__, message),
-                          category=VisibleDeprecationWarning, stacklevel=2)
+            warnings.warn(
+                "Class {0} is deprecated. {1}".format(cls.__name__, message),
+                category=VisibleDeprecationWarning,
+                stacklevel=2,
+            )
             fn_copy(*args, **kwargs)
 
         cls.__init__ = wrapper
@@ -88,16 +93,20 @@ def class_deprecated(message=None):
 def legacy(message=None):
 
     if message is None:
-        message = ''
+        message = ""
 
     def output_decorator(fn):
 
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
 
-            warnings.warn("Function {0} is provided for backward-compatibilty with a legacy API, and may be removed in the future. {1}".format(
-                          fn.__name__, message),
-                          category=VisibleDeprecationWarning, stacklevel=2)
+            warnings.warn(
+                "Function {0} is provided for backward-compatibilty with a legacy API, and may be removed in the future. {1}".format(
+                    fn.__name__, message
+                ),
+                category=VisibleDeprecationWarning,
+                stacklevel=2,
+            )
 
             return fn(*args, **kwargs)
 

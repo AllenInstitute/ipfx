@@ -1,5 +1,5 @@
 Thank you for contributing to the IPFX, your work and time will help to
-advance open science! 
+advance open science!
 
 # Overview:
 Give a brief overview of the issue you are solving. Succinctly
@@ -10,7 +10,7 @@ message, for good commit messages see the [contribution guidelines](CONTRIBUTING
 
 # Addresses:
 Add a link to the issue on Github board
-example: 
+example:
 Addresses issue [#1234](git_hub_ticket_url)
 
 # Type of Fix:

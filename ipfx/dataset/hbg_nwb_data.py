@@ -10,17 +10,18 @@ class HBGNWBData(EphysNWBData):
 
     """
 
-    def __init__(self,
-                 nwb_file: str,
-                 ontology: StimulusOntology,
-                 load_into_memory: bool = True,
-                 validate_stim: bool = True
-                 ):
+    def __init__(
+        self,
+        nwb_file: str,
+        ontology: StimulusOntology,
+        load_into_memory: bool = True,
+        validate_stim: bool = True,
+    ):
         super(HBGNWBData, self).__init__(
             nwb_file=nwb_file,
             ontology=ontology,
             load_into_memory=load_into_memory,
-            validate_stim=validate_stim
+            validate_stim=validate_stim,
         )
 
     def get_stimulus_code_ext(self, sweep_number):

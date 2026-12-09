@@ -97,12 +97,16 @@ def test_find_clipped_spikes(spike_test_pair):
     t = data[:, 0]
     v = data[:, 1]
 
-    clipped = spkd.find_clipped_spikes(v, t, spike_indexes, peak_indexes, end_index=3550, tol=1)
+    clipped = spkd.find_clipped_spikes(
+        v, t, spike_indexes, peak_indexes, end_index=3550, tol=1
+    )
     print((clipped, np.array([False, True])))
     print((clipped.dtype, np.array([False, True]).dtype))
     assert np.array_equal(clipped, [False, True])  # last spike is clipped
 
-    clipped = spkd.find_clipped_spikes(v, t, spike_indexes, peak_indexes, end_index=3600, tol=1)
+    clipped = spkd.find_clipped_spikes(
+        v, t, spike_indexes, peak_indexes, end_index=3600, tol=1
+    )
     print((clipped, np.array([False, False])))
     assert np.array_equal(clipped, [False, False])  # last spike is Ok
 
@@ -112,7 +116,9 @@ def test_find_clipped_spikes(spike_test_pair):
     t = data[1500:3000, 0]
     v = data[1500:3000, 1]
 
-    clipped = spkd.find_clipped_spikes(v, t, spike_indexes, peak_indexes, end_index=3600, tol=1)
+    clipped = spkd.find_clipped_spikes(
+        v, t, spike_indexes, peak_indexes, end_index=3600, tol=1
+    )
     assert np.array_equal(clipped, [])  # no spikes in the trace
 
 
@@ -124,7 +130,9 @@ def test_downstrokes(spike_test_pair):
     troughs = np.array([1089, 3741])
 
     expected_downstrokes = np.array([862, 3532])
-    assert np.allclose(spkd.find_downstroke_indexes(v, t, peaks, troughs), expected_downstrokes)
+    assert np.allclose(
+        spkd.find_downstroke_indexes(v, t, peaks, troughs), expected_downstrokes
+    )
 
 
 def test_downstrokes_too_many_troughs(spike_test_pair):
@@ -157,8 +165,9 @@ def test_troughs_with_peak_at_end(spike_test_pair):
     peaks = np.array([812, 3478])
     clipped = np.array([False, True])
 
-    troughs = spkd.find_trough_indexes(v[:peaks[-1]], t[:peaks[-1]],
-                                       spikes, peaks, clipped=clipped)
+    troughs = spkd.find_trough_indexes(
+        v[: peaks[-1]], t[: peaks[-1]], spikes, peaks, clipped=clipped
+    )
     assert np.isnan(troughs[-1])
 
 
@@ -169,7 +178,9 @@ def test_check_spikes_and_peaks():
     peaks = np.array([10, 15])
     upstrokes = np.array([3, 13])
 
-    new_spikes, new_peaks, new_upstrokes, clipped = spkd.check_thresholds_and_peaks(v, t, spikes, peaks, upstrokes)
+    new_spikes, new_peaks, new_upstrokes, clipped = spkd.check_thresholds_and_peaks(
+        v, t, spikes, peaks, upstrokes
+    )
     assert np.allclose(new_spikes, spikes[:-1])
     assert np.allclose(new_peaks, peaks[1:])
 
@@ -181,7 +192,9 @@ def test_thresholds(spike_test_pair):
     upstrokes = np.array([778, 3440])
 
     expected_thresholds = np.array([725, 3382])
-    assert np.allclose(spkd.refine_threshold_indexes(v, t, upstrokes), expected_thresholds)
+    assert np.allclose(
+        spkd.refine_threshold_indexes(v, t, upstrokes), expected_thresholds
+    )
 
 
 def test_thresholds_cannot_find_target(spike_test_pair):
@@ -191,7 +204,9 @@ def test_thresholds_cannot_find_target(spike_test_pair):
     upstrokes = np.array([778, 3440])
 
     expected = np.array([0, 778])
-    assert np.allclose(spkd.refine_threshold_indexes(v, t, upstrokes, thresh_frac=-5.0), expected)
+    assert np.allclose(
+        spkd.refine_threshold_indexes(v, t, upstrokes, thresh_frac=-5.0), expected
+    )
 
 
 def test_upstrokes(spike_test_pair):
@@ -202,4 +217,6 @@ def test_upstrokes(spike_test_pair):
     peaks = np.array([812, 3478])
 
     expected_upstrokes = np.array([778, 3440])
-    assert np.allclose(spkd.find_upstroke_indexes(v, t, spikes, peaks), expected_upstrokes)
+    assert np.allclose(
+        spkd.find_upstroke_indexes(v, t, spikes, peaks), expected_upstrokes
+    )

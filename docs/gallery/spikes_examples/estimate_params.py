@@ -16,9 +16,7 @@ import matplotlib.pyplot as plt
 # Example below will use an nwb file provided with the package
 
 nwb_file = os.path.join(
-    os.path.dirname(os.getcwd()),
-    "data",
-    "nwb2_H17.03.008.11.03.05.nwb"
+    os.path.dirname(os.getcwd()), "data", "nwb2_H17.03.008.11.03.05.nwb"
 )
 
 # Create data set from the nwb file and find the short squares
@@ -43,9 +41,9 @@ spikes = ext.process(t=sweep.t, v=sweep.v, i=sweep.i)
 
 # and plot them
 plt.plot(sweep.t, sweep.v)
-plt.plot(spikes["peak_t"], spikes["peak_v"], 'r.')
-plt.plot(spikes["threshold_t"], spikes["threshold_v"], 'k.')
+plt.plot(spikes["peak_t"], spikes["peak_v"], "r.")
+plt.plot(spikes["threshold_t"], spikes["threshold_v"], "k.")
 plt.xlim(1.018, 1.028)
-plt.xlabel('Time (s)')
-plt.ylabel('Membrane potential (mV)')
+plt.xlabel("Time (s)")
+plt.ylabel("Membrane potential (mV)")
 plt.show()

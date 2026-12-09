@@ -1,5 +1,5 @@
-"""
-"""
+""" """
+
 from unittest.mock import patch
 
 import pytest
@@ -8,16 +8,11 @@ import numpy as np
 from ipfx.attach_metadata.sink import metadata_sink
 
 
-@pytest.mark.parametrize("inp, expt", [
-    [{}, [{}]],
-    [[{}, {}], [{}, {}]],
-    [None, "fizz"]
-])
+@pytest.mark.parametrize(
+    "inp, expt", [[{}, [{}]], [[{}, {}], [{}, {}]], [None, "fizz"]]
+)
 def test_ensure_plural_targets(inp, expt):
-    with patch.multiple(
-        metadata_sink.MetadataSink,
-        __abstractmethods__=[]
-    ):
+    with patch.multiple(metadata_sink.MetadataSink, __abstractmethods__=[]):
 
         class WithTargets(metadata_sink.MetadataSink):
             @property
@@ -31,10 +26,7 @@ def test_ensure_plural_targets(inp, expt):
 
 
 def test_register_target():
-    with patch.multiple(
-        metadata_sink.MetadataSink,
-        __abstractmethods__=[]
-    ):
+    with patch.multiple(metadata_sink.MetadataSink, __abstractmethods__=[]):
 
         class WithTargets(metadata_sink.MetadataSink):
             @property
@@ -50,10 +42,7 @@ def test_register_target():
 
 
 def test_register_targets():
-    with patch.multiple(
-        metadata_sink.MetadataSink,
-        __abstractmethods__=[]
-    ):
+    with patch.multiple(metadata_sink.MetadataSink, __abstractmethods__=[]):
 
         class WithTargets(metadata_sink.MetadataSink):
             @property

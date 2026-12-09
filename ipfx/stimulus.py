@@ -58,7 +58,7 @@ STIMULUS_TYPE_NAME_MAPPING = {
     StimulusType.BATH: {"EXTPINBATH"},
     StimulusType.SEAL: {"EXTPCllATT"},
     StimulusType.BREAKIN: {"EXTPBREAKN"},
-    StimulusType.EXTP: {"EXTP"}
+    StimulusType.EXTP: {"EXTP"},
 }
 
 
@@ -67,11 +67,12 @@ def get_stimulus_type(stimulus_name):
         if stimulus_name in stim_names:
             return stim_type
     else:
-        raise ValueError(f"stimulus_name {stimulus_name} not found.\nSTIMULUS_TYPE_NAME_MAPPING: {STIMULUS_TYPE_NAME_MAPPING}")
+        raise ValueError(
+            f"stimulus_name {stimulus_name} not found.\nSTIMULUS_TYPE_NAME_MAPPING: {STIMULUS_TYPE_NAME_MAPPING}"
+        )
 
 
 class Stimulus(object):
-
     def __init__(self, tag_sets):
         self.tag_sets = tag_sets
 
@@ -79,9 +80,9 @@ class Stimulus(object):
 
         tag_sets = self.tag_sets
         if tag_type:
-            tag_sets = [ ts for ts in tag_sets if ts[0] == tag_type ]
+            tag_sets = [ts for ts in tag_sets if ts[0] == tag_type]
         if flat:
-            return [ t for tag_set in tag_sets for t in tag_set ]
+            return [t for tag_set in tag_sets for t in tag_set]
         else:
             return tag_sets
 
@@ -90,15 +91,11 @@ class Stimulus(object):
 
 
 class StimulusOntology(object):
-
     DEFAULT_STIMULUS_ONTOLOGY_FILE = os.path.join(
-        os.path.dirname(__file__),
-        "defaults",
-        "stimulus_ontology.json"
+        os.path.dirname(__file__), "defaults", "stimulus_ontology.json"
     )
 
     def __init__(self, stim_ontology_tags=None):
-
         """
 
         Parameters
@@ -109,13 +106,17 @@ class StimulusOntology(object):
 
         self.stimuli = list(Stimulus(s) for s in stim_ontology_tags)
 
-        # Must match Stimulus Type Name Mapping, e.g 
+        # Must match Stimulus Type Name Mapping, e.g
         # for stimulus_type, names in _STIMULUS_TYPE_NAME_MAPPING.items():
         #     setattr(self, f"{stimulus_type.upper()}_NAMES", names)
         self.ramp_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.RAMP]
         self.long_square_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.LONG_SQUARE]
-        self.coarse_long_square_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.COARSE_LONG_SQUARE]
-        self.short_square_triple_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.SHORT_SQUARE_TRIPLE]
+        self.coarse_long_square_names = STIMULUS_TYPE_NAME_MAPPING[
+            StimulusType.COARSE_LONG_SQUARE
+        ]
+        self.short_square_triple_names = STIMULUS_TYPE_NAME_MAPPING[
+            StimulusType.SHORT_SQUARE_TRIPLE
+        ]
         self.short_square_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.SHORT_SQUARE]
         self.chirp_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.CHIRP]
         self.search_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.SEARCH]
@@ -125,7 +126,6 @@ class StimulusOntology(object):
         self.seal_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.SEAL]
         self.breakin_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.BREAKIN]
         self.extp_names = STIMULUS_TYPE_NAME_MAPPING[StimulusType.EXTP]
-
 
     def find(self, tag, tag_type=None):
         """
@@ -140,7 +140,7 @@ class StimulusOntology(object):
         matching_stims: list of Stimuli objects
 
         """
-        matching_stims = [ s for s in self.stimuli if s.has_tag(tag, tag_type=tag_type) ]
+        matching_stims = [s for s in self.stimuli if s.has_tag(tag, tag_type=tag_type)]
 
         if not matching_stims:
             warnings.warn("Could not find stimulus: %s" % tag)
@@ -189,7 +189,6 @@ class StimulusOntology(object):
 
     @classmethod
     def default(cls):
-        """Construct an ontology object using default tags
-        """
+        """Construct an ontology object using default tags"""
         ontology_data = ju.read(cls.DEFAULT_STIMULUS_ONTOLOGY_FILE)
         return cls(ontology_data)

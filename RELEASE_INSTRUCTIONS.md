@@ -28,4 +28,3 @@ or a predetermined release date is approaching
     - [ ] `hatch build`
     - [ ] `twine upload dist/* --verbose --config-file ~/.pypirc`
 - [ ] Announce release on https://community.brain-map.org
-

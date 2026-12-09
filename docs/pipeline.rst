@@ -37,4 +37,3 @@ Running the pipeline requires two additional pieces of information:
 2. QC criteria that specify the acceptable values for the computed QC features
 
 If not explicitly provided, the pipeline will invoke the default values from the ipfx.defaults folder
-

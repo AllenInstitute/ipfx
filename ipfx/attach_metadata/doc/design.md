@@ -1,7 +1,7 @@
 Attach Metadata
 ===============
 
-`attach_metadata` is a standalone executable which 
+`attach_metadata` is a standalone executable which
 1. reads an NWB2 file containing processed, feature-extracted data from an icephys experiment.
 1. dispatches argued cell- and sweep-level metadata to appropriate sinks. This will be a mix of
     1. An in-memory representation of an NWB2 file
@@ -90,24 +90,20 @@ approach
 This is actually pretty straightforward (famous last words). Something like the following could work:
 
 ```Python
-
 class MetadataSink(abc.ABC):
-    """ Abstract base for metadata sinks.
-    """
+    """Abstract base for metadata sinks."""
 
     @abstractproperty
     def supported_cell_level(self) -> List[str]:
-        """ Report names of cell-level metadata which are supported
-        """
+        """Report names of cell-level metadata which are supported"""
 
     @abstractproperty
     def supported_sweep_level(self) -> List[str]:
-        """ Report names of sweep-level metadata which are supported
-        """
+        """Report names of sweep-level metadata which are supported"""
 
     @abc.abstractmethod
     def __init__(self, *args, **kwargs):
-        """ Must construct an internal store and set any parameters that might impact metadata registration (for instance, adding an AibsDataset so that sweep-level metadata is associated with existing sweeps)
+        """Must construct an internal store and set any parameters that might impact metadata registration (for instance, adding an AibsDataset so that sweep-level metadata is associated with existing sweeps)
 
         Parameters
         ----------
@@ -117,7 +113,7 @@ class MetadataSink(abc.ABC):
 
     @abc.abstractmethod
     def register(self, name: str, value: Any, sweep_id: Optional[int] = None):
-        """ Attaches a named piece of metadata to this sink's internal store. Should dispatch to a protected method which carries out appropriate validations and transformations.
+        """Attaches a named piece of metadata to this sink's internal store. Should dispatch to a protected method which carries out appropriate validations and transformations.
 
         Parameters
         ----------
@@ -133,7 +129,7 @@ class MetadataSink(abc.ABC):
 
     @abc.abstractmethod
     def serialize(self, *args, **kwargs):
-        """ Write registered metadata to an external store
+        """Write registered metadata to an external store
 
         Parameters
         ----------
@@ -142,67 +138,53 @@ class MetadataSink(abc.ABC):
         """
 
 
-
 class AibsNwb2MetadataSink(MetadataSink):
-
     @property
     def supported_cell_level(self) -> List[str]:
-        """ Report names of cell-level metadata which are supported
-        """
+        """Report names of cell-level metadata which are supported"""
 
     @property
     def supported_sweep_level(self) -> List[str]:
-        """ Report names of sweep-level metadata which are supported
-        """
+        """Report names of sweep-level metadata which are supported"""
 
     def __init__(self, dataset: AibsDataset):
-        """ Construct a metadata sink suitable for writing data to an AIBS nwb2 file
-        """
+        """Construct a metadata sink suitable for writing data to an AIBS nwb2 file"""
 
         self.dataset = dataset.copy()
 
     def register(self, name: str, value: Any, sweep_id: Optional[int] = None):
-        """
-        """
+        """ """
 
     def serialize(self, to_nwb: Union[NWBHDF5IO, str, Path]):
-        """ Writes this sink's dataset to an NWB2 file at the argued location
-        """
+        """Writes this sink's dataset to an NWB2 file at the argued location"""
 
         nwbfile = self.dataset.to_nwb2()
         # ... make an NWBHDF5IO and write
 
     @classmethod
     def from_nwb_path(path: Union[str, path]) -> "AibsNwb2MetadataSink":
-        """ Utility for constructing an AibsNwb2MetadataSink from a path alone
-        """
+        """Utility for constructing an AibsNwb2MetadataSink from a path alone"""
 
 
 class DandiYamlMetadataSink(MetadataSink):
-
     @property
     def supported_cell_level(self) -> List[str]:
-        """ Report names of cell-level metadata which are supported
-        """
+        """Report names of cell-level metadata which are supported"""
 
     @property
     def supported_sweep_level(self) -> List[str]:
-        """ Report names of sweep-level metadata which are supported
-        """
+        """Report names of sweep-level metadata which are supported"""
 
     def __init__(self):
-        """ Construct a metadata sink suitable for writing data to a DANDI-compatible YAML
-        """
+        """Construct a metadata sink suitable for writing data to a DANDI-compatible YAML"""
 
         self.store = {}
 
     def register(self, name: str, value: Any, sweep_id: Optional[int] = None):
-        """
-        """
+        """ """
 
     def serialize(self, path: Union[str, Path]):
-        """ Writes this sink's dataset to a yaml file at the argued location
-        """
+        """Writes this sink's dataset to a yaml file at the argued location"""
 
 
 def attach_metadata(
@@ -218,6 +200,7 @@ def attach_metadata(
     cell_metadata : Each has a name, a value, and a desired collection of sinks.
     sweep_metadata : Each has a name, a value, a sweep_id, and a desired collection of sinks.
     """
+
 
 def run_attach_metadata(
     sink_configs: Sequence[Dict],
@@ -236,7 +219,6 @@ def run_attach_metadata(
     -------
     lightweight information identifying external stores for sinks
     """
-
 ```
 
 Of course, the specifics of e.g. `AibsNwb2MetadataSink` depend a lot on concurrent work in refactoring ipfx's NWB reading and writing. However, this architecture isolates that specificity to the internals of each sink.
@@ -263,4 +245,3 @@ t.b.d
 
 Implementation Notes
 --------------------
-

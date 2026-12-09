@@ -1,5 +1,4 @@
-"""Sinks (in-memory staging areas) for metadata 
-"""
+"""Sinks (in-memory staging areas) for metadata"""
 
 from typing import Dict, Type
 
@@ -9,9 +8,5 @@ from ipfx.attach_metadata.sink.nwb2_sink import Nwb2Sink
 
 
 def default_sink_kinds() -> Dict[str, Type[MetadataSink]]:
-    """ Maps string names to metadata sink classes
-    """
-    return {
-        "DandiSink": DandiYamlSink,
-        "Nwb2Sink": Nwb2Sink
-    }
+    """Maps string names to metadata sink classes"""
+    return {"DandiSink": DandiYamlSink, "Nwb2Sink": Nwb2Sink}

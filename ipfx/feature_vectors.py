@@ -12,28 +12,30 @@ from ipfx.sweep import SweepSet
 
 
 def identify_subthreshold_hyperpol_with_amplitudes(features, sweeps):
-    """ Identify subthreshold responses from hyperpolarizing steps
+    """Identify subthreshold responses from hyperpolarizing steps
 
-        Parameters
-        ----------
-        features: dict
-            Output of LongSquareAnalysis.analyze()
-        sweeps: SweepSet
-            Long square sweeps
+    Parameters
+    ----------
+    features: dict
+        Output of LongSquareAnalysis.analyze()
+    sweeps: SweepSet
+        Long square sweeps
 
-        Returns
-        -------
-        amp_sweep_dict: dict
-            Amplitude-sweep pairs
-        deflect_dict: dict
-            Dictionary of (base, deflect) tuples with amplitudes as keys
+    Returns
+    -------
+    amp_sweep_dict: dict
+        Amplitude-sweep pairs
+    deflect_dict: dict
+        Dictionary of (base, deflect) tuples with amplitudes as keys
     """
 
     # Get non-spiking sweeps
     subthresh_df = features["subthreshold_sweeps"]
 
     # Get responses to hyperpolarizing steps
-    subthresh_df = subthresh_df.loc[subthresh_df["stim_amp"] < 0] # only consider hyperpolarizing steps
+    subthresh_df = subthresh_df.loc[
+        subthresh_df["stim_amp"] < 0
+    ]  # only consider hyperpolarizing steps
 
     # Construct dictionary
     subthresh_sweep_ind = subthresh_df.index.tolist()
@@ -42,7 +44,9 @@ def identify_subthreshold_hyperpol_with_amplitudes(features, sweeps):
     subthresh_deflect = subthresh_df["peak_deflect"].values
     subthresh_base = subthresh_df["v_baseline"].values
 
-    mask = subthresh_amps < -1000 # TEMP QC ISSUE: Check for bad amps; shouldn't have to do this in general
+    mask = (
+        subthresh_amps < -1000
+    )  # TEMP QC ISSUE: Check for bad amps; shouldn't have to do this in general
     subthresh_amps = subthresh_amps[~mask]
     subthresh_sweeps = subthresh_sweeps[~mask]
     subthresh_deflect = subthresh_deflect[~mask]
@@ -55,21 +59,21 @@ def identify_subthreshold_hyperpol_with_amplitudes(features, sweeps):
 
 
 def identify_subthreshold_depol_with_amplitudes(features, sweeps):
-    """ Identify subthreshold responses from depolarizing steps
+    """Identify subthreshold responses from depolarizing steps
 
-        Parameters
-        ----------
-        features: dict
-            Output of LongSquareAnalysis.analyze()
-        sweeps: SweepSet
-            Long square sweeps
+    Parameters
+    ----------
+    features: dict
+        Output of LongSquareAnalysis.analyze()
+    sweeps: SweepSet
+        Long square sweeps
 
-        Returns
-        -------
-        amp_sweep_dict: dict
-            Amplitude-sweep pairs
-        deflect_dict: dict
-            Dictionary of (base, deflect) tuples with amplitudes as keys
+    Returns
+    -------
+    amp_sweep_dict: dict
+        Amplitude-sweep pairs
+    deflect_dict: dict
+        Dictionary of (base, deflect) tuples with amplitudes as keys
     """
 
     if "subthreshold_sweeps" in features:
@@ -97,31 +101,38 @@ def identify_subthreshold_depol_with_amplitudes(features, sweeps):
     return amp_sweep_dict, deflect_dict
 
 
-def step_subthreshold(amp_sweep_dict, target_amps, stim_timing_dict,
-                      extend_duration_before=0.2, extend_duration_after=0.2, subsample_interval=0.01,
-                      amp_tolerance=0., remove_transients=True):
-    """ Subsample set of subthreshold step responses including regions before and after step
+def step_subthreshold(
+    amp_sweep_dict,
+    target_amps,
+    stim_timing_dict,
+    extend_duration_before=0.2,
+    extend_duration_after=0.2,
+    subsample_interval=0.01,
+    amp_tolerance=0.0,
+    remove_transients=True,
+):
+    """Subsample set of subthreshold step responses including regions before and after step
 
-        Parameters
-        ----------
-        amp_sweep_dict : dict
-            Amplitude-sweep pairs
-        target_amps: list
-            Desired amplitudes for output vector
-        start: float
-            start stimulus interval (seconds)
-        end: float
-            end of stimulus interval (seconds)
-        extend_duration: float (optional, default 0.2)
-            Duration to extend sweep before and after stimulus interval (seconds)
-        subsample_interval: float (optional, default 0.01)
-            Size of subsampled bins (seconds)
-        amp_tolerance: float (optional, default 0)
-            Tolerance for finding matching amplitudes
+    Parameters
+    ----------
+    amp_sweep_dict : dict
+        Amplitude-sweep pairs
+    target_amps: list
+        Desired amplitudes for output vector
+    start: float
+        start stimulus interval (seconds)
+    end: float
+        end of stimulus interval (seconds)
+    extend_duration: float (optional, default 0.2)
+        Duration to extend sweep before and after stimulus interval (seconds)
+    subsample_interval: float (optional, default 0.01)
+        Size of subsampled bins (seconds)
+    amp_tolerance: float (optional, default 0)
+        Tolerance for finding matching amplitudes
 
-        Returns
-        -------
-        output_vector: subsampled, concatenated voltage trace
+    Returns
+    -------
+    output_vector: subsampled, concatenated voltage trace
     """
 
     # Subsample each sweep
@@ -134,12 +145,16 @@ def step_subthreshold(amp_sweep_dict, target_amps, stim_timing_dict,
             v = swp.v.copy()
             start_index = tsu.find_time_index(swp.t, stim_timing.start)
             end_index = tsu.find_time_index(swp.t, stim_timing.end)
-            v_clean = _remove_transients(v[start_index:end_index], swp.t[start_index:end_index])
+            v_clean = _remove_transients(
+                v[start_index:end_index], swp.t[start_index:end_index]
+            )
             v[start_index:end_index] = v_clean
         else:
             v = swp.v
 
-        start_index = tsu.find_time_index(swp.t, stim_timing.start - extend_duration_before)
+        start_index = tsu.find_time_index(
+            swp.t, stim_timing.start - extend_duration_before
+        )
         end_index = tsu.find_time_index(swp.t, stim_timing.end + extend_duration_after)
         delta_t = swp.t[1] - swp.t[0]
         subsample_width = int(np.round(subsample_interval / delta_t))
@@ -155,7 +170,11 @@ def step_subthreshold(amp_sweep_dict, target_amps, stim_timing_dict,
 
         if np.any(amp_diffs <= amp_tolerance):
             matching_amp = available_amps[np.argmin(amp_diffs)]
-            logging.debug("found amp of {} to match {} (tol={})".format(matching_amp, amp, amp_tolerance))
+            logging.debug(
+                "found amp of {} to match {} (tol={})".format(
+                    matching_amp, amp, amp_tolerance
+                )
+            )
             output_list.append(subsampled_dict[matching_amp])
         else:
             lower_amp = 0
@@ -172,30 +191,46 @@ def step_subthreshold(amp_sweep_dict, target_amps, stim_timing_dict,
                     elif a < upper_amp:
                         upper_amp = a
             if lower_amp != 0 and upper_amp != 0:
-                logging.debug("interpolating for amp {} with lower {} and upper {}".format(amp, lower_amp, upper_amp))
-                avg = (subsampled_dict[lower_amp] + subsampled_dict[upper_amp]) / 2.
-                scale = amp / ((lower_amp + upper_amp) / 2.)
+                logging.debug(
+                    "interpolating for amp {} with lower {} and upper {}".format(
+                        amp, lower_amp, upper_amp
+                    )
+                )
+                avg = (subsampled_dict[lower_amp] + subsampled_dict[upper_amp]) / 2.0
+                scale = amp / ((lower_amp + upper_amp) / 2.0)
                 base_v = avg[:extend_length_before].mean()
-                avg[extend_length_before:-extend_length_after] = (avg[extend_length_before:-extend_length_after] - base_v) * scale + base_v
+                avg[extend_length_before:-extend_length_after] = (
+                    avg[extend_length_before:-extend_length_after] - base_v
+                ) * scale + base_v
             elif lower_amp != 0:
-                logging.debug("interpolating for amp {} from lower {}".format(amp, lower_amp))
+                logging.debug(
+                    "interpolating for amp {} from lower {}".format(amp, lower_amp)
+                )
                 avg = subsampled_dict[lower_amp].copy()
                 scale = amp / lower_amp
                 base_v = avg[:extend_length_before].mean()
-                avg[extend_length_before:] = (avg[extend_length_before:] - base_v) * scale + base_v
+                avg[extend_length_before:] = (
+                    avg[extend_length_before:] - base_v
+                ) * scale + base_v
             elif upper_amp != 0:
-                logging.debug("interpolating for amp {} from upper {}".format(amp, upper_amp))
+                logging.debug(
+                    "interpolating for amp {} from upper {}".format(amp, upper_amp)
+                )
                 avg = subsampled_dict[upper_amp].copy()
                 scale = amp / upper_amp
                 base_v = avg[:extend_length_before].mean()
-                avg[extend_length_before:] = (avg[extend_length_before:] - base_v) * scale + base_v
+                avg[extend_length_before:] = (
+                    avg[extend_length_before:] - base_v
+                ) * scale + base_v
             output_list.append(avg)
 
     return np.hstack(output_list)
 
 
 def _remove_transients(v, t, dvdt_thresh=2.0, window_width=400):
-    dvdt = savgol_filter(v, 50, 2, deriv=1, delta=1e3 * (t[1] - t[0])) # mV/ms, smoothed
+    dvdt = savgol_filter(
+        v, 50, 2, deriv=1, delta=1e3 * (t[1] - t[0])
+    )  # mV/ms, smoothed
     v_clean = v.copy()
 
     # use an adaptive threshold to avoid treating the start of the step as a transient
@@ -206,19 +241,29 @@ def _remove_transients(v, t, dvdt_thresh=2.0, window_width=400):
         exceed_inds = np.flatnonzero(np.abs(dvdt) > dvdt_thresh_envelope)
         exceed_peak_ind = np.argmax(np.abs(dvdt)[exceed_inds])
         dvdt_peak_ind = exceed_inds[exceed_peak_ind]
-        peak_ind = np.nanargmax(np.abs(v[dvdt_peak_ind - window_width:dvdt_peak_ind + window_width]))
+        peak_ind = np.nanargmax(
+            np.abs(v[dvdt_peak_ind - window_width : dvdt_peak_ind + window_width])
+        )
         peak_ind += dvdt_peak_ind - window_width
 
         search_start = min(peak_ind, dvdt_peak_ind)
-        transient_start_index = np.flatnonzero(np.abs(dvdt[search_start::-1]) < dvdt_thresh / 10)[0]
+        transient_start_index = np.flatnonzero(
+            np.abs(dvdt[search_start::-1]) < dvdt_thresh / 10
+        )[0]
         transient_start_index = search_start - transient_start_index
 
-        transient_base_avg = np.mean(v[transient_start_index - window_width:transient_start_index])
-        transient_base_range = 3 * np.std(v[transient_start_index - window_width:transient_start_index])
+        transient_base_avg = np.mean(
+            v[transient_start_index - window_width : transient_start_index]
+        )
+        transient_base_range = 3 * np.std(
+            v[transient_start_index - window_width : transient_start_index]
+        )
 
         search_start = max(peak_ind, dvdt_peak_ind)
 
-        baseline_return = np.flatnonzero(np.abs(v[search_start:] - transient_base_avg) < transient_base_range)
+        baseline_return = np.flatnonzero(
+            np.abs(v[search_start:] - transient_base_avg) < transient_base_range
+        )
         if len(baseline_return) > 0:
             transient_end_index = baseline_return[0]
             transient_end_index += search_start
@@ -226,8 +271,8 @@ def _remove_transients(v, t, dvdt_thresh=2.0, window_width=400):
             transient_end_index = len(t) - 1
 
         # blank out the transient
-        v_clean[transient_start_index:transient_end_index + 1] = np.nan
-        dvdt[transient_start_index:transient_end_index + 1] = np.nan
+        v_clean[transient_start_index : transient_end_index + 1] = np.nan
+        dvdt[transient_start_index : transient_end_index + 1] = np.nan
 
     nan_mask = np.isnan(v_clean)
     nan_ind = np.nonzero(nan_mask)
@@ -244,32 +289,39 @@ def _subsample_average(x, width):
     return avg
 
 
-def subthresh_norm(amp_sweep_dict, deflect_dict, stim_timing_dict, target_amp=-101.,
-                   extend_duration_before=0.2, extend_duration_after=0.2,
-                   subsample_interval=0.01, remove_transients=True):
-    """ Subthreshold step response closest to target amplitude normalized to baseline and peak deflection
+def subthresh_norm(
+    amp_sweep_dict,
+    deflect_dict,
+    stim_timing_dict,
+    target_amp=-101.0,
+    extend_duration_before=0.2,
+    extend_duration_after=0.2,
+    subsample_interval=0.01,
+    remove_transients=True,
+):
+    """Subthreshold step response closest to target amplitude normalized to baseline and peak deflection
 
-        Parameters
-        ----------
-        amp_sweep_dict: dict
-            Amplitude-sweep pairs
-        deflect_dict:
-            Dictionary of (baseline, deflect) tuples with amplitude keys
-        start: float
-            start stimulus interval (seconds)
-        end: float
-            end of stimulus interval (seconds)
-        target_amp: float (optional, default=-101)
-            Search target for amplitude (pA)
-        extend_duration: float (optional, default 0.2)
-            Duration to extend sweep on each side of stimulus interval (seconds)
-        subsample_interval: float (optional, default 0.01)
-            Size of subsampled bins (seconds)
+    Parameters
+    ----------
+    amp_sweep_dict: dict
+        Amplitude-sweep pairs
+    deflect_dict:
+        Dictionary of (baseline, deflect) tuples with amplitude keys
+    start: float
+        start stimulus interval (seconds)
+    end: float
+        end of stimulus interval (seconds)
+    target_amp: float (optional, default=-101)
+        Search target for amplitude (pA)
+    extend_duration: float (optional, default 0.2)
+        Duration to extend sweep on each side of stimulus interval (seconds)
+    subsample_interval: float (optional, default 0.01)
+        Size of subsampled bins (seconds)
 
-        Returns
-        -------
-        subsampled_v: array
-            Subsampled, normalized voltage trace
+    Returns
+    -------
+    subsampled_v: array
+        Subsampled, normalized voltage trace
     """
     available_amps = np.array(list(amp_sweep_dict.keys()))
 
@@ -285,11 +337,12 @@ def subthresh_norm(amp_sweep_dict, deflect_dict, stim_timing_dict, target_amp=-1
         v = swp.v.copy()
         start_index = tsu.find_time_index(swp.t, stim_timing.start)
         end_index = tsu.find_time_index(swp.t, stim_timing.end)
-        v_clean = _remove_transients(v[start_index:end_index], swp.t[start_index:end_index])
+        v_clean = _remove_transients(
+            v[start_index:end_index], swp.t[start_index:end_index]
+        )
         v[start_index:end_index] = v_clean
     else:
         v = swp.v
-
 
     start_index = tsu.find_time_index(swp.t, stim_timing.start - extend_duration_before)
     end_index = tsu.find_time_index(swp.t, stim_timing.end + extend_duration_after)
@@ -302,29 +355,35 @@ def subthresh_norm(amp_sweep_dict, deflect_dict, stim_timing_dict, target_amp=-1
     return subsampled_v
 
 
-def subthresh_rebound(amp_sweep_dict, stim_timing_dict, dur=0.2, target_amp=-101.,
-                   subsample_interval=0.01, psth_bin_width=20):
-    """ Subthreshold step rebound response closest to target amplitude
+def subthresh_rebound(
+    amp_sweep_dict,
+    stim_timing_dict,
+    dur=0.2,
+    target_amp=-101.0,
+    subsample_interval=0.01,
+    psth_bin_width=20,
+):
+    """Subthreshold step rebound response closest to target amplitude
 
-        Parameters
-        ----------
-        amp_sweep_dict: dict
-            Amplitude-sweep pairs
-        start: float
-            start stimulus interval (seconds)
-        dur: float
-            duration of rebound interval (seconds)
-        target_amp: float (optional, default=-101)
-            Search target for amplitude (pA)
-        extend_duration_[before, after]: float (optional, default 0.05)
-            Durations to extend sweep on either side of interval (seconds)
-        subsample_interval: float (optional, default 0.01)
-            Size of subsampled bins (seconds)
+    Parameters
+    ----------
+    amp_sweep_dict: dict
+        Amplitude-sweep pairs
+    start: float
+        start stimulus interval (seconds)
+    dur: float
+        duration of rebound interval (seconds)
+    target_amp: float (optional, default=-101)
+        Search target for amplitude (pA)
+    extend_duration_[before, after]: float (optional, default 0.05)
+        Durations to extend sweep on either side of interval (seconds)
+    subsample_interval: float (optional, default 0.01)
+        Size of subsampled bins (seconds)
 
-        Returns
-        -------
-        subsampled_v: array
-            Subsampled, normalized voltage trace
+    Returns
+    -------
+    subsampled_v: array
+        Subsampled, normalized voltage trace
     """
     available_amps = np.array(list(amp_sweep_dict.keys()))
 
@@ -336,10 +395,7 @@ def subthresh_rebound(amp_sweep_dict, stim_timing_dict, dur=0.2, target_amp=-101
 
     # Find spikes in rebound interval
     spx, spfx = dsf.extractors_for_sweeps(
-        SweepSet(sweeps=[swp]),
-        start=swp_start,
-        end=swp_start + dur,
-        min_peak=-25
+        SweepSet(sweeps=[swp]), start=swp_start, end=swp_start + dur, min_peak=-25
     )
     spike_data = spx.process(swp.t, swp.v, swp.i, sweep_index=0)
 
@@ -348,42 +404,53 @@ def subthresh_rebound(amp_sweep_dict, stim_timing_dict, dur=0.2, target_amp=-101
         spike_data = pd.DataFrame(columns=["threshold_t"])
 
     rebound_psth = psth_vector(
-        [spike_data], [StimulusTiming(start=swp_start, end=swp_start + dur, dur=dur)], width=psth_bin_width, duration=dur)
+        [spike_data],
+        [StimulusTiming(start=swp_start, end=swp_start + dur, dur=dur)],
+        width=psth_bin_width,
+        duration=dur,
+    )
 
     return rebound_psth
 
 
-def subthresh_depol_norm(amp_sweep_dict, deflect_dict, stim_timing_dict,
-    extend_duration=0.2, subsample_interval=0.01, steady_state_interval=0.1):
-    """ Largest positive-going subthreshold step response that does not evoke spikes,
-        normalized to baseline and steady-state at end of step
+def subthresh_depol_norm(
+    amp_sweep_dict,
+    deflect_dict,
+    stim_timing_dict,
+    extend_duration=0.2,
+    subsample_interval=0.01,
+    steady_state_interval=0.1,
+):
+    """Largest positive-going subthreshold step response that does not evoke spikes,
+    normalized to baseline and steady-state at end of step
 
-        Parameters
-        ----------
-        amp_sweep_dict: dict
-            Amplitude-sweep pairs
-        deflect_dict:
-            Dictionary of (baseline, deflect) tuples with amplitude keys
-        start: float
-            start stimulus interval (seconds)
-        end: float
-            end of stimulus interval (seconds)
-        extend_duration: float (optional, default 0.2)
-            Duration to extend sweep on each side of stimulus interval (seconds)
-        subsample_interval: float (optional, default 0.01)
-            Size of subsampled bins (seconds)
-        steady_state_interval: float (optional, default 0.1)
-            Interval before end for normalization (seconds)
+    Parameters
+    ----------
+    amp_sweep_dict: dict
+        Amplitude-sweep pairs
+    deflect_dict:
+        Dictionary of (baseline, deflect) tuples with amplitude keys
+    start: float
+        start stimulus interval (seconds)
+    end: float
+        end of stimulus interval (seconds)
+    extend_duration: float (optional, default 0.2)
+        Duration to extend sweep on each side of stimulus interval (seconds)
+    subsample_interval: float (optional, default 0.01)
+        Size of subsampled bins (seconds)
+    steady_state_interval: float (optional, default 0.1)
+        Interval before end for normalization (seconds)
 
-        Returns
-        -------
-        subsampled_v: array
-            Subsampled, normalized voltage trace
+    Returns
+    -------
+    subsampled_v: array
+        Subsampled, normalized voltage trace
     """
 
-
     if len(amp_sweep_dict) == 0:
-        logging.debug("No subthreshold depolarizing sweeps found - returning all-nan response")
+        logging.debug(
+            "No subthreshold depolarizing sweeps found - returning all-nan response"
+        )
 
         # Weird because not really using this sweep, but will just take the first sweep
         # in the dict
@@ -404,7 +471,9 @@ def subthresh_depol_norm(amp_sweep_dict, deflect_dict, stim_timing_dict,
 
     base, _ = deflect_dict[max_amp]
 
-    interval_start_index = tsu.find_time_index(swp.t, stim_timing.end - steady_state_interval)
+    interval_start_index = tsu.find_time_index(
+        swp.t, stim_timing.end - steady_state_interval
+    )
     interval_end_index = tsu.find_time_index(swp.t, stim_timing.end)
     steady_state_v = swp.v[interval_start_index:interval_end_index].mean()
 
@@ -421,37 +490,44 @@ def subthresh_depol_norm(amp_sweep_dict, deflect_dict, stim_timing_dict,
     return subsampled_v
 
 
-def identify_sweep_for_isi_shape(sweeps, features, stim_timing_dict, min_spike=5,
-    exclude_sweep_numbers=[]):
-    """ Find lowest-amplitude spiking sweep that has at least min_spike
-        or else sweep with most spikes
+def identify_sweep_for_isi_shape(
+    sweeps, features, stim_timing_dict, min_spike=5, exclude_sweep_numbers=[]
+):
+    """Find lowest-amplitude spiking sweep that has at least min_spike
+    or else sweep with most spikes
 
-        Parameters
-        ----------
-        sweeps: SweepSet
-            Sweeps to consider for ISI shape calculation
-        features: dict
-            Output of LongSquareAnalysis.analyze()
-        duration: float
-            Length of stimulus interval (seconds)
-        min_spike: int (optional, default 5)
-            Minimum number of spikes for first preference sweep (default 5)
+    Parameters
+    ----------
+    sweeps: SweepSet
+        Sweeps to consider for ISI shape calculation
+    features: dict
+        Output of LongSquareAnalysis.analyze()
+    duration: float
+        Length of stimulus interval (seconds)
+    min_spike: int (optional, default 5)
+        Minimum number of spikes for first preference sweep (default 5)
 
-        Returns
-        -------
-        selected_sweep: Sweep
-            Sweep object for ISI shape calculation
-        selected_spike_info: DataFrame
-            Spike info for selected sweep
+    Returns
+    -------
+    selected_sweep: Sweep
+        Sweep object for ISI shape calculation
+    selected_spike_info: DataFrame
+        Spike info for selected sweep
     """
     sweep_table = features["sweeps"]
     sweep_numbers = np.array([s.sweep_number for s in sweeps.sweeps], dtype=int)
-    mask_exclude = np.array([s.sweep_number in exclude_sweep_numbers for s in sweeps.sweeps])
+    mask_exclude = np.array(
+        [s.sweep_number in exclude_sweep_numbers for s in sweeps.sweeps]
+    )
 
     include_table = sweep_table.loc[~mask_exclude, :]
-    mask_supra = (include_table["avg_rate"].values > 0) & (include_table["stim_amp"] > 0)
+    mask_supra = (include_table["avg_rate"].values > 0) & (
+        include_table["stim_amp"] > 0
+    )
     supra_table = include_table.loc[mask_supra, :]
-    duration = np.array([stim_timing_dict[sn].dur for sn in sweep_numbers])[~mask_exclude][mask_supra]
+    duration = np.array([stim_timing_dict[sn].dur for sn in sweep_numbers])[
+        ~mask_exclude
+    ][mask_supra]
 
     amps = np.rint(supra_table["stim_amp"].values)
 
@@ -480,34 +556,41 @@ def identify_sweep_for_isi_shape(sweeps, features, stim_timing_dict, min_spike=5
     return selected_sweep, selected_spike_info
 
 
-def isi_shape(sweep, spike_info, stim_timing_dict, n_points=100, steady_state_interval=0.1,
-    single_return_tolerance=1., single_max_duration=0.1):
-    """ Average interspike voltage trajectory with normalized duration, aligned to threshold
+def isi_shape(
+    sweep,
+    spike_info,
+    stim_timing_dict,
+    n_points=100,
+    steady_state_interval=0.1,
+    single_return_tolerance=1.0,
+    single_max_duration=0.1,
+):
+    """Average interspike voltage trajectory with normalized duration, aligned to threshold
 
-        Parameters
-        ----------
-        sweep: Sweep
-            Sweep object with at least one action potential
-        spike_info: DataFrame
-            Spike info for sweep
-        end: float
-            End of stimulus interval (seconds)
-        n_points: int (optional, default 100)
-            Number of points in output
-        steady_state_interval: float (optional, default 0.1)
-            Interval for calculating steady-state for
-            sweeps with only one spike (seconds)
-        single_return_tolerance: float (optional, default 1)
-            Allowable difference from steady-state for
-            determining end of "ISI" if only one spike is in sweep (mV)
-        single_max_duration: float (optional, default 0.1)
-            Allowable max duration for finding end of "ISI"
-            if only one spike is in sweep (seconds)
+    Parameters
+    ----------
+    sweep: Sweep
+        Sweep object with at least one action potential
+    spike_info: DataFrame
+        Spike info for sweep
+    end: float
+        End of stimulus interval (seconds)
+    n_points: int (optional, default 100)
+        Number of points in output
+    steady_state_interval: float (optional, default 0.1)
+        Interval for calculating steady-state for
+        sweeps with only one spike (seconds)
+    single_return_tolerance: float (optional, default 1)
+        Allowable difference from steady-state for
+        determining end of "ISI" if only one spike is in sweep (mV)
+    single_max_duration: float (optional, default 0.1)
+        Allowable max duration for finding end of "ISI"
+        if only one spike is in sweep (seconds)
 
-        Returns
-        -------
-        isi_norm: array of shape (n_points)
-            Averaged, threshold-aligned, duration-normalized voltage trace
+    Returns
+    -------
+    isi_norm: array of shape (n_points)
+        Averaged, threshold-aligned, duration-normalized voltage trace
     """
 
     spike_info = spike_info.copy()
@@ -522,13 +605,15 @@ def isi_shape(sweep, spike_info, stim_timing_dict, n_points=100, steady_state_in
         threshold_voltages = spike_info["threshold_v"].values
         fast_trough_indexes = spike_info["fast_trough_index"].values
         isi_list = []
-        for start_index, end_index, thresh_v in zip(fast_trough_indexes[:-1], threshold_indexes[1:], threshold_voltages[:-1]):
-            isi_raw = sweep.v[int(start_index):int(end_index)] - thresh_v
+        for start_index, end_index, thresh_v in zip(
+            fast_trough_indexes[:-1], threshold_indexes[1:], threshold_voltages[:-1]
+        ):
+            isi_raw = sweep.v[int(start_index) : int(end_index)] - thresh_v
             width = len(isi_raw) // n_points
             if width == 0:
                 logging.debug("found isi shorter than specified width; skipping")
                 continue
-            isi_norm = _subsample_average(isi_raw[:width * n_points], width)
+            isi_norm = _subsample_average(isi_raw[: width * n_points], width)
             isi_list.append(isi_norm)
 
         isi_norm = np.vstack(isi_list).mean(axis=0)
@@ -538,18 +623,26 @@ def isi_shape(sweep, spike_info, stim_timing_dict, n_points=100, steady_state_in
         fast_trough_t = spike_info["fast_trough_t"][0]
         stim_end_index = tsu.find_time_index(sweep.t, stim_timing.end)
         if fast_trough_t < stim_timing.end - steady_state_interval:
-            max_end_index = tsu.find_time_index(sweep.t, sweep.t[fast_trough_index] + single_max_duration)
+            max_end_index = tsu.find_time_index(
+                sweep.t, sweep.t[fast_trough_index] + single_max_duration
+            )
 
-            std_start_index = tsu.find_time_index(sweep.t, stim_timing.end - steady_state_interval)
+            std_start_index = tsu.find_time_index(
+                sweep.t, stim_timing.end - steady_state_interval
+            )
             steady_state_v = sweep.v[std_start_index:stim_end_index].mean()
-            above_ss_ind = np.flatnonzero(sweep.v[fast_trough_index:] >= steady_state_v - single_return_tolerance)
+            above_ss_ind = np.flatnonzero(
+                sweep.v[fast_trough_index:] >= steady_state_v - single_return_tolerance
+            )
 
             if len(above_ss_ind) > 0:
                 end_index = above_ss_ind[0] + fast_trough_index
                 end_index = min(end_index, max_end_index)
             else:
-                logging.debug("isi_shape: voltage does not return to steady-state within specified tolerance; "
-                    "resorting to specified max duration")
+                logging.debug(
+                    "isi_shape: voltage does not return to steady-state within specified tolerance; "
+                    "resorting to specified max duration"
+                )
                 end_index = max_end_index
         else:
             end_index = stim_end_index
@@ -562,16 +655,20 @@ def isi_shape(sweep, spike_info, stim_timing_dict, n_points=100, steady_state_in
 
         isi_raw = sweep.v[fast_trough_index:end_index] - threshold_v
         width = len(isi_raw) // n_points
-        isi_raw = isi_raw[:width * n_points] # ensure division will work
+        isi_raw = isi_raw[: width * n_points]  # ensure division will work
 
         isi_norm = _subsample_average(isi_raw, width)
 
     return isi_norm
 
 
-def first_ap_vectors(sweeps_list, spike_info_list,
-        target_sampling_rate=50000, window_length=0.003,
-        skip_clipped=False):
+def first_ap_vectors(
+    sweeps_list,
+    spike_info_list,
+    target_sampling_rate=50000,
+    window_length=0.003,
+    skip_clipped=False,
+):
     """Average waveforms of first APs from sweeps
 
     Parameters
@@ -609,12 +706,11 @@ def first_ap_vectors(sweeps_list, spike_info_list,
         return zero_v, np.diff(zero_v)
 
     swp = sweeps_list[0]
-    sampling_rate = int(np.rint(1. / (swp.t[1] - swp.t[0])))
+    sampling_rate = int(np.rint(1.0 / (swp.t[1] - swp.t[0])))
     length_in_points = int(sampling_rate * window_length)
 
     ap_list = []
     for swp, si in zip(sweeps_list, spike_info_list):
-
         ap = first_ap_waveform(swp, si, length_in_points)
         ap_list.append(ap)
 
@@ -627,10 +723,13 @@ def first_ap_vectors(sweeps_list, spike_info_list,
     return avg_ap, np.diff(avg_ap)
 
 
-def noise_ap_features(noise_sweeps,
-                      stim_interval_list = [(2.02, 5.02), (10.02, 13.02), (18.02, 21.02)],
-                      target_sampling_rate=50000, window_length=0.003,
-                      skip_first_n=1):
+def noise_ap_features(
+    noise_sweeps,
+    stim_interval_list=[(2.02, 5.02), (10.02, 13.02), (18.02, 21.02)],
+    target_sampling_rate=50000,
+    window_length=0.003,
+    skip_first_n=1,
+):
     """Average AP waveforms in noise sweeps
 
     Parameters
@@ -657,15 +756,13 @@ def noise_ap_features(noise_sweeps,
     # so we can find the spikes in each of them separately
     features_list = []
     for start, end in stim_interval_list:
-        spx, spfx = dsf.extractors_for_sweeps(noise_sweeps,
-                                              start=start,
-                                              end=end)
+        spx, spfx = dsf.extractors_for_sweeps(noise_sweeps, start=start, end=end)
 
         analysis = spa.StimulusProtocolAnalysis(spx, spfx)
         features_list.append(analysis.analyze(noise_sweeps))
 
     swp = noise_sweeps.sweeps[0]
-    sampling_rate = int(np.rint(1. / (swp.t[1] - swp.t[0])))
+    sampling_rate = int(np.rint(1.0 / (swp.t[1] - swp.t[0])))
     length_in_points = int(sampling_rate * window_length)
     avg_ap_list = []
     for i, sweep in enumerate(noise_sweeps.sweeps):
@@ -678,7 +775,9 @@ def noise_ap_features(noise_sweeps,
             if len(spikes) <= skip_first_n:
                 continue
 
-            spike_indexes = np.hstack([spike_indexes, spikes["threshold_index"].values[skip_first_n:]])
+            spike_indexes = np.hstack(
+                [spike_indexes, spikes["threshold_index"].values[skip_first_n:]]
+            )
 
         if len(spike_indexes) > 0:
             avg_ap_list.append(_avg_ap_waveform(sweep, spike_indexes, length_in_points))
@@ -692,29 +791,28 @@ def noise_ap_features(noise_sweeps,
 
 
 def _avg_ap_waveform(sweep, spike_indexes, length_in_points):
-    """ Average together spike waveforms in sweep found at spike_indexes"""
+    """Average together spike waveforms in sweep found at spike_indexes"""
 
-    avg_list = [sweep.v[si:si + length_in_points]
-        for si in spike_indexes.astype(int)]
+    avg_list = [sweep.v[si : si + length_in_points] for si in spike_indexes.astype(int)]
     return np.vstack(avg_list).mean(axis=0)
 
 
 def first_ap_waveform(sweep, spikes, length_in_points):
     """Waveform of first AP with `length_in_points` time samples
 
-    Parameters
-    ----------
-    sweep: Sweep
-        Sweep object with spikes
-    spikes: DataFrame
-        Spike info dataframe with "threshold_index" column
-    length_in_points: int
-        Length of returned AP waveform
+     Parameters
+     ----------
+     sweep: Sweep
+         Sweep object with spikes
+     spikes: DataFrame
+         Spike info dataframe with "threshold_index" column
+     length_in_points: int
+         Length of returned AP waveform
 
-    Returns
-    -------
-   first_ap_v: array of shape (length_in_points)
-        The waveform of the first AP in `sweep`
+     Returns
+     -------
+    first_ap_v: array of shape (length_in_points)
+         The waveform of the first AP in `sweep`
     """
 
     start_index = spikes["threshold_index"].astype(int)[0]
@@ -722,9 +820,15 @@ def first_ap_waveform(sweep, spikes, length_in_points):
     return sweep.v[start_index:end_index]
 
 
-def identify_suprathreshold_spike_info(features, target_amplitudes, sweep_numbers=None,
-        shift=None, amp_tolerance=0, needed_amplitudes=None):
-    """ Find spike information for sweeps matching desired amplitudes relative to rheobase
+def identify_suprathreshold_spike_info(
+    features,
+    target_amplitudes,
+    sweep_numbers=None,
+    shift=None,
+    amp_tolerance=0,
+    needed_amplitudes=None,
+):
+    """Find spike information for sweeps matching desired amplitudes relative to rheobase
 
     Parameters
     ----------
@@ -748,18 +852,32 @@ def identify_suprathreshold_spike_info(features, target_amplitudes, sweep_number
 
     spike_data = features["spikes_set"]
     sweeps_to_use = _identify_suprathreshold_indices(
-        features, target_amplitudes, shift, amp_tolerance, needed_amplitudes=needed_amplitudes)
+        features,
+        target_amplitudes,
+        shift,
+        amp_tolerance,
+        needed_amplitudes=needed_amplitudes,
+    )
     if sweep_numbers is not None:
-        used_sweep_numbers = [sweep_numbers[ind] if ind is not None else None for ind in sweeps_to_use]
+        used_sweep_numbers = [
+            sweep_numbers[ind] if ind is not None else None for ind in sweeps_to_use
+        ]
     else:
         used_sweep_numbers = None
-    return [spike_data[ind] if ind is not None else None for ind in sweeps_to_use], used_sweep_numbers
+    return [
+        spike_data[ind] if ind is not None else None for ind in sweeps_to_use
+    ], used_sweep_numbers
 
 
-
-def identify_suprathreshold_sweeps(sweeps, features, target_amplitudes,
-        shift=None, amp_tolerance=0, needed_amplitudes=None):
-    """ Find spike information for sweeps matching desired amplitudes relative to rheobase
+def identify_suprathreshold_sweeps(
+    sweeps,
+    features,
+    target_amplitudes,
+    shift=None,
+    amp_tolerance=0,
+    needed_amplitudes=None,
+):
+    """Find spike information for sweeps matching desired amplitudes relative to rheobase
 
     Parameters
     ----------
@@ -785,13 +903,19 @@ def identify_suprathreshold_sweeps(sweeps, features, target_amplitudes,
     """
 
     sweeps_to_use = _identify_suprathreshold_indices(
-        features, target_amplitudes, shift, amp_tolerance, needed_amplitudes=needed_amplitudes)
+        features,
+        target_amplitudes,
+        shift,
+        amp_tolerance,
+        needed_amplitudes=needed_amplitudes,
+    )
     return [sweeps.sweeps[ind] if ind is not None else None for ind in sweeps_to_use]
 
 
-def _identify_suprathreshold_indices(features, target_amplitudes,
-        shift=None, amp_tolerance=0, needed_amplitudes=None):
-    """ Find indices for sweeps matching desired amplitudes relative to rheobase
+def _identify_suprathreshold_indices(
+    features, target_amplitudes, shift=None, amp_tolerance=0, needed_amplitudes=None
+):
+    """Find indices for sweeps matching desired amplitudes relative to rheobase
 
     Parameters
     ----------
@@ -821,27 +945,47 @@ def _identify_suprathreshold_indices(features, target_amplitudes,
     sweep_indexes = _consolidated_long_square_indexes(sweep_table.loc[mask_supra, :])
     sweep_table = sweep_table.loc[sweep_indexes, :]
 
-    logging.debug("Identifying spiking sweeps using rheobase = {}".format(features["rheobase_i"]))
+    logging.debug(
+        "Identifying spiking sweeps using rheobase = {}".format(features["rheobase_i"])
+    )
     amps = np.rint(sweep_table["stim_amp"].values - features["rheobase_i"])
     logging.debug("Available amplitudes: {:s}".format(np.array2string(amps)))
     logging.debug("Target amplitudes: {:s}".format(np.array2string(target_amplitudes)))
 
-    sweeps_to_use = _spiking_sweeps_at_levels(amps, sweep_indexes,
-        target_amplitudes, amp_tolerance)
+    sweeps_to_use = _spiking_sweeps_at_levels(
+        amps, sweep_indexes, target_amplitudes, amp_tolerance
+    )
     orig_rheo_ind = sweeps_to_use[0]
     n_matches = np.sum([s is not None for s in sweeps_to_use])
     if needed_amplitudes is not None:
-        n_needed_matches = np.sum([s is not None for s, a in zip(sweeps_to_use, target_amplitudes) if a in needed_amplitudes])
+        n_needed_matches = np.sum(
+            [
+                s is not None
+                for s, a in zip(sweeps_to_use, target_amplitudes)
+                if a in needed_amplitudes
+            ]
+        )
     else:
         n_needed_matches = n_matches
 
     if len(target_amplitudes) > 1 and n_needed_matches <= 1 and shift is not None:
-        logging.debug("Found only one spiking sweep that matches expected amplitude levels; attempting to shift by {} pA".format(shift))
-        sweeps_to_use = _spiking_sweeps_at_levels(amps - shift, sweep_indexes,
-            target_amplitudes, amp_tolerance)
+        logging.debug(
+            "Found only one spiking sweep that matches expected amplitude levels; attempting to shift by {} pA".format(
+                shift
+            )
+        )
+        sweeps_to_use = _spiking_sweeps_at_levels(
+            amps - shift, sweep_indexes, target_amplitudes, amp_tolerance
+        )
         n_matches = np.sum([s is not None for s in sweeps_to_use])
         if needed_amplitudes is not None:
-            n_needed_matches = np.sum([s is not None for s, a in zip(sweeps_to_use, target_amplitudes) if a in needed_amplitudes])
+            n_needed_matches = np.sum(
+                [
+                    s is not None
+                    for s, a in zip(sweeps_to_use, target_amplitudes)
+                    if a in needed_amplitudes
+                ]
+            )
         else:
             n_needed_matches = n_matches
 
@@ -853,8 +997,9 @@ def _identify_suprathreshold_indices(features, target_amplitudes,
     if len(target_amplitudes) > 1 and n_needed_matches <= 1:
         # last ditch - see if number of spikes on rheo and next highest available are same (or +20 is less) and try those
         alt_target_amplitudes = sorted(np.unique(amps))
-        alt_sweeps_to_use = _spiking_sweeps_at_levels(amps, sweep_indexes,
-            alt_target_amplitudes, amp_tolerance=0)
+        alt_sweeps_to_use = _spiking_sweeps_at_levels(
+            amps, sweep_indexes, alt_target_amplitudes, amp_tolerance=0
+        )
         alt_rheo_ind = alt_sweeps_to_use[0]
         logging.debug(alt_target_amplitudes)
         logging.debug(sweeps_to_use)
@@ -863,34 +1008,54 @@ def _identify_suprathreshold_indices(features, target_amplitudes,
         found_match = False
         for i, try_ind in enumerate(alt_sweeps_to_use[1:]):
             logging.debug(f"Trying sweep at index {try_ind}")
-            logging.debug(f"Sweep at {alt_target_amplitudes[i + 1]} had {np.round(sweep_table.at[try_ind, 'avg_rate'])} spikes/s vs rheo {np.round(sweep_table.at[alt_rheo_ind, 'avg_rate'])}")
-            if np.round(sweep_table.at[alt_rheo_ind, "avg_rate"]) >= np.round(sweep_table.at[try_ind, "avg_rate"]):
-                alt_shift = np.round(sweep_table.at[try_ind, "stim_amp"] - sweep_table.at[alt_rheo_ind, "stim_amp"])
+            logging.debug(
+                f"Sweep at {alt_target_amplitudes[i + 1]} had {np.round(sweep_table.at[try_ind, 'avg_rate'])} spikes/s vs rheo {np.round(sweep_table.at[alt_rheo_ind, 'avg_rate'])}"
+            )
+            if np.round(sweep_table.at[alt_rheo_ind, "avg_rate"]) >= np.round(
+                sweep_table.at[try_ind, "avg_rate"]
+            ):
+                alt_shift = np.round(
+                    sweep_table.at[try_ind, "stim_amp"]
+                    - sweep_table.at[alt_rheo_ind, "stim_amp"]
+                )
                 logging.debug(f"Trying shift of {alt_shift} pA")
-                sweeps_to_use = _spiking_sweeps_at_levels(amps - alt_shift, sweep_indexes,
-                    target_amplitudes, amp_tolerance)
+                sweeps_to_use = _spiking_sweeps_at_levels(
+                    amps - alt_shift, sweep_indexes, target_amplitudes, amp_tolerance
+                )
                 n_matches = np.sum([s is not None for s in sweeps_to_use])
                 if needed_amplitudes is not None:
-                    n_needed_matches = np.sum([s is not None for s, a in zip(sweeps_to_use, target_amplitudes) if a in needed_amplitudes])
+                    n_needed_matches = np.sum(
+                        [
+                            s is not None
+                            for s, a in zip(sweeps_to_use, target_amplitudes)
+                            if a in needed_amplitudes
+                        ]
+                    )
                 else:
                     n_needed_matches = n_matches
                 if len(target_amplitudes) > 1 and n_needed_matches <= 1:
                     logging.debug("No match yet")
                 else:
                     found_match = True
-                    logging.info("Had to shift by {} pA to get more than one matching sweep".format(alt_shift))
+                    logging.info(
+                        "Had to shift by {} pA to get more than one matching sweep".format(
+                            alt_shift
+                        )
+                    )
                     break
             else:
                 break
 
         if not found_match:
-            raise er.FeatureError(f"Could not find at least two spiking sweeps matching requested amplitude levels (available: {amps})")
+            raise er.FeatureError(
+                f"Could not find at least two spiking sweeps matching requested amplitude levels (available: {amps})"
+            )
 
     return sweeps_to_use
 
 
 def psth_vector(spike_info_list, stim_timing_list, width=50, duration=1.0):
-    """ Create binned "PSTH"-like feature vector based on spike times, concatenated
+    """Create binned "PSTH"-like feature vector based on spike times, concatenated
         across sweeps
 
     Parameters
@@ -924,28 +1089,33 @@ def psth_vector(spike_info_list, stim_timing_list, width=50, duration=1.0):
         spike_count = np.ones_like(thresh_t)
         # only use actual duration to check against requested duration
         if np.abs(stim_timing.dur - duration) > one_ms:
-            logging.warning(f"Actual duration ({stim_timing.dur}) does not match duration specified for analysis ({duration})")
+            logging.warning(
+                f"Actual duration ({stim_timing.dur}) does not match duration specified for analysis ({duration})"
+            )
 
-        bin_edges = np.linspace(stim_timing.start, stim_timing.start + duration, n_bins + 1) # includes right edge, so adding one to desired bin number
+        bin_edges = np.linspace(
+            stim_timing.start, stim_timing.start + duration, n_bins + 1
+        )  # includes right edge, so adding one to desired bin number
         bin_width = bin_edges[1] - bin_edges[0]
 
         if len(thresh_t) == 0:
             # No spikes - return all 0 vector_list
             output = np.zeros(n_bins)
         else:
-            output = stats.binned_statistic(thresh_t,
-                                            spike_count,
-                                            statistic='sum',
-                                            bins=bin_edges)[0]
+            output = stats.binned_statistic(
+                thresh_t, spike_count, statistic="sum", bins=bin_edges
+            )[0]
             output[np.isnan(output)] = 0
-            output /= bin_width # convert to spikes/s
+            output /= bin_width  # convert to spikes/s
         vector_list.append(output)
     output_vector = _combine_and_interpolate(vector_list)
     return output_vector
 
 
-def inst_freq_vector(spike_info_list, stim_timing_list, width=20, gap_factor=4, duration=1.0):
-    """ Create binned instantaneous frequency feature vector,
+def inst_freq_vector(
+    spike_info_list, stim_timing_list, width=20, gap_factor=4, duration=1.0
+):
+    """Create binned instantaneous frequency feature vector,
         concatenated across sweeps
 
     Parameters
@@ -980,18 +1150,22 @@ def inst_freq_vector(spike_info_list, stim_timing_list, width=20, gap_factor=4, 
             vector_list.append(None)
             continue
         thresh_t = si["threshold_t"].values
-        inst_freq, inst_freq_times = _inst_freq_feature(thresh_t, stim_timing.start, stim_timing.end)
+        inst_freq, inst_freq_times = _inst_freq_feature(
+            thresh_t, stim_timing.start, stim_timing.end
+        )
 
         # only use actual duration to check against requested duration
         if np.abs(stim_timing.dur - duration) > one_ms:
-            logging.warning(f"Actual duration ({stim_timing.dur}) does not match duration specified for analysis ({duration})")
+            logging.warning(
+                f"Actual duration ({stim_timing.dur}) does not match duration specified for analysis ({duration})"
+            )
 
-        bin_edges = np.linspace(stim_timing.start, stim_timing.start + duration, n_bins + 1) # includes right edge, so adding one to desired bin number
+        bin_edges = np.linspace(
+            stim_timing.start, stim_timing.start + duration, n_bins + 1
+        )  # includes right edge, so adding one to desired bin number
         bin_width = bin_edges[1] - bin_edges[0]
 
-        output = stats.binned_statistic(inst_freq_times,
-                                        inst_freq,
-                                        bins=bin_edges)[0]
+        output = stats.binned_statistic(inst_freq_times, inst_freq, bins=bin_edges)[0]
 
         # Check for long gaps without spikes
         nan_ind = np.flatnonzero(np.isnan(output))
@@ -1020,9 +1194,10 @@ def inst_freq_vector(spike_info_list, stim_timing_list, width=20, gap_factor=4, 
     return output_vector
 
 
-
-def spike_feature_vector(feature, spike_info_list, stim_timing_list, width=20, duration=1.0):
-    """ Create binned feature vector for specified features,
+def spike_feature_vector(
+    feature, spike_info_list, stim_timing_list, width=20, duration=1.0
+):
+    """Create binned feature vector for specified features,
         concatenated across sweeps
 
     Parameters
@@ -1057,14 +1232,18 @@ def spike_feature_vector(feature, spike_info_list, stim_timing_list, width=20, d
             continue
         thresh_t = si["threshold_t"].values
         if feature not in si.columns:
-            logging.warning("Requested feature {} not found in supplied dataframe".format(feature))
+            logging.warning(
+                "Requested feature {} not found in supplied dataframe".format(feature)
+            )
             feature_values = np.zeros_like(thresh_t)
         else:
             feature_values = si[feature].values
             mask = ~si["clipped"].values
             if np.sum(mask) == 0:
                 if np.all(np.isnan(feature_values)):
-                    logging.warning(f"All spikes were clipped (n={len(thresh_t)}) and had NaN values for feature {feature}; dropping sweep for this feature")
+                    logging.warning(
+                        f"All spikes were clipped (n={len(thresh_t)}) and had NaN values for feature {feature}; dropping sweep for this feature"
+                    )
                     vector_list.append(None)
                     continue
             else:
@@ -1073,14 +1252,16 @@ def spike_feature_vector(feature, spike_info_list, stim_timing_list, width=20, d
 
         # only use actual duration to check against requested duration
         if np.abs(stim_timing.dur - duration) > one_ms:
-            logging.warning(f"Actual duration ({actual_duration}) does not match duration specified for analysis ({duration})")
+            logging.warning(
+                f"Actual duration ({actual_duration}) does not match duration specified for analysis ({duration})"
+            )
 
-        bin_edges = np.linspace(stim_timing.start, stim_timing.start + duration, n_bins + 1) # includes right edge, so adding one to desired bin number
+        bin_edges = np.linspace(
+            stim_timing.start, stim_timing.start + duration, n_bins + 1
+        )  # includes right edge, so adding one to desired bin number
         bin_width = bin_edges[1] - bin_edges[0]
 
-        output = stats.binned_statistic(thresh_t,
-                                        feature_values,
-                                        bins=bin_edges)[0]
+        output = stats.binned_statistic(thresh_t, feature_values, bins=bin_edges)[0]
         nan_ind = np.isnan(output)
         x = np.arange(len(output))
         output[nan_ind] = np.interp(x[nan_ind], x[~nan_ind], output[~nan_ind])
@@ -1090,9 +1271,7 @@ def spike_feature_vector(feature, spike_info_list, stim_timing_list, width=20, d
     return output_vector
 
 
-
-def _spiking_sweeps_at_levels(
-        amps, sweep_indexes, target_amplitudes, amp_tolerance):
+def _spiking_sweeps_at_levels(amps, sweep_indexes, target_amplitudes, amp_tolerance):
     """Search for sweep indexes that match target amplitudes"""
 
     sweeps_to_use = []
@@ -1105,10 +1284,14 @@ def _spiking_sweeps_at_levels(
 
         found_match = False
         for amp, swp_ind in zip(amps, sweep_indexes):
-            if (np.abs(amp - target_amp) <= used_amp_tolerance) and swp_ind not in sweeps_to_use:
+            if (
+                np.abs(amp - target_amp) <= used_amp_tolerance
+            ) and swp_ind not in sweeps_to_use:
                 found_match = True
                 sweeps_to_use.append(swp_ind)
-                logging.debug("Using amplitude {} for target {}".format(amp, target_amp))
+                logging.debug(
+                    "Using amplitude {} for target {}".format(amp, target_amp)
+                )
                 break
         if not found_match:
             sweeps_to_use.append(None)
@@ -1116,10 +1299,9 @@ def _spiking_sweeps_at_levels(
     return sweeps_to_use
 
 
-
 def _consolidated_long_square_indexes(sweep_table):
     """Identify a single sweep for each stimulus amplitude if an amplitude
-        is repeated
+    is repeated
     """
 
     sweep_index_list = []
@@ -1142,7 +1324,9 @@ def _combine_and_interpolate(data):
 
     n_populated = np.sum([d is not None for d in data])
     if n_populated <= 1 and len(data) > 1:
-        logging.warning("Data from only one spiking sweep found; interpolated sweeps may have issues")
+        logging.warning(
+            "Data from only one spiking sweep found; interpolated sweeps may have issues"
+        )
     output_list = []
     for i, d in enumerate(data):
         if d is not None:
@@ -1173,7 +1357,7 @@ def _combine_and_interpolate(data):
 
 
 def _inst_freq_feature(threshold_t, start, end):
-    """ Estimate instantaneous firing rate from differences in spike times
+    """Estimate instantaneous firing rate from differences in spike times
 
     This function attempts to estimate a semi-continuous instantanteous firing
     rate from a set of interspike intervals (ISIs) and spike times. It makes
@@ -1222,5 +1406,3 @@ def _inst_freq_feature(threshold_t, start, end):
     inst_firing_rate = 1 / np.array(inst_inv_rate)
     time_points = np.array(time_points)
     return inst_firing_rate, time_points
-
-

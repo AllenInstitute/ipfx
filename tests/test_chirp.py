@@ -9,16 +9,18 @@ def test_chirp_output():
     sampling_rate = 2000
     t = np.arange(0, 20 * sampling_rate) * (1 / sampling_rate)
     clamp_mode = "CurrentClamp"
-    epochs = {"recording": (0, len(t) - 1),
+    epochs = {
+        "recording": (0, len(t) - 1),
         "test": None,
         "experiment": None,
-        "stim": None}
+        "stim": None,
+    }
 
     base_chirp = scipy.signal.chirp(t, 0.5, 20, 40, method="linear")
     i = base_chirp
 
     # linear descreasing profile
-    profile = np.linspace(1., 0.5, num=len(t))
+    profile = np.linspace(1.0, 0.5, num=len(t))
     v = base_chirp * profile
     test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate, epochs=epochs)
     sweep_set = SweepSet([test_sweep])
@@ -31,7 +33,7 @@ def test_chirp_output():
     assert np.abs(amp[-1] - 0.5) < tol
 
     # "resonant" profile
-    profile = (-(t - 10) ** 2 + 100) / 100 + 1
+    profile = (-((t - 10) ** 2) + 100) / 100 + 1
     v = base_chirp * profile
     test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate, epochs=epochs)
     sweep_set = SweepSet([test_sweep])
@@ -51,21 +53,25 @@ def test_chirp_downsample():
     sampling_rate = 2000
     t = np.arange(0, 20 * sampling_rate) * (1 / sampling_rate)
     clamp_mode = "CurrentClamp"
-    epochs = {"recording": (0, len(t) - 1),
+    epochs = {
+        "recording": (0, len(t) - 1),
         "test": None,
         "experiment": None,
-        "stim": None}
+        "stim": None,
+    }
 
     base_chirp = scipy.signal.chirp(t, 0.5, 20, 40, method="linear")
     i = base_chirp
 
     # linear descreasing profile
-    profile = np.linspace(1., 0.5, num=len(t))
+    profile = np.linspace(1.0, 0.5, num=len(t))
     v = base_chirp * profile
     test_sweep = Sweep(t, v, i, clamp_mode, sampling_rate, epochs=epochs)
     sweep_set = SweepSet([test_sweep])
 
-    amp, phase, freq = chirp.chirp_amp_phase(sweep_set, start=0, end=19.9, down_rate=sampling_rate/2)
+    amp, phase, freq = chirp.chirp_amp_phase(
+        sweep_set, start=0, end=19.9, down_rate=sampling_rate / 2
+    )
 
     # Confirm goes from 1 to 0.5
     tol = 0.1
@@ -78,18 +84,24 @@ def test_divide_chirps_by_stimulus():
     sampling_rate = 2000
     t = np.arange(0, 20 * sampling_rate) * (1 / sampling_rate)
     clamp_mode = "CurrentClamp"
-    epochs = {"recording": (0, len(t) - 1),
+    epochs = {
+        "recording": (0, len(t) - 1),
         "test": None,
         "experiment": None,
-        "stim": None}
+        "stim": None,
+    }
 
     i1 = scipy.signal.chirp(t, 0.5, 20, 40, method="linear")
     i2 = scipy.signal.chirp(t, 0.5, 20, 40, method="logarithmic")
     # linear descreasing profile
-    profile = np.linspace(1., 0.5, num=len(t))
+    profile = np.linspace(1.0, 0.5, num=len(t))
 
-    sweep_set = SweepSet([Sweep(t, i * profile, i, clamp_mode, sampling_rate, epochs=epochs)
-        for i in (i1, i2, i2)])
+    sweep_set = SweepSet(
+        [
+            Sweep(t, i * profile, i, clamp_mode, sampling_rate, epochs=epochs)
+            for i in (i1, i2, i2)
+        ]
+    )
 
     divided_list = chirp.divide_chirps_by_stimulus(sweep_set)
     lengths = [len(d.sweeps) for d in divided_list]
@@ -99,6 +111,3 @@ def test_divide_chirps_by_stimulus():
     smaller_sweep_set = divided_list[np.argmin(lengths)]
     assert np.all(bigger_sweep_set.sweeps[0].i == bigger_sweep_set.sweeps[1].i)
     assert np.any(bigger_sweep_set.sweeps[0].i != smaller_sweep_set.sweeps[0].i)
-
-
-

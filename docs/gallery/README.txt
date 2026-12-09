@@ -2,6 +2,3 @@
 
 Gallery of Examples
 ===================
-
-
-

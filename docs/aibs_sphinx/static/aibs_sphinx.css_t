@@ -107,7 +107,7 @@ div.sphinxsidebar h3 {
 
 div.sphinxsidebar h3 a {
     color: rgb(66,66,66);
-} 
+}
 div.sphinxsidebar h3 a:hover {
     color: #47AEDC;
 }
@@ -132,7 +132,7 @@ div.sphinxsidebar ul {
 
 div.sphinxsidebar li {
     margin-top: 11px;
-}                         
+}
 
 li.toctree-l2 {
     font-size: 12px;
@@ -782,7 +782,7 @@ div.figure p.caption span.caption-text {
 img.align-right {
     float: right;
     padding: 10px;
-}               
+}
 
 hr.docutils {
   border: none;
@@ -790,8 +790,8 @@ hr.docutils {
 }
 
 a.current {
-  
-}         
+
+}
 
 div.sphinxsidebar p.questions {
   margin-right: 15px;
@@ -820,7 +820,7 @@ dl.function > dt, dl.exception > dt {
 table.docutils tr.field th.field-name {
    background-color: #eaeaea;
    border-bottom: 4px solid white;
-}        
+}
 */
 
 table.docutils th, table.docutils td {
@@ -835,8 +835,8 @@ td.field-body > p > strong {
    background-color: #eaeaea;
    padding: 3px;
    border-left: 2px solid #d0d0d0;
-} 
+}
 
 div.document {
     position:relative !important;
-} 
+}

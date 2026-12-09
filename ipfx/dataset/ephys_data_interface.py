@@ -19,8 +19,7 @@ class EphysDataInterface(abc.ABC):
 
     @abc.abstractproperty
     def sweep_numbers(self) -> Sequence[int]:
-        """A time-ordered sequence of each sweep's integer identifier
-        """
+        """A time-ordered sequence of each sweep's integer identifier"""
 
     @abc.abstractmethod
     def get_sweep_data(self, sweep_number: int) -> Dict[str, Any]:
@@ -45,7 +44,6 @@ class EphysDataInterface(abc.ABC):
 
         """
         raise NotImplementedError
-
 
     @abc.abstractmethod
     def get_sweep_metadata(self, sweep_number: int) -> Dict[str, Any]:
@@ -74,7 +72,6 @@ class EphysDataInterface(abc.ABC):
 
         """
         raise NotImplementedError
-
 
     @abc.abstractmethod
     def get_sweep_attrs(self, sweep_number) -> Dict[str, Any]:
@@ -132,7 +129,6 @@ class EphysDataInterface(abc.ABC):
 
         raise NotImplementedError
 
-
     def get_stimulus_name(self, stim_code):
 
         if not self.ontology:
@@ -146,7 +142,9 @@ class EphysDataInterface(abc.ABC):
             if self.validate_stim:
                 raise
             else:
-                warnings.warn("Stimulus code {} is not in the ontology".format(stim_code))
+                warnings.warn(
+                    "Stimulus code {} is not in the ontology".format(stim_code)
+                )
                 return
 
     @abc.abstractmethod

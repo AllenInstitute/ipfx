@@ -2,9 +2,3 @@
 
 Stimulus-specific Analysis
 --------------------------
-
-
-
-
-
-

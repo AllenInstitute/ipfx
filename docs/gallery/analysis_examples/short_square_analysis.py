@@ -8,9 +8,7 @@ Calculate features of Short Square sweeps
 import os
 import matplotlib.pyplot as plt
 from ipfx.dataset.create import create_ephys_data_set
-from ipfx.feature_extractor import (
-    SpikeFeatureExtractor, SpikeTrainFeatureExtractor
-)
+from ipfx.feature_extractor import SpikeFeatureExtractor, SpikeTrainFeatureExtractor
 from ipfx.stimulus_protocol_analysis import ShortSquareAnalysis
 from ipfx.spike_features import estimate_adjusted_detection_parameters
 from ipfx.epochs import get_stim_epoch
@@ -20,9 +18,7 @@ from ipfx.utilities import drop_failed_sweeps
 # Example below will use an nwb file provided with the package
 
 nwb_file = os.path.join(
-    os.path.dirname(os.getcwd()),
-    "data",
-    "nwb2_H17.03.008.11.03.05.nwb"
+    os.path.dirname(os.getcwd()), "data", "nwb2_H17.03.008.11.03.05.nwb"
 )
 # Create Ephys Data Set
 data_set = create_ephys_data_set(nwb_file=nwb_file)
@@ -51,14 +47,14 @@ dv_cutoff, thresh_frac = estimate_adjusted_detection_parameters(
     short_square_sweeps.v,
     short_square_sweeps.t,
     stim_start_time,
-    stim_start_time + 0.001
+    stim_start_time + 0.001,
 )
 
 # Build the extractors
 spfx = SpikeFeatureExtractor(
     start=stim_start_time, dv_cutoff=dv_cutoff, thresh_frac=thresh_frac
 )
-sptfx= SpikeTrainFeatureExtractor(start=stim_start_time, end=None)
+sptfx = SpikeTrainFeatureExtractor(start=stim_start_time, end=None)
 
 # Run the analysis
 short_square_analysis = ShortSquareAnalysis(spfx, sptfx)

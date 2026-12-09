@@ -1,29 +1,22 @@
-"""Sink for appending to an NWBFile (not in place)
-"""
+"""Sink for appending to an NWBFile (not in place)"""
+
 import io
 from pathlib import Path
-from typing import (
-    List, Dict, Any, Set, Optional, Union
-)
+from typing import List, Dict, Any, Set, Optional, Union
 import datetime
 
 import pynwb
 import h5py
 import hdmf
 
-from ipfx.attach_metadata.sink.metadata_sink import (
-    MetadataSink, OneOrMany
-)
+from ipfx.attach_metadata.sink.metadata_sink import MetadataSink, OneOrMany
 
 
-PathLike = Union[
-    str, 
-    Path
-]
+PathLike = Union[str, Path]
 
 
 class Nwb2Sink(MetadataSink):
-    """ A metadata sink which modifies an NWBFile (in-memory representation of 
+    """A metadata sink which modifies an NWBFile (in-memory representation of
     an NWB 2 file)
     """
 
@@ -43,7 +36,7 @@ class Nwb2Sink(MetadataSink):
             "genotype",
             "sex",
             "species",
-            "date_of_birth"
+            "date_of_birth",
         }
 
     @property
@@ -52,10 +45,7 @@ class Nwb2Sink(MetadataSink):
             "gain",
         }
 
-    def __init__(
-            self, 
-            nwb_path: Optional[PathLike]
-    ):
+    def __init__(self, nwb_path: Optional[PathLike]):
         self._targets: List[Dict[str, Any]] = []
         if nwb_path is not None:
             self._initial_load_nwbfile(nwb_path)
@@ -74,21 +64,20 @@ class Nwb2Sink(MetadataSink):
         self._reload_nwbfile()
 
     def _reload_nwbfile(self):
-        """ Construct an nwbfile from this object's _data buffer.
-        """
+        """Construct an nwbfile from this object's _data buffer."""
 
         self._h5_file = h5py.File(self._data, "r+")
         self._nwb_io = pynwb.NWBHDF5IO(
             path=self._h5_file.filename,
             mode="r+",
             file=self._h5_file,
-            load_namespaces=True
+            load_namespaces=True,
         )
         self.nwbfile = self._nwb_io.read()
 
     def _commit_nwb_changes(self):
-        """Write this sink's nwbfile to its _data buffer. After calling this 
-        method, further modifications of this sink's NWBFile **WILL NOT** be 
+        """Write this sink's nwbfile to its _data buffer. After calling this
+        method, further modifications of this sink's NWBFile **WILL NOT** be
         recorded until _reload_nwbfile
         """
 
@@ -110,7 +99,7 @@ class Nwb2Sink(MetadataSink):
 
         Raises
         ------
-        ValueError : If there is not exactly 1 intracellular electrode in this 
+        ValueError : If there is not exactly 1 intracellular electrode in this
             file.
 
         """
@@ -119,20 +108,16 @@ class Nwb2Sink(MetadataSink):
 
         if len(keys) != 1:
             raise ValueError(
-                "expected exactly 1 intracellular electrode, found "
-                f"{len(keys)}"
+                f"expected exactly 1 intracellular electrode, found {len(keys)}"
             )
 
         electrode = self.nwbfile.icephys_electrodes[keys[0]]
         electrode.set_modified(True)
 
         return electrode
-    
-    def _get_sweep_series(
-            self, 
-            sweep_id: int
-    ) -> List[pynwb.icephys.PatchClampSeries]:
-        """ Obtain the PatchClampSeries object corresponding to this sweep id
+
+    def _get_sweep_series(self, sweep_id: int) -> List[pynwb.icephys.PatchClampSeries]:
+        """Obtain the PatchClampSeries object corresponding to this sweep id
 
         Parameters
         ----------
@@ -144,7 +129,7 @@ class Nwb2Sink(MetadataSink):
 
         """
         return self.nwbfile.sweep_table.get_series(sweep_id)
-        
+
     def _get_subject(self) -> pynwb.file.Subject:
         """Obtain this NWBFile's subject field, constructing it if needed
 
@@ -159,17 +144,17 @@ class Nwb2Sink(MetadataSink):
         return self.nwbfile.subject
 
     def register(self, name: str, value: Any, sweep_id: Optional[int] = None):
-        """ Attaches a named piece of metadata to this sink's internal store. 
-        Should dispatch to a protected method which carries out appropriate 
+        """Attaches a named piece of metadata to this sink's internal store.
+        Should dispatch to a protected method which carries out appropriate
         validations and transformations.
 
         Parameters
         ----------
         name : the well-known name of the metadata
         value : the value of the metadata (before any required transformations)
-        sweep_id : If provided, this will be interpreted as sweep-level 
-            metadata and sweep_id will be used to identify the sweep to which 
-            value ought to be attached. If None, this will be interpreted as 
+        sweep_id : If provided, this will be interpreted as sweep-level
+            metadata and sweep_id will be used to identify the sweep to which
+            value ought to be attached. If None, this will be interpreted as
             cell-level metadata
 
         Raises
@@ -197,7 +182,9 @@ class Nwb2Sink(MetadataSink):
             elif name == "species":
                 self._get_subject().species = value
             elif name == "date_of_birth":
-                self._get_subject().date_of_birth = datetime.datetime.strptime(value, f"%Y-%m-%d %H:%M:%S %z")
+                self._get_subject().date_of_birth = datetime.datetime.strptime(
+                    value, f"%Y-%m-%d %H:%M:%S %z"
+                )
             else:
                 self._cant_attach(name, sweep_id)
 
@@ -212,20 +199,18 @@ class Nwb2Sink(MetadataSink):
             self._cant_attach(name, sweep_id)
 
     def _cant_attach(self, name: str, sweep_id: Optional[int]):
-        """Helper - raises if attachment of a particular field is not supported
-        """
+        """Helper - raises if attachment of a particular field is not supported"""
         raise ValueError(
-            "unable to attach metadata field: "
-            f"{name} (sweep_id: {sweep_id})"
+            f"unable to attach metadata field: {name} (sweep_id: {sweep_id})"
         )
 
     def serialize(self, targets: Optional[OneOrMany[Dict[str, Any]]] = None):
-        """ Writes this sink's data to an external target or targets. Does not 
+        """Writes this sink's data to an external target or targets. Does not
         modify this sink.
 
         Parameters
         ----------
-        targets : If provided, these targets will be written to. Otherwise, 
+        targets : If provided, these targets will be written to. Otherwise,
             write to targets previously defined by register_target.
         """
         self._commit_nwb_changes()

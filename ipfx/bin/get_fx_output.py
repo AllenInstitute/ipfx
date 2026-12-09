@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import ipfx.lims_queries as lq
 import glob
 import os
@@ -22,20 +23,27 @@ def get_fx_output_json(specimen_id):
     file_name: string
     """
 
-    query = """
+    query = (
+        """
     select err.storage_directory, err.id
     from specimens sp
     join ephys_roi_results err on err.id = sp.ephys_roi_result_id
     where sp.id = %d
-    """ % specimen_id
+    """
+        % specimen_id
+    )
 
     res = lq.query(query)
     if res:
         err_dir = res[0]["storage_directory"]
 
-        file_list = glob.glob(os.path.join(err_dir, '*EPHYS_FEATURE_EXTRACTION_*_output.json'))
+        file_list = glob.glob(
+            os.path.join(err_dir, "*EPHYS_FEATURE_EXTRACTION_*_output.json")
+        )
         if file_list:
-            latest_file = max(file_list, key=os.path.getctime)   # get the most recent file
+            latest_file = max(
+                file_list, key=os.path.getctime
+            )  # get the most recent file
             return latest_file
         else:
             return NO_OUTPUT_FILE
@@ -46,8 +54,8 @@ def get_fx_output_json(specimen_id):
 def parse_args():
 
     parser = argparse.ArgumentParser()
-    parser.add_argument('--input_file', type=str, required=True)
-    parser.add_argument('--output_file', type=str, required=True)
+    parser.add_argument("--input_file", type=str, required=True)
+    parser.add_argument("--output_file", type=str, required=True)
     args = parser.parse_args()
 
     return vars(args)
@@ -66,11 +74,12 @@ def main():
 
     fx_out = [
         {"specimen_id": specimen_id, "fx_output_json": get_fx_output_json(specimen_id)}
-        for specimen_id in specimen_ids]
+        for specimen_id in specimen_ids
+    ]
 
     fx_out_df = pd.DataFrame(fx_out)
     fx_out_df.to_csv(kwargs["output_file"], sep=" ", na_rep="NA")
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()

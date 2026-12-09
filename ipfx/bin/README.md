@@ -10,7 +10,7 @@ The executable to run pipeline:
     python run_pipeline.py --input_json <path/to/input.json> --output_json <path/to/output.json>
 ```
 
-where the input_json file includes input parameters and the output_json file will store the output 
+where the input_json file includes input parameters and the output_json file will store the output
 
 For details on the format of the input see ipfx._schemas.py
 
@@ -21,4 +21,3 @@ with the convenience script below:
     python run_pipeline_from_nwb_file.py <path/to/input_nwb_file> <output_dir>
 ```
 by directly specifying the name of the input nwb file and output directory as command line arguments.
-

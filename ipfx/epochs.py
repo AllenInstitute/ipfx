@@ -3,7 +3,7 @@ import ipfx.time_series_utils as tsu
 
 
 # global constants
-#TODO: read them from the config file
+# TODO: read them from the config file
 
 NOISE_EPOCH = 0.0015
 PRESTIM_STABILITY_EPOCH = 0.5
@@ -14,12 +14,12 @@ TEST_PULSE_MAX_TIME = 0.4
 def get_first_stability_epoch(stim_start_idx, hz):
 
     num_steps = int(PRESTIM_STABILITY_EPOCH * hz)
-    if num_steps > stim_start_idx-1:
-        num_steps = stim_start_idx-1
+    if num_steps > stim_start_idx - 1:
+        num_steps = stim_start_idx - 1
     elif num_steps <= 0:
         return 0, 0
 
-    return stim_start_idx-1-num_steps, stim_start_idx-1
+    return stim_start_idx - 1 - num_steps, stim_start_idx - 1
 
 
 def get_last_stability_epoch(idx1, hz):
@@ -36,7 +36,7 @@ def get_last_stability_epoch(idx1, hz):
     (idx0,idx1) : int tuple of epoch indices
 
     """
-    idx0 = idx1-int(POSTSTIM_STABILITY_EPOCH * hz)
+    idx0 = idx1 - int(POSTSTIM_STABILITY_EPOCH * hz)
 
     return idx0, idx1
 
@@ -48,7 +48,7 @@ def get_noise_epoch_from_start(idx, hz):
 
 def get_noise_epoch_from_end(idx1, hz):
 
-    return idx1-int(NOISE_EPOCH * hz), idx1
+    return idx1 - int(NOISE_EPOCH * hz), idx1
 
 
 def get_recording_epoch(response):
@@ -87,7 +87,7 @@ def get_sweep_epoch(response):
 
     """
 
-    return 0, len(response)-1
+    return 0, len(response) - 1
 
 
 def get_stim_epoch(i, test_pulse=True):
@@ -108,21 +108,21 @@ def get_stim_epoch(i, test_pulse=True):
     """
 
     di = np.diff(i)
-    di_idx = np.flatnonzero(di)   # != 0
+    di_idx = np.flatnonzero(di)  # != 0
 
     if test_pulse:
-        di_idx = di_idx[2:]     # drop the first up/down (test pulse) if present
+        di_idx = di_idx[2:]  # drop the first up/down (test pulse) if present
 
-    if len(di_idx) == 0:    # if no stimulus is found
+    if len(di_idx) == 0:  # if no stimulus is found
         return None
 
-    start_idx = di_idx[0] + 1   # shift by one to compensate for diff()
+    start_idx = di_idx[0] + 1  # shift by one to compensate for diff()
     end_idx = di_idx[-1]
 
     return start_idx, end_idx
 
 
-def get_test_epoch(i,hz):
+def get_test_epoch(i, hz):
     """
     Find index range of the test epoch
 
@@ -145,7 +145,7 @@ def get_test_epoch(i,hz):
     if len(di_idx) == 0:
         return None
 
-    if di_idx[0] >= TEST_PULSE_MAX_TIME*hz:
+    if di_idx[0] >= TEST_PULSE_MAX_TIME * hz:
         return None
 
     if len(di_idx) == 1:
@@ -179,15 +179,13 @@ def get_experiment_epoch(i, hz, test_pulse=True):
 
     """
 
-    stim_epoch = get_stim_epoch(i,test_pulse)
+    stim_epoch = get_stim_epoch(i, test_pulse)
 
     if stim_epoch:
-        stim_start_idx,stim_end_idx = stim_epoch
+        stim_start_idx, stim_end_idx = stim_epoch
         expt_start_idx = stim_start_idx - int(PRESTIM_STABILITY_EPOCH * hz)
         expt_end_idx = stim_end_idx + int(POSTSTIM_STABILITY_EPOCH * hz)
 
-        return expt_start_idx,expt_end_idx
+        return expt_start_idx, expt_end_idx
     else:
         return None
-
-

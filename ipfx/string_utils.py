@@ -1,7 +1,7 @@
 from typing import Union
 
-def to_str(s: Union[str, bytes]
-)-> str:
+
+def to_str(s: Union[str, bytes]) -> str:
     """Convert bytes to string if not string
 
 
@@ -14,7 +14,6 @@ def to_str(s: Union[str, bytes]
         str
     """
     if isinstance(s, bytes):
-        return s.decode('utf-8')
+        return s.decode("utf-8")
     else:
         return s
-

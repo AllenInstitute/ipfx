@@ -5,7 +5,7 @@ import logging
 def configure_logger(cell_dir):
 
     logging.getLogger().setLevel(logging.INFO)
-    logging.basicConfig(filename=os.path.join(cell_dir,"log.txt"))
+    logging.basicConfig(filename=os.path.join(cell_dir, "log.txt"))
     stderrLogger = logging.StreamHandler()
     stderrLogger.setFormatter(logging.Formatter(logging.BASIC_FORMAT))
     logging.getLogger().addHandler(stderrLogger)
@@ -33,11 +33,10 @@ def log_pretty_header(header, level=1, top_line_break=True, bottom_line_break=Tr
     header = "***** ***** ***** " + header + " ***** ***** *****"
     logging.info(header)
 
-    if level ==1:
-        logging.info("="*len(header))
+    if level == 1:
+        logging.info("=" * len(header))
     elif level == 2:
-        logging.info("-"*len(header))
+        logging.info("-" * len(header))
 
     if bottom_line_break:
         logging.info("  ")
-

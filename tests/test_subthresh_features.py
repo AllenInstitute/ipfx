@@ -19,28 +19,30 @@ def test_input_resistance():
         return v, i
 
     # 100 MOhm: 0.1 mV/pA -> -50 pA gives -5 mV, -100 pA gives -10 mV
-    v1, i1 = make_sweep(-5., -50.)
-    v2, i2 = make_sweep(-10., -100.)
+    v1, i1 = make_sweep(-5.0, -50.0)
+    v2, i2 = make_sweep(-10.0, -100.0)
 
     ri = subf.input_resistance([t, t], [i1, i2], [v1, v2], start, end)
 
-    assert np.allclose(ri, 100.)
+    assert np.allclose(ri, 100.0)
 
 
 def test_time_constant():
     dt = 5e-6
-    baseline = -70.
+    baseline = -70.0
     t = np.arange(0, 3.0, dt)
     v = np.ones_like(t) * baseline
-    i = np.ones_like(t) * 0.
-    start = 1.
-    end = 2.
+    i = np.ones_like(t) * 0.0
+    start = 1.0
+    end = 2.0
     start_index = int(start / dt)
     end_index = int(end / dt)
     actual_tau = 0.02
-    A = 10.
+    A = 10.0
 
-    v[start_index:end_index] = (baseline - A) + A * np.exp(-(t[start_index:end_index] - t[start_index]) / actual_tau)
+    v[start_index:end_index] = (baseline - A) + A * np.exp(
+        -(t[start_index:end_index] - t[start_index]) / actual_tau
+    )
 
     tau = subf.time_constant(t, v, i, start=start, end=end)
     assert np.isclose(actual_tau, tau)
@@ -48,20 +50,22 @@ def test_time_constant():
 
 def test_time_constant_noise_rejection():
     dt = 5e-6
-    baseline = -70.
+    baseline = -70.0
     t = np.arange(0, 3.0, dt)
     v = np.ones_like(t) * baseline
-    i = np.ones_like(t) * 0.
-    start = 1.
-    end = 2.
+    i = np.ones_like(t) * 0.0
+    start = 1.0
+    end = 2.0
     start_index = int(start / dt)
     end_index = int(end / dt)
     actual_tau = 0.02
-    A = 10.
+    A = 10.0
 
-    v[start_index:end_index] = (baseline - A) + A * np.exp(-(t[start_index:end_index] - t[start_index]) / actual_tau)
+    v[start_index:end_index] = (baseline - A) + A * np.exp(
+        -(t[start_index:end_index] - t[start_index]) / actual_tau
+    )
 
-    noise_level = 5.
+    noise_level = 5.0
     v += np.random.normal(scale=noise_level, size=len(v))
 
     tau = subf.time_constant(t, v, i, start=start, end=end)
@@ -70,18 +74,20 @@ def test_time_constant_noise_rejection():
 
 def test_time_constant_noise_acceptance():
     dt = 5e-6
-    baseline = -70.
+    baseline = -70.0
     t = np.arange(0, 3.0, dt)
     v = np.ones_like(t) * baseline
-    i = np.ones_like(t) * 0.
-    start = 1.
-    end = 2.
+    i = np.ones_like(t) * 0.0
+    start = 1.0
+    end = 2.0
     start_index = int(start / dt)
     end_index = int(end / dt)
     actual_tau = 0.02
-    A = 10.
+    A = 10.0
 
-    v[start_index:end_index] = (baseline - A) + A * np.exp(-(t[start_index:end_index] - t[start_index]) / actual_tau)
+    v[start_index:end_index] = (baseline - A) + A * np.exp(
+        -(t[start_index:end_index] - t[start_index]) / actual_tau
+    )
 
     noise_level = 0.1
     np.random.seed(101)

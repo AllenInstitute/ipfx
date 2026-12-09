@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import ipfx.json_utilities as ju
 import sys
 import os.path
@@ -31,8 +32,7 @@ def main():
 
     lu.configure_logger(cell_dir)
 
-    pipe_input = gpi.generate_pipeline_input(cell_dir,
-                                             specimen_id=int(specimen_id))
+    pipe_input = gpi.generate_pipeline_input(cell_dir, specimen_id=int(specimen_id))
 
     input_json = os.path.join(cell_dir, INPUT_JSON)
     ju.write(input_json, pipe_input)
@@ -43,14 +43,13 @@ def main():
         pipe_input["input_nwb_file"],
         pipe_input["output_nwb_file"],
         pipe_input.get("stimulus_ontology_file", None),
-        pipe_input.get("qc_fig_dir",None),
+        pipe_input.get("qc_fig_dir", None),
         pipe_input["qc_criteria"],
         pipe_input["manual_sweep_states"],
     )
 
     ju.write(os.path.join(cell_dir, OUTPUT_JSON), pipe_output)
 
-if __name__ == "__main__": main()
 
-
-
+if __name__ == "__main__":
+    main()

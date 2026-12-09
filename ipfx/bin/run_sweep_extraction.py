@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import logging
 
 import argschema as ags
@@ -14,16 +15,14 @@ from ipfx.qc_feature_extractor import cell_qc_features, sweep_qc_features
 # these values are used if the particular value cannot be computed.
 # a better name might be 'DEFAULT_VALUE_KEYS'
 MANUAL_KEYS = (
-    'manual_seal_gohm',
-    'manual_initial_access_resistance_mohm',
-    'manual_initial_input_mohm'
+    "manual_seal_gohm",
+    "manual_initial_access_resistance_mohm",
+    "manual_initial_input_mohm",
 )
 
 
 def run_sweep_extraction(
-        input_nwb_file,
-        stimulus_ontology_file,
-        input_manual_values=None
+    input_nwb_file, stimulus_ontology_file, input_manual_values=None
 ):
     """
     Parameters
@@ -48,18 +47,14 @@ def run_sweep_extraction(
     if stimulus_ontology_file:
         make_stimulus_ontology_from_lims(stimulus_ontology_file)
     else:
-        stimulus_ontology_file = \
-            StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE
+        stimulus_ontology_file = StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE
         logging.info(
             f"Ontology is not provided, using default "
             f"{StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE}"
         )
 
     ont = StimulusOntology(json_utilities.read(stimulus_ontology_file))
-    ds = create_ephys_data_set(
-        nwb_file=input_nwb_file,
-        ontology=ont
-    )
+    ds = create_ephys_data_set(nwb_file=input_nwb_file, ontology=ont)
 
     cell_features, cell_tags = cell_qc_features(ds, manual_values)
 
@@ -85,8 +80,7 @@ def main():
 
     module = ags.ArgSchemaParser(schema_type=SweepExtractionParameters)
     output = run_sweep_extraction(
-        module.args["input_nwb_file"],
-        module.args.get("stimulus_ontology_file", None)
+        module.args["input_nwb_file"], module.args.get("stimulus_ontology_file", None)
     )
 
     json_utilities.write(module.args["output_json"], output)

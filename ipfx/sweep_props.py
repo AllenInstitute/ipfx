@@ -4,7 +4,7 @@ import re
 from ipfx.dataset.ephys_data_set import EphysDataSet
 
 
-def override_auto_sweep_states(manual_sweep_states,sweep_states):
+def override_auto_sweep_states(manual_sweep_states, sweep_states):
 
     for ss in sweep_states:
         for mss in manual_sweep_states:
@@ -29,7 +29,7 @@ def assign_sweep_states(sweep_states, sweep_features):
     -------
 
     """
-    sweep_states_dict = { s["sweep_number"]:s["passed"] for s in sweep_states }
+    sweep_states_dict = {s["sweep_number"]: s["passed"] for s in sweep_states}
 
     for sf in sweep_features:
         sn = sf["sweep_number"]
@@ -49,7 +49,7 @@ def drop_failed_sweeps(sweep_features):
     sweep_features[:] = [sf for sf in sweep_features if sf["passed"]]
 
 
-def remove_sweep_feature(feature_name,sweep_features):
+def remove_sweep_feature(feature_name, sweep_features):
 
     for sf in sweep_features:
         del sf[feature_name]
@@ -57,12 +57,13 @@ def remove_sweep_feature(feature_name,sweep_features):
 
 def create_sweep_state(sweep_number, fail_tags):
 
-    sweep_state = {'sweep_number': sweep_number,
-                   'passed': not fail_tags,
-                   'reasons': fail_tags}
+    sweep_state = {
+        "sweep_number": sweep_number,
+        "passed": not fail_tags,
+        "reasons": fail_tags,
+    }
 
     return sweep_state
-
 
 
 def extract_sweep_features_subset(feature_names, sweep_features):
@@ -113,9 +114,15 @@ def count_sweep_states(sweep_states):
 
 
 def modify_sweep_info_keys(sweep_list):
-    return [{EphysDataSet.SWEEP_NUMBER: s['sweep_number'],
-             EphysDataSet.STIMULUS_UNITS: s['stimulus_units'],
-             EphysDataSet.STIMULUS_AMPLITUDE: s['stimulus_absolute_amplitude'],
-             EphysDataSet.STIMULUS_CODE: re.sub(r"\[\d+\]", "", s['stimulus_description']),
-             EphysDataSet.STIMULUS_NAME: s['stimulus_name'],
-             } for s in sweep_list]
+    return [
+        {
+            EphysDataSet.SWEEP_NUMBER: s["sweep_number"],
+            EphysDataSet.STIMULUS_UNITS: s["stimulus_units"],
+            EphysDataSet.STIMULUS_AMPLITUDE: s["stimulus_absolute_amplitude"],
+            EphysDataSet.STIMULUS_CODE: re.sub(
+                r"\[\d+\]", "", s["stimulus_description"]
+            ),
+            EphysDataSet.STIMULUS_NAME: s["stimulus_name"],
+        }
+        for s in sweep_list
+    ]

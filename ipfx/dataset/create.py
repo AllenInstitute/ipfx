@@ -32,7 +32,9 @@ def is_file_mies(path: str) -> bool:
         if "generated_by" in fil["general"].keys():
             generated_by = dict(fil["general"]["generated_by"][:])
             try:
-                decoded_generation_info = {k.decode(): v.decode() for k, v in generated_by.items()}
+                decoded_generation_info = {
+                    k.decode(): v.decode() for k, v in generated_by.items()
+                }
             except:
                 decoded_generation_info = generated_by
 
@@ -61,21 +63,17 @@ def get_nwb_version(nwb_file: str) -> Dict[str, Any]:
 
     """
 
-    with h5py.File(nwb_file, 'r') as f:
-        if "nwb_version" in f:         # In version 0 and 1 this is a dataset
+    with h5py.File(nwb_file, "r") as f:
+        if "nwb_version" in f:  # In version 0 and 1 this is a dataset
             nwb_version = get_scalar_value(f["nwb_version"][()])
             nwb_version_str = to_str(nwb_version)
             if nwb_version is not None and re.match("^NWB-", nwb_version_str):
-                return {
-                    "major": int(nwb_version_str[4]),
-                    "full": nwb_version_str
-                }
+                return {"major": int(nwb_version_str[4]), "full": nwb_version_str}
 
-        elif "nwb_version" in f.attrs:   # in version 2 this is an attribute
+        elif "nwb_version" in f.attrs:  # in version 2 this is an attribute
             nwb_version_str = to_str(f.attrs["nwb_version"])
             if nwb_version_str is not None and (
-                    re.match("^2", nwb_version_str) or
-                    re.match("^NWB-2", nwb_version_str)
+                re.match("^2", nwb_version_str) or re.match("^NWB-2", nwb_version_str)
             ):
                 return {"major": 2, "full": nwb_version_str}
 
@@ -83,9 +81,9 @@ def get_nwb_version(nwb_file: str) -> Dict[str, Any]:
 
 
 def create_ephys_data_set(
-        nwb_file: str,
-        sweep_info: Optional[Dict[str, Any]] = None,
-        ontology: Optional[str] = None
+    nwb_file: str,
+    sweep_info: Optional[Dict[str, Any]] = None,
+    ontology: Optional[str] = None,
 ) -> EphysDataSet:
     """
     Create an ephys data set with the appropriate nwbdata reader class

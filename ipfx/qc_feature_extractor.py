@@ -7,7 +7,6 @@ from . import qc_features as qcf
 
 
 def extract_blowout(data_set, tags):
-
     """
     Measure blowout voltage
 
@@ -27,7 +26,7 @@ def extract_blowout(data_set, tags):
     try:
         blowout_sweep_number = data_set.get_sweep_numbers(ontology.blowout_names)[-1]
         blowout_data = data_set.sweep(blowout_sweep_number)
-        _,test_end_idx = blowout_data.epochs["test"]
+        _, test_end_idx = blowout_data.epochs["test"]
         blowout_mv = qcf.measure_blowout(blowout_data.v, test_end_idx)
     except IndexError as e:
         tags.append("Blowout is not available")
@@ -99,15 +98,21 @@ def extract_clamp_seal(data_set, tags, manual_values=None):
     # be considered
 
     try:
-        breakin_sweep_number = data_set.get_sweep_numbers(ontology.breakin_names, "VoltageClamp")[-1]
+        breakin_sweep_number = data_set.get_sweep_numbers(
+            ontology.breakin_names, "VoltageClamp"
+        )[-1]
     except:
         breakin_sweep_number = None
 
     try:
-        seal_sweep_numbers = data_set.get_sweep_numbers(ontology.seal_names,"VoltageClamp")
+        seal_sweep_numbers = data_set.get_sweep_numbers(
+            ontology.seal_names, "VoltageClamp"
+        )
 
         if breakin_sweep_number is not None:
-            seal_sweep_numbers = [s for s in seal_sweep_numbers if s < breakin_sweep_number]
+            seal_sweep_numbers = [
+                s for s in seal_sweep_numbers if s < breakin_sweep_number
+            ]
 
         # Find the maximum seal value encountered, in case break-in happened
         # in later "cell-attached" sweeps
@@ -116,9 +121,7 @@ def extract_clamp_seal(data_set, tags, manual_values=None):
         for sn in seal_sweep_numbers:
             seal_data = data_set.sweep(sn)
 
-            seal_gohm = qcf.measure_seal(seal_data.v,
-                                     seal_data.i,
-                                     seal_data.t)
+            seal_gohm = qcf.measure_seal(seal_data.v, seal_data.i, seal_data.t)
             if seal_gohm is None or not np.isfinite(seal_gohm):
                 continue
             seal_values.append(seal_gohm)
@@ -130,7 +133,7 @@ def extract_clamp_seal(data_set, tags, manual_values=None):
         # seal is not available, for whatever reason. log error
         tags.append("Seal is not available")
         # look for manual seal value and use it if it's available
-        seal_gohm = manual_values.get('manual_seal_gohm', None)
+        seal_gohm = manual_values.get("manual_seal_gohm", None)
         if seal_gohm is not None:
             tags.append("Using manual seal value: %f" % seal_gohm)
 
@@ -166,9 +169,10 @@ def extract_input_and_access_resistance(data_set, tags, manual_values=None):
 
     ontology = data_set.ontology
 
-
     try:
-        breakin_sweep_number = data_set.get_sweep_numbers(ontology.breakin_names, "VoltageClamp")[-1]
+        breakin_sweep_number = data_set.get_sweep_numbers(
+            ontology.breakin_names, "VoltageClamp"
+        )[-1]
         breakin_data = data_set.sweep(breakin_sweep_number)
     except IndexError as e:
         tags.append("Breakin sweep not found")
@@ -178,18 +182,18 @@ def extract_input_and_access_resistance(data_set, tags, manual_values=None):
     sr = None  # series resistance
 
     if breakin_data is not None:
-        ir = extract_input_resistance(breakin_data,tags,manual_values)
-        sr = extract_initial_access_resistance(breakin_data,tags,manual_values)
+        ir = extract_input_resistance(breakin_data, tags, manual_values)
+        sr = extract_initial_access_resistance(breakin_data, tags, manual_values)
 
     return ir, sr
 
 
-def extract_input_resistance(breakin_sweep,tags,manual_values):
+def extract_input_resistance(breakin_sweep, tags, manual_values):
 
     try:
-        ir = qcf.measure_input_resistance(breakin_sweep.v,
-                                          breakin_sweep.i,
-                                          breakin_sweep.t)
+        ir = qcf.measure_input_resistance(
+            breakin_sweep.v, breakin_sweep.i, breakin_sweep.t
+        )
 
     except Exception as e:
         logging.warning("Error reading input resistance.")
@@ -198,19 +202,19 @@ def extract_input_resistance(breakin_sweep,tags,manual_values):
     # apply manual value if it's available
     if ir is None:
         tags.append("Input resistance is not available")
-        ir = manual_values.get('manual_initial_input_mohm', None)
+        ir = manual_values.get("manual_initial_input_mohm", None)
         if ir is not None:
             tags.append("Using manual value for input resistance")
 
     return ir
 
 
-def extract_initial_access_resistance(breakin_sweep,tags,manual_values):
+def extract_initial_access_resistance(breakin_sweep, tags, manual_values):
 
     try:
-        sr = qcf.measure_initial_access_resistance(breakin_sweep.v,
-                                                   breakin_sweep.i,
-                                                   breakin_sweep.t)
+        sr = qcf.measure_initial_access_resistance(
+            breakin_sweep.v, breakin_sweep.i, breakin_sweep.t
+        )
 
     except Exception as e:
         logging.warning("Error reading initial access resistance.")
@@ -219,7 +223,7 @@ def extract_initial_access_resistance(breakin_sweep,tags,manual_values):
     # apply manual value if it's available
     if sr is None:
         tags.append("Initial access resistance is not available")
-        sr = manual_values.get('manual_initial_access_resistance_mohm', None)
+        sr = manual_values.get("manual_initial_access_resistance_mohm", None)
         if sr is not None:
             tags.append("Using manual initial access resistance")
 
@@ -228,11 +232,15 @@ def extract_initial_access_resistance(breakin_sweep,tags,manual_values):
 
 def compute_input_access_resistance_ratio(ir, sr):
 
-    sr_ratio = None # input access resistance ratio
+    sr_ratio = None  # input access resistance ratio
     if ir is not None and sr is not None:
         sr_ratio = sr / ir
     else:
-        logging.warning("Could not compute input/access resistance ratio (sr: %s, ir:: %s)", str(sr), str(ir))
+        logging.warning(
+            "Could not compute input/access resistance ratio (sr: %s, ir:: %s)",
+            str(sr),
+            str(ir),
+        )
 
     return sr_ratio
 
@@ -262,20 +270,22 @@ def cell_qc_features(data_set, manual_values=None):
     features = {}
     tags = []
 
-    features['blowout_mv'] = extract_blowout(data_set, tags)
+    features["blowout_mv"] = extract_blowout(data_set, tags)
 
-    features['electrode_0_pa'] = extract_electrode_0(data_set, tags)
+    features["electrode_0_pa"] = extract_electrode_0(data_set, tags)
 
-    features['recording_date'] = extract_recording_date(data_set, tags)
+    features["recording_date"] = extract_recording_date(data_set, tags)
 
     features["seal_gohm"] = extract_clamp_seal(data_set, tags, manual_values)
 
     ir, sr = extract_input_and_access_resistance(data_set, tags)
 
-    features['input_resistance_mohm'] = ir
+    features["input_resistance_mohm"] = ir
     features["initial_access_resistance_mohm"] = sr
 
-    features['input_access_resistance_ratio'] = compute_input_access_resistance_ratio(ir, sr)
+    features["input_access_resistance_ratio"] = compute_input_access_resistance_ratio(
+        ir, sr
+    )
 
     return features, tags
 
@@ -284,19 +294,20 @@ def sweep_qc_features(data_set):
 
     ontology = data_set.ontology
     sweeps_features = []
-    iclamp_sweeps = data_set.filtered_sweep_table(clamp_mode=data_set.CURRENT_CLAMP,
-                                                  stimuli_exclude=["Test", "Search"],
-                                                  )
+    iclamp_sweeps = data_set.filtered_sweep_table(
+        clamp_mode=data_set.CURRENT_CLAMP,
+        stimuli_exclude=["Test", "Search"],
+    )
     if len(iclamp_sweeps.index) == 0:
         logging.warning("No current clamp sweeps available to compute QC features")
 
-    for sweep_info in iclamp_sweeps.to_dict(orient='records'):
+    for sweep_info in iclamp_sweeps.to_dict(orient="records"):
         sweep_features = {}
         sweep_features.update(sweep_info)
 
-        sweep_num = sweep_info['sweep_number']
+        sweep_num = sweep_info["sweep_number"]
         sweep = data_set.sweep(sweep_num)
-        is_ramp = sweep_info['stimulus_name'] in ontology.ramp_names
+        is_ramp = sweep_info["stimulus_name"] in ontology.ramp_names
         tags = check_sweep_integrity(sweep, is_ramp)
         sweep_features["tags"] = tags
 
@@ -318,9 +329,9 @@ def check_sweep_integrity(sweep, is_ramp):
 
     tags = []
 
-    for k,v in sweep.epochs.items():
+    for k, v in sweep.epochs.items():
         if not v:
-            tags.append(F"{k} epoch is missing")
+            tags.append(f"{k} epoch is missing")
 
     if not is_ramp:
         if sweep.epochs["recording"] and sweep.epochs["experiment"]:
@@ -342,9 +353,9 @@ def current_clamp_sweep_stim_features(sweep):
     hz = sweep.sampling_rate
     start_time, dur, amp, start_idx, end_idx = stf.get_stim_characteristics(i, t)
 
-    stim_features['stimulus_start_time'] = start_time
-    stim_features['stimulus_amplitude'] = amp
-    stim_features['stimulus_duration'] = dur
+    stim_features["stimulus_start_time"] = start_time
+    stim_features["stimulus_amplitude"] = amp
+    stim_features["stimulus_duration"] = dur
 
     if sweep.epochs["experiment"]:
         expt_start_idx, _ = sweep.epochs["experiment"]
@@ -352,7 +363,7 @@ def current_clamp_sweep_stim_features(sweep):
     else:
         interval = None
 
-    stim_features['stimulus_interval'] = interval
+    stim_features["stimulus_interval"] = interval
 
     return stim_features
 
@@ -388,7 +399,9 @@ def current_clamp_sweep_qc_features(sweep, is_ramp):
     stim_start_idx, _ = ep.get_stim_epoch(current)
 
     idx0, idx1 = ep.get_first_stability_epoch(stim_start_idx, hz)
-    mean_first_stability_epoch, rms_first_stability_epoch = qcf.measure_vm(voltage[idx0:idx1])
+    mean_first_stability_epoch, rms_first_stability_epoch = qcf.measure_vm(
+        voltage[idx0:idx1]
+    )
 
     # measure noise before stimulus
     idx0, idx1 = ep.get_noise_epoch_from_end(idx1, hz)
@@ -398,7 +411,8 @@ def current_clamp_sweep_qc_features(sweep, is_ramp):
     qc_features["slow_vm_mv"] = mean_first_stability_epoch
     qc_features["slow_noise_rms_mv"] = rms_first_stability_epoch
 
-    qc_features["vm_delta_mv"] = qcf.measure_vm_delta(mean_first_stability_epoch, mean_last_stability_epoch)
+    qc_features["vm_delta_mv"] = qcf.measure_vm_delta(
+        mean_first_stability_epoch, mean_last_stability_epoch
+    )
 
     return qc_features
-
