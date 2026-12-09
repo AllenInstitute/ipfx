@@ -83,13 +83,6 @@ def pytest_collection_modifyitems(config, items):
         reason='depend on resources internal to the Allen Institute.'
     )
 
-    skip_download = pytest.mark.skipif(
-        os.getenv("ALLOW_TEST_DOWNLOADS", "false") != "true",
-        reason=(
-            "required to opt in to potentially flaky file-downloading tests"
-        )
-    )
-
     skip_timeout = pytest.mark.skipif(
         abs(_timeout_seconds) <= sys.float_info.epsilon,
         reason=(
@@ -103,9 +96,6 @@ def pytest_collection_modifyitems(config, items):
 
         if "requires_inhouse_data" in item.keywords:
             item.add_marker(skip_internal)
-
-        if "downloads_file" in item.keywords:
-            item.add_marker(skip_download)
 
         if "timeout_seconds" in item.fixturenames:
             item.add_marker(skip_timeout)

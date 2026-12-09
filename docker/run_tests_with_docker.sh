@@ -21,7 +21,6 @@ docker run                                                                      
                     export TEST_API_ENDPOINT=http://api.brain-map.org;                        \
                     export SKIP_LIMS=false;                                                   \
                     export TEST_INHOUSE=true;                                                 \
-                    export ALLOW_TEST_DOWNLOADS=true;                                         \
                     export IPFX_TEST_TIMEOUT=60;                                              \
                     pip install -r requirements-test.txt;                                     \
                     git config lfs.url 'https://github.com/AllenInstitute/ipfx.git/info/lfs'; \

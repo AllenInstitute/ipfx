@@ -16,7 +16,6 @@ jobs:
     env:
       SKIP_LIMS: true
       TEST_INHOUSE: false
-      ALLOW_TEST_DOWNLOADS: false
       TEST_API_ENDPOINT: "http://api.brain-map.org"
       IPFX_TEST_TIMEOUT: 60
 
