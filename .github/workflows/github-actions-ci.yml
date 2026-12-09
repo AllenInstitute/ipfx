@@ -4,10 +4,10 @@ on:
   workflow_call:
   pull_request:
     branches:
-      - master
+      - main
   push:
     branches:
-      - master
+      - main
     tags_ignore:
       - '*'
 

@@ -89,7 +89,7 @@ Code contributions should be submitted in the form of a pull request. Here are t
 * Make sure that there is an issue tracking your work. See [above](#bug-reports-and-feature-requests) for guidelines on creating effective issues.
 * Create a [fork](https://help.github.com/articles/fork-a-repo/) of the IPFX and clone it to your development environment.
 
-* Make a new branch for your code off of `master`. For consistency and use with 
+* Make a new branch for your code off of `main`. For consistency and use with 
 visual git plugins, we prefer the following convention for branch naming:
 `GH-<issue-number>/<bugfix/feature>/<short-description>`. For example:
     ```
@@ -146,7 +146,7 @@ should be in `ipfx/tests/dataset/test_foo.py`.
 
 ### Making a pull request
 * Make sure your tests pass locally first (`make test` or `python -m pytest <a test file or directory>`)
-* Update your forked repository and rebase your branch onto the latest `master` branch.
+* Update your forked repository and rebase your branch onto the latest `main` branch.
 * Target the latest release candidate branch for your PR. This branch has the format `rc/x.y.z`.
 * Use a brief but descriptive title.
 * Include `Relates to: #issue_number` and a short description of your changes in the

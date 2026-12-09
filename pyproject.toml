@@ -60,7 +60,7 @@ dependencies = [
 Homepage = "https://github.com/AllenInstitute/ipfx"
 Documentation = "https://ipfx.readthedocs.io/en/latest/"
 "Bug Tracker" = "https://github.com/AllenInstitute/ipfx/issues"
-Changelog = "https://github.com/AllenInstitute/ipfx/blob/master/CHANGELOG.md"
+Changelog = "https://github.com/AllenInstitute/ipfx/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
 source = "vcs"
