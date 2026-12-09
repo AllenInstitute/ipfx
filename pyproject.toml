@@ -35,7 +35,6 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 
-# https://github.com/repo-helper/hatch-requirements-txt looks promising but seems unmaintained
 dependencies = [
     "argschema",
     "dictdiffer",
@@ -56,6 +55,31 @@ dependencies = [
     "watchdog",
 ]
 
+[dependency-groups]
+dev  = [
+    {include-group = "lint"},
+    {include-group = "tests"},
+]
+docs = [
+    "numpydoc>=0.6.0,<1.0.0",
+    "seaborn",
+    "sphinx-gallery",
+    "sphinx-mdinclude",
+    "sphinx>=8.2",
+]
+lint = [
+    "prek"
+]
+tests = [
+    "pytest",
+    "pytest-cov",
+    "pytest-xdist",
+]
+build = [
+    "hatch",
+    "twine",
+]
+
 [project.urls]
 Homepage = "https://github.com/AllenInstitute/ipfx"
 Documentation = "https://ipfx.readthedocs.io/en/latest/"
@@ -72,9 +96,8 @@ version-file = "ipfx/_version.py"
 include = [
     "/ipfx",
     "/docs",
-    "requirements.txt",
-    "requirements-test.txt",
-    "requirements-docs.txt",
+    "requirements-uv.in",
+    "requirements-uv.txt",
     "AUTHORS.rst",
     "CHANGELOG.md",
     "README.md"]
