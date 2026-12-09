@@ -12,12 +12,28 @@ on:
       - '*'
 
 jobs:
+  prek:
+    name: Prek checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.15
+      - name: Install prek
+        run: pip install prek==0.6.1
+      - name: Run prek
+        run: prek run --all-files --show-diff-on-failure --color=always
+
   run-light-tests:
     env:
       SKIP_LIMS: true
       TEST_INHOUSE: false
       TEST_API_ENDPOINT: "http://api.brain-map.org"
       IPFX_TEST_TIMEOUT: 60
+    needs:
+      - prek
 
     runs-on: ubuntu-latest
     strategy:
@@ -52,6 +68,8 @@ jobs:
 
   onprem-tests:
     name: on-prem tests
+    needs:
+      - prek
     runs-on: ["self-hosted"]
     strategy:
       matrix:
