@@ -61,19 +61,6 @@ def NWB_file_inhouse(request):
     return nwb_file_full_path
 
 
-def pytest_addoption(parser):
-    parser.addoption("--do-x-nwb-tests",
-                     action="store_true",
-                     default=False,
-                     help="run file regression tests for conversion to NWBv2")
-
-
-def pytest_configure(config):
-    config.addinivalue_line(
-        "markers", "xnwbtest: mark test as part of NWB conversion set"
-    )
-
-
 _timeout_seconds = float(os.environ.get("IPFX_TEST_TIMEOUT", "0.0"))
 @pytest.fixture
 def timeout_seconds():
@@ -82,7 +69,7 @@ def timeout_seconds():
 
 def pytest_collection_modifyitems(config, items):
     """
-    A pytest magic function. This function is called post-collection and gives 
+    A pytest magic function. This function is called post-collection and gives
     us a hook for modifying the collected items.
     """
 
@@ -90,20 +77,10 @@ def pytest_collection_modifyitems(config, items):
         os.environ.get("SKIP_LIMS", "false") == "true",
         reason='This test requires connection to lims'
     )
-    if config.getoption("--do-x-nwb-tests"):
-        return
-    skip_xnwb = pytest.mark.skip(reason="need --do-x-nwb-tests to run")
 
     skip_internal = pytest.mark.skipif(
         os.getenv('TEST_INHOUSE') != 'true',
         reason='depend on resources internal to the Allen Institute.'
-    )
-
-    skip_download = pytest.mark.skipif(
-        os.getenv("ALLOW_TEST_DOWNLOADS", "false") != "true",
-        reason=(
-            "required to opt in to potentially flaky file-downloading tests"
-        )
     )
 
     skip_timeout = pytest.mark.skipif(
@@ -117,14 +94,8 @@ def pytest_collection_modifyitems(config, items):
         if item.get_closest_marker("requires_lims"):
             item.add_marker(skip_requires_lims)
 
-        if "xnwbtest" in item.keywords:
-            item.add_marker(skip_xnwb)
-
         if "requires_inhouse_data" in item.keywords:
             item.add_marker(skip_internal)
-
-        if "downloads_file" in item.keywords:
-            item.add_marker(skip_download)
 
         if "timeout_seconds" in item.fixturenames:
             item.add_marker(skip_timeout)

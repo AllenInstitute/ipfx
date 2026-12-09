@@ -3,10 +3,10 @@ Stimulus Types
 
 Higher-level analyses available in ``IPFX`` are critically-dependent on stimulus type and naming conventions.
 Unless overwritten, all :py:class:`~ipfx.dataset.ephys_data_set.EphysDataSet` instances create a default :py:class:`~ipfx.stimulus.StimulusOntology` based on
-`stimulus_ontology.json <https://github.com/AllenInstitute/ipfx/blob/master/ipfx/defaults/stimulus_ontology.json>`_.
+`stimulus_ontology.json <https://github.com/AllenInstitute/ipfx/blob/main/ipfx/defaults/stimulus_ontology.json>`_.
 The instance of this class provides mechanisms for searching for stimuli that have been tagged with standardized names.
 
-For example, in the default ontology `stimulus_ontology.json <https://github.com/AllenInstitute/ipfx/blob/master/ipfx/defaults/stimulus_ontology.json>`_ we find one of the entries:
+For example, in the default ontology `stimulus_ontology.json <https://github.com/AllenInstitute/ipfx/blob/main/ipfx/defaults/stimulus_ontology.json>`_ we find one of the entries:
 
 .. code-block:: JSON
 

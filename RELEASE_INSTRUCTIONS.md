@@ -5,7 +5,7 @@ or a predetermined release date is approaching
 ## GitHub
 
 - [ ] Assign a developer to be responsible for the release deployment
-- [ ] Create a release branch from master
+- [ ] Create a release branch from main
 - [ ] Create a draft pull request for the release
   - [ ] Add the Project Owner as a reviewer
   - [ ] Copy this checklist into the draft pull request description
@@ -14,7 +14,7 @@ or a predetermined release date is approaching
   - [ ] Confirm all GitHub Actions tests pass
   - [ ] Change the draft to pull request to "ready for review"
   - [ ] Code Review with the Project Owner
-  - [ ] When it is ready, merge into the master branch; this will generate a merge commit, and this commit will be the official release commit.
+  - [ ] When it is ready, merge into the main branch; this will generate a merge commit, and this commit will be the official release commit.
 - [ ] Create a Release: https://github.com/AllenInstitute/ipfx/releases <"Draft a new release" button>
   - [ ] Create a draft release
   - [ ] Summarize the release notes from the CHANGELOG.md and post them on on the Releases page on GitHub

@@ -47,7 +47,6 @@ dependencies = [
     "pandas",
     "pg8000",
     "pillow",
-    "pyabf",
     "pynwb==3.1.2",
     "pyYAML",
     "python-dateutil",
@@ -61,7 +60,7 @@ dependencies = [
 Homepage = "https://github.com/AllenInstitute/ipfx"
 Documentation = "https://ipfx.readthedocs.io/en/latest/"
 "Bug Tracker" = "https://github.com/AllenInstitute/ipfx/issues"
-Changelog = "https://github.com/AllenInstitute/ipfx/blob/master/CHANGELOG.md"
+Changelog = "https://github.com/AllenInstitute/ipfx/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
 source = "vcs"
@@ -98,4 +97,5 @@ filterwarnings = ["error",
                   "ignore::marshmallow.warnings.RemovedInMarshmallow4Warning",
                   "ignore::marshmallow.warnings.ChangedInMarshmallow4Warning",
                   "ignore:scipy.misc is deprecated and will be removed in 2.0.0",
-                  "ignore:.*behaviour will change in pandas 3.0!.*:FutureWarning"]
+                  "ignore:.*behaviour will change in pandas 3.0!.*:FutureWarning",
+                  "ignore:.*The inplace keyword in DataFrame.drop_duplicates is deprecated.*:DeprecationWarning"]
