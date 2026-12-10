@@ -21,16 +21,15 @@ def append_spike_times(
     """
     Appends spiketimes to an nwb2 file
 
-    Paramters
-    ---------
-
-    input_nwb_path: location of input nwb file without spiketimes
-
-    spike_times: Dict of sweep_num: spiketimes
-
-    output_nwb_path: optional location to write new nwb file with
-                     spiketimes, otherwise appends spiketimes to
-                     input file
+    Parameters
+    ----------
+    input_nwb_path : PathLike
+        location of input nwb file without spiketimes
+    sweep_spike_times : Dict[int, List[float]]
+        Dict of sweep_num: spiketimes
+    output_nwb_path : PathLike, optional
+        location to write new nwb file with spiketimes, otherwise appends
+        spiketimes to input file
 
     """
 

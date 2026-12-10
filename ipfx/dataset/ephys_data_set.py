@@ -276,17 +276,20 @@ class EphysDataSet(object):
 
         Parameters
         ----------
-        sweep_number : identifier for the sweep whose data will be returned
+        sweep_number : int
+            identifier for the sweep whose data will be returned
 
         Returns
         -------
-        A dictionary containing at least:
-            {
-                'stimulus': np.ndarray,
-                'response': np.ndarray,
-                'stimulus_unit': string,
-                'sampling_rate': float
-            }
+        dict
+            A dictionary containing at least::
+
+                {
+                    'stimulus': np.ndarray,
+                    'response': np.ndarray,
+                    'stimulus_unit': string,
+                    'sampling_rate': float
+                }
         """
         sweep_data = cp.copy(self._data.get_sweep_data(sweep_number))
         sweep_data["response"] = _nan_trailing_zeros(sweep_data["response"])

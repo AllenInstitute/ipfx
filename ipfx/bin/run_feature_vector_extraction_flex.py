@@ -167,23 +167,25 @@ def data_for_specimen_id(
 ):
     """
     Extract feature vector from given cell identified by the specimen_id
+
     Parameters
     ----------
     specimen_id : int
         cell identified
     sweep_qc_option : str
         see CollectFeatureVectorParameters input schema for details
-    sweep_qc_record: DataFrame
+    sweep_qc_record : DataFrame
         sweep status and error tag dataframe
-    data_source: str
+    data_source : str
         see CollectFeatureVectorParameters input schema for details
     target_sampling_rate : float
         sampling rate
     file_list : list of str
         nwbfile names
+
     Returns
     -------
-    dict :
+    dict
         features for a given cell specimen_id
 
     """

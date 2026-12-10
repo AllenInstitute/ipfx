@@ -800,19 +800,19 @@ def _avg_ap_waveform(sweep, spike_indexes, length_in_points):
 def first_ap_waveform(sweep, spikes, length_in_points):
     """Waveform of first AP with `length_in_points` time samples
 
-     Parameters
-     ----------
-     sweep: Sweep
-         Sweep object with spikes
-     spikes: DataFrame
-         Spike info dataframe with "threshold_index" column
-     length_in_points: int
-         Length of returned AP waveform
+    Parameters
+    ----------
+    sweep : Sweep
+        Sweep object with spikes
+    spikes : DataFrame
+        Spike info dataframe with "threshold_index" column
+    length_in_points : int
+        Length of returned AP waveform
 
-     Returns
-     -------
-    first_ap_v: array of shape (length_in_points)
-         The waveform of the first AP in `sweep`
+    Returns
+    -------
+    first_ap_v : array of shape (length_in_points)
+        The waveform of the first AP in `sweep`
     """
 
     start_index = spikes["threshold_index"].astype(int)[0]

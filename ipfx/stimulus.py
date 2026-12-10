@@ -158,17 +158,20 @@ class StimulusOntology(object):
     def stimulus_has_any_tags(self, stim, tags, tag_type=None):
         """
         Find stimulus based on a tag stim and then check if it has any tags
+
         Parameters
         ----------
-        stim: str
+        stim : str
             tag to find stimulus
-        tags: str
+        tags : str
             tags to check in any belong to the stimulus
-        tag_type
+        tag_type : str, optional
+            type of the tag used for finding the stimulus
 
         Returns
         -------
-        bool: True if any tags match, otherwise False
+        bool
+            True if any tags match, otherwise False
         """
         matching_stim = self.find(stim, tag_type)
 

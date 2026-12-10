@@ -72,9 +72,9 @@ def run_sweep_extraction(
 
 def main():
     """
-    Usage:
-    python run_sweep_extraction.py
-        --input_json INPUT_JSON --output_json OUTPUT_JSON
+    Usage::
+
+        python run_sweep_extraction.py --input_json INPUT_JSON --output_json OUTPUT_JSON
 
     """
 
