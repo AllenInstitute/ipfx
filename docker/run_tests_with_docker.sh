@@ -13,18 +13,13 @@ docker run                                                                      
     --workdir /local1/github_worker --rm                                                                         \
     --user 1001:1001                                                                                             \
     ${DOCKER_IMAGE}                                                                                              \
-      /bin/bash -c "python -m venv .venv;                                                     \
-                    source .venv/bin/activate;                                                \
-                    pip install --upgrade pip;                                                \
-                    pip install numpy;                                                        \
-                    pip install -r requirements.txt;                                          \
+      /bin/bash -c "pip install -r requirements-uv.txt;                                       \
+                    export PATH=~/.local/bin:$PATH;                                           \
                     export TEST_API_ENDPOINT=http://api.brain-map.org;                        \
                     export SKIP_LIMS=false;                                                   \
                     export TEST_INHOUSE=true;                                                 \
                     export IPFX_TEST_TIMEOUT=60;                                              \
-                    pip install -r requirements-test.txt;                                     \
                     git config lfs.url 'https://github.com/AllenInstitute/ipfx.git/info/lfs'; \
                     git lfs env;                                                              \
                     git lfs pull;                                                             \
-                    pip install -e .;                                                         \
-                    python -m pytest --junitxml=test-reports/test.xml --verbose"
+                    uv run python -m pytest --junitxml=test-reports/test.xml --verbose"

@@ -21,10 +21,13 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: 3.15
-      - name: Install prek
-        run: pip install prek==0.6.1
+      - name: Install uv
+        run: |
+          pip install -r requirements-uv.txt
+      - name: Create environment from lockfile
+        run: uv sync --only-group lint
       - name: Run prek
-        run: prek run --all-files --show-diff-on-failure --color=always
+        run: uv run --no-sync prek run --all-files --show-diff-on-failure --color=always
 
   run-light-tests:
     env:
@@ -46,24 +49,23 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install system packages
+      - name: Setup git LFS
         run: |
-          sudo apt-get update
-          sudo apt-get install -y hdf5-tools curl libhdf5-dev
-      - name: Install pip dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-      - name: Run tests
-        run: |
-          pip install -r requirements-test.txt
-          mkdir -p test-results
           git lfs install
           git config lfs.url 'https://github.com/AllenInstitute/ipfx.git/info/lfs'
           git lfs env
           git lfs pull
-          pip install -e .
-          python -m pytest --junitxml=test-results/junit.xml --verbose
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y hdf5-tools curl libhdf5-dev
+      - name: Install uv
+        run: |
+          pip install -r requirements-uv.txt
+      - name: Run tests
+        run: |
+          mkdir -p test-results
+          uv run python -m pytest --junitxml=test-results/junit.xml --verbose
 
 
   onprem-tests:

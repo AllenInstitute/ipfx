@@ -17,7 +17,7 @@ IPNWB and pynwb for ipfx. This is done in order to reduce maintenance and fricti
 Steps for upgrading:
 
 - Choose a pynwb/nwb-schema version you want to adopt
-- Raise pynwb version in `requirements.txt`
+- Raise pynwb version in `pyproject.toml` and `uv lock`
 - Check if all tests still pass. In the past this always required patching the latest
   pynwb version, bringing that patch upstream and waiting for a new release.
 - Fix pynwb deprecations where appropriate
