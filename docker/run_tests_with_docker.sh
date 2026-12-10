@@ -22,4 +22,4 @@ docker run                                                                      
                     git config lfs.url 'https://github.com/AllenInstitute/ipfx.git/info/lfs'; \
                     git lfs env;                                                              \
                     git lfs pull;                                                             \
-                    uv run python -m pytest --junitxml=test-reports/test.xml --verbose"
+                    uv run python -m pytest"
