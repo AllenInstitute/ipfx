@@ -46,6 +46,12 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Setup git LFS
+        run: |
+          git lfs install
+          git config lfs.url 'https://github.com/AllenInstitute/ipfx.git/info/lfs'
+          git lfs env
+          git lfs pull
       - name: Install system packages
         run: |
           sudo apt-get update
@@ -58,10 +64,6 @@ jobs:
         run: |
           pip install -r requirements-test.txt
           mkdir -p test-results
-          git lfs install
-          git config lfs.url 'https://github.com/AllenInstitute/ipfx.git/info/lfs'
-          git lfs env
-          git lfs pull
           pip install -e .
           python -m pytest --junitxml=test-results/junit.xml --verbose
 
