@@ -19,7 +19,7 @@ def validate_feature_set(features, d1, d2):
         v1 = d1[f]
         v2 = d2[f]
 
-        if isinstance(v1, unicode):
+        if isinstance(v1, str):
             if v1 != v2:
                 print((f, v1, v2))
         elif not nullisclose(v1, v2):
