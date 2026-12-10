@@ -397,7 +397,6 @@ def plot_subthreshold_long_square_figures(
     sizes,
     cell_image_files,
 ):
-    lsq_sweeps = cell_features["long_squares"]["sweeps"]
     sub_sweeps = cell_features["long_squares"]["subthreshold_sweeps"]
     tau_sweeps = cell_features["long_squares"]["subthreshold_membrane_property_sweeps"]
 

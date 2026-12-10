@@ -6,8 +6,6 @@ import numpy as np
 from ipfx.dataset.create import create_ephys_data_set
 from ipfx.qc_feature_extractor import sweep_qc_features
 from ipfx.utilities import drop_failed_sweeps
-from ipfx.stimulus import StimulusOntology
-import ipfx.json_utilities as ju
 from typing import Optional, Collection
 
 
@@ -150,9 +148,6 @@ def main():
 
     nwb_file = sys.argv[1]
     print("plotting file: %s" % nwb_file)
-
-    stimulus_ontology_file = StimulusOntology.DEFAULT_STIMULUS_ONTOLOGY_FILE
-    ont = StimulusOntology(ju.read(stimulus_ontology_file))
 
     data_set = create_ephys_data_set(nwb_file=nwb_file)
     plot_data_set(data_set, clamp_mode=data_set.VOLTAGE_CLAMP)
