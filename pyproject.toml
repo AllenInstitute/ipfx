@@ -65,7 +65,6 @@ docs = [
     "neuroanalysis",
     "seaborn",
     "sphinx-gallery",
-    "sphinx-mdinclude",
     "sphinx>=8.2",
 ]
 lint = [

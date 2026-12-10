@@ -23,4 +23,4 @@ If you wish to make contributions to ``ipfx`` (thank you!), you must clone the `
 
 (-e installs in editable mode, so that you can use your changes right off the bat).
 
-See :doc:`contributing` for more information.
+See the `contributing guide <https://github.com/AllenInstitute/ipfx/blob/main/CONTRIBUTING.md>`_ for more information.

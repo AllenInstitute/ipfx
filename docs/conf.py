@@ -51,7 +51,6 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx.ext.mathjax",
     "sphinx_gallery.gen_gallery",
-    "sphinx_mdinclude",
     "numpydoc",
 ]
 
