@@ -57,7 +57,7 @@ def lims_nwb_information(specimen_id):
                             "details": traceback.format_exc(limit=None),
                         }
                     }, None
-    except:
+    except Exception:
         logging.warning("Could not open NWB file for {:d}".format(specimen_id))
         return {"error": {"type": "no_nwb", "details": ""}}, None
     return nwb_path, h5_path

@@ -101,7 +101,7 @@ def extract_clamp_seal(data_set, tags, manual_values=None):
         breakin_sweep_number = data_set.get_sweep_numbers(
             ontology.breakin_names, "VoltageClamp"
         )[-1]
-    except:
+    except Exception:
         breakin_sweep_number = None
 
     try:
