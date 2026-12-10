@@ -11,6 +11,10 @@ on:
     tags_ignore:
       - '*'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   prek:
     name: Prek checks
