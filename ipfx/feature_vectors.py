@@ -1253,7 +1253,7 @@ def spike_feature_vector(
         # only use actual duration to check against requested duration
         if np.abs(stim_timing.dur - duration) > one_ms:
             logging.warning(
-                f"Actual duration ({actual_duration}) does not match duration specified for analysis ({duration})"
+                f"Actual duration ({stim_timing.dur}) does not match duration specified for analysis ({duration})"
             )
 
         bin_edges = np.linspace(
