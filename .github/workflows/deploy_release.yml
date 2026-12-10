@@ -27,24 +27,24 @@ jobs:
           # this should be the lowest supported version
           python-version: '3.11'
 
-      - name: Install build dependencies
+      - name: Install uv
         run: |
-          pip install --upgrade pip
-          pip install hatch
-          pip list
+          pip install -r requirements-uv.txt
+
+      - name: Create environment from lockfile
+        run: uv sync --only-group build
 
       - name: Build wheel and source distribution
         run: |
-          hatch build
+          uv run --no-sync hatch build
           ls -1 dist
 
       - name: Upload wheel and source distributions to PyPI
         run: |
-          pip install twine
           ls -1 dist
           # our current token does not work on testpypi
           # twine upload -r testpypi -u ${{ secrets.PYPI_USER }} -p ${{ secrets.PYPI_PASSWORD }} --skip-existing dist/*
-          twine upload -u ${{ secrets.PYPI_USER }} -p ${{ secrets.PYPI_PASSWORD }} --skip-existing dist/*
+          uv run --no-sync twine upload -u ${{ secrets.PYPI_USER }} -p ${{ secrets.PYPI_PASSWORD }} --skip-existing dist/*
 
       - name: Keep packages
         uses: actions/upload-artifact@v7
