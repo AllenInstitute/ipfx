@@ -33,6 +33,31 @@ jobs:
       - name: Run prek
         run: uv run --no-sync prek run --all-files --show-diff-on-failure --color=always
 
+  docs:
+    name: Build documentation
+    needs:
+      - prek
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.11
+      - name: Setup git LFS
+        run: |
+          git lfs install
+          git config lfs.url 'https://github.com/AllenInstitute/ipfx.git/info/lfs'
+          git lfs env
+          git lfs pull
+      - name: Install uv
+        run: |
+          pip install -r requirements-uv.txt
+      - name: Create environment from lockfile
+        run: uv sync --group docs
+      - name: Build documentation
+        run: uv run --no-sync sphinx-build --fail-on-warning --keep-going docs html
+
   run-light-tests:
     env:
       SKIP_LIMS: true
