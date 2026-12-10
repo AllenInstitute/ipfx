@@ -79,10 +79,10 @@ def qc_summary(sweep_features, sweep_states, cell_features, cell_state):
     if sweep_features:
         for stimulus_name, sg_table in sweep_table.groupby("stimulus_name"):
             passed_sweep_numbers = (
-                sg_table[sg_table.passed == True].sweep_number.sort_values().values
+                sg_table[sg_table.passed.eq(True)].sweep_number.sort_values().values
             )
             failed_sweep_numbers = (
-                sg_table[sg_table.passed == False].sweep_number.sort_values().values
+                sg_table[sg_table.passed.eq(False)].sweep_number.sort_values().values
             )
 
             logging.info(
