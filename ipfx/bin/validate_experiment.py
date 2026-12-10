@@ -63,7 +63,6 @@ def validate_run_completion(pipeline_input_json, pipeline_output_json):
     -------
     """
 
-    pipeline_input = ju.read(pipeline_input_json)
     if os.path.isfile(pipeline_output_json):
         logging.info("run completed")
     else:

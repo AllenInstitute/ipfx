@@ -1,4 +1,8 @@
-from ipfx.bin.validate_experiment import validate_feature_set
+import logging
+
+import pytest
+
+from ipfx.bin.validate_experiment import validate_feature_set, validate_run_completion
 
 
 def test_validate_feature_set_reports_differences(capsys):
@@ -9,3 +13,17 @@ def test_validate_feature_set_reports_differences(capsys):
 
     lines = capsys.readouterr().out.splitlines()
     assert lines == ["('name', 'a', 'x')", "('value', 1.0, 1.5)"]
+
+
+@pytest.mark.parametrize(
+    "output_exists, message", [(True, "run completed"), (False, "run failed")]
+)
+def test_validate_run_completion(tmp_path, caplog, output_exists, message):
+    output_json = tmp_path / "output.json"
+    if output_exists:
+        output_json.write_text("{}")
+
+    with caplog.at_level(logging.INFO):
+        validate_run_completion(str(tmp_path / "input.json"), str(output_json))
+
+    assert caplog.messages == [message]
