@@ -28,7 +28,7 @@ def extract_blowout(data_set, tags):
         blowout_data = data_set.sweep(blowout_sweep_number)
         _, test_end_idx = blowout_data.epochs["test"]
         blowout_mv = qcf.measure_blowout(blowout_data.v, test_end_idx)
-    except IndexError as e:
+    except IndexError:
         tags.append("Blowout is not available")
         blowout_mv = None
 
@@ -58,7 +58,7 @@ def extract_electrode_0(data_set, tags):
 
         e0 = qcf.measure_electrode_0(bath_data.i, bath_data.sampling_rate)
 
-    except IndexError as e:
+    except IndexError:
         tags.append("Electrode 0 is not available")
         e0 = None
 
@@ -70,7 +70,7 @@ def extract_recording_date(data_set, tags):
     try:
         recording_date = data_set.get_recording_date()
 
-    except KeyError as e:
+    except KeyError:
         tags.append("Recording date is missing")
         recording_date = None
 
@@ -129,7 +129,7 @@ def extract_clamp_seal(data_set, tags, manual_values=None):
         if len(seal_values) == 0:
             raise er.FeatureError("Could not compute seal")
         seal_gohm = max(seal_values)
-    except IndexError as e:
+    except IndexError:
         # seal is not available, for whatever reason. log error
         tags.append("Seal is not available")
         # look for manual seal value and use it if it's available
@@ -174,7 +174,7 @@ def extract_input_and_access_resistance(data_set, tags, manual_values=None):
             ontology.breakin_names, "VoltageClamp"
         )[-1]
         breakin_data = data_set.sweep(breakin_sweep_number)
-    except IndexError as e:
+    except IndexError:
         tags.append("Breakin sweep not found")
         breakin_data = None
 
@@ -195,7 +195,7 @@ def extract_input_resistance(breakin_sweep, tags, manual_values):
             breakin_sweep.v, breakin_sweep.i, breakin_sweep.t
         )
 
-    except Exception as e:
+    except Exception:
         logging.warning("Error reading input resistance.")
         raise
 
@@ -216,7 +216,7 @@ def extract_initial_access_resistance(breakin_sweep, tags, manual_values):
             breakin_sweep.v, breakin_sweep.i, breakin_sweep.t
         )
 
-    except Exception as e:
+    except Exception:
         logging.warning("Error reading initial access resistance.")
         raise
 

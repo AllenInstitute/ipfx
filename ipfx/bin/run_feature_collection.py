@@ -286,7 +286,7 @@ def fi_curve_fit(amps, rates):
                 "Nonlinear curve fit of f-I curve produced infinite covariance"
             )
             popt = lin_sqrt_fit(amps, rates)
-    except RuntimeError as e:
+    except RuntimeError:
         logging.debug(
             "Nonlinear curve fit of f-I curve failed - using fallback linear method"
         )

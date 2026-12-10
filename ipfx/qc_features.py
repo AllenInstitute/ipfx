@@ -316,7 +316,6 @@ def detect_cell_attached_spikes(i, t, min_spike_amp=-30e-12):
 
         # check for biphasic - does it go at least 50% of min amplitude above baseline within a millisecond of negative-going peak?
         pos_peak_ind = np.argmax(i[peak_ind : peak_ind + one_ms]) + peak_ind
-        pos_peak_amp = i[pos_peak_ind]
         if i[pos_peak_ind] >= 0.5 * -min_spike_amp:
             # count it as a spike
             spikes.append((peak_ind, peak_amp))

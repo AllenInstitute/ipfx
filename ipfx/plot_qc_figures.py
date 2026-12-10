@@ -250,7 +250,7 @@ def plot_sweep_figures(data_set, image_dir, sizes):
             axDP.set_xlim(t_exp[0], t_exp[-1])
             #            sns.despine()
 
-            v_prev, i_prev, t_prev, r_prev = v_init, i_init, t_init, r_init
+            v_prev = v_init
 
         else:
             v, i, t, r, dt = load_sweep(data_set, sweep_number)
@@ -309,9 +309,7 @@ def plot_sweep_figures(data_set, image_dir, sizes):
                 axTP.legend()
                 axDP.legend()
 
-            v_prev, i_prev, t_prev, r_prev = v, i, t, r
-
-        prev_sweep_number = sweep_number
+            v_prev = v
 
         save_figure(
             tp_fig,
@@ -603,7 +601,6 @@ def plot_instantaneous_threshold_thumbnail(
 
     tstart = stim_start - 0.002
     tend = stim_start + stim_dur + 0.005
-    tscale = 0.005
 
     plt.plot(t, v, linewidth=1, color=color)
 

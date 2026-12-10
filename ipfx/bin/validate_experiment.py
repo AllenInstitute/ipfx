@@ -123,13 +123,6 @@ def validate_se(test_output_json="test/sweep_extraction_output.json"):
         except KeyError as e:
             print(e)
 
-    other_sweep_features = [
-        "stimulus_name",
-        "clamp_mode",
-        "stimulus_scale_factor",
-        "stimulus_code",
-    ]
-
 
 def validate_cell_features(err, ephys_features, cell_record):
     po_features = [
