@@ -65,7 +65,7 @@ jobs:
       - name: Run tests
         run: |
           mkdir -p test-results
-          uv run python -m pytest --junitxml=test-results/junit.xml --verbose
+          uv run python -m pytest
 
 
   onprem-tests:
