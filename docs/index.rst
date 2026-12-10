@@ -9,7 +9,7 @@
    stimuli
    auto_examples/index
    pipeline
-   API Documentation <ipfx>
+   API Documentation <ipfx/ipfx>
    Github <https://github.com/alleninstitute/ipfx>
    authors
    Releases <https://github.com/alleninstitute/ipfx/releases>

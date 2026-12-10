@@ -140,9 +140,8 @@ class MultiClampControl:
     """
     Class for interacting with the MultiClamp Commander from Axon/Molecular Devices
 
-    Usage:
+    Usage::
 
-    ```
       import mcc
 
       m = mcc.MultiClampControl()
@@ -152,7 +151,6 @@ class MultiClampControl:
       if m._handleError()[0]:
         # handle error
         pass
-    ```
     """
 
     def __init__(self, dllPath=None):
@@ -1162,7 +1160,7 @@ def writeSettingsToFile(settingsFile, filename):
 class SettingsFetcher(RegexMatchingEventHandler):
     def __init__(self, settingsFile):
         super().__init__(
-            regexes=[".*\.abf"], ignore_directories=True, case_sensitive=False
+            regexes=[r".*\.abf"], ignore_directories=True, case_sensitive=False
         )
 
         self.settingsFile = settingsFile

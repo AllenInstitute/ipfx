@@ -81,13 +81,14 @@ def data_for_specimen_id(
 ):
     """
     Extract feature vector from given cell identified by the specimen_id
+
     Parameters
     ----------
     specimen_id : int
         cell identified
     sweep_qc_option : str
         see CollectFeatureVectorParameters input schema for details
-    data_source: str
+    data_source : str
         see CollectFeatureVectorParameters input schema for details
     ontology : stimulus.StimulusOntology
         mapping of stimuli names to stimulus codes
@@ -97,9 +98,10 @@ def data_for_specimen_id(
         sampling rate
     file_list : list of str
         nwbfile names
+
     Returns
     -------
-    dict :
+    dict
         features for a given cell specimen_id
 
     """
