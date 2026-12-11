@@ -22,7 +22,7 @@ class SweepFeatures(DefaultSchema):
     sweep_number = Integer(
         description="index of sweep in order of presentation", required=True
     )
-    stimulus_units = String(desription="stimulus units", required=True)
+    stimulus_units = String(description="stimulus units", required=True)
     bridge_balance_mohm = Float(description="bridge balance", allow_none=True)
     pre_vm_mv = Float(allow_none=True)
     leak_pa = Float(allow_none=True)

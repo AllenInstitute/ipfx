@@ -5,7 +5,7 @@ from argschema.fields import (
     Nested,
     String,
     Dict,
-    Field,
+    Raw,
     List,
     Int,
     InputFile,
@@ -95,7 +95,7 @@ class Metadatum(DefaultSchema):
         ),
         required=True,
     )
-    value = Field(description="The value of this metadata", required=True)
+    value = Raw(description="The value of this metadata", required=True)
     sweep_number = Int(description="If this is a ", required=False)
     sinks = List(
         String,
@@ -139,6 +139,4 @@ class OutputParameters(DefaultSchema):
         description="The parameters argued to this executable",
         required=True,
     )
-    sinks = Dict(
-        description="The sinks to which metadata was attached", required=True, many=True
-    )
+    sinks = Dict(description="The sinks to which metadata was attached", required=True)

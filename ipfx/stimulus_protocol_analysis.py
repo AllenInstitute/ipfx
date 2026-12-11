@@ -250,7 +250,9 @@ class LongSquareAnalysis(StimulusProtocolAnalysis):
         ].copy()
 
         # only use the last-acquired sweeps
-        calc_subthresh_features.drop_duplicates("stim_amp", keep="last", inplace=True)
+        calc_subthresh_features = calc_subthresh_features.drop_duplicates(
+            "stim_amp", keep="last"
+        )
 
         if len(calc_subthresh_features) == 0:
             error_string = (
