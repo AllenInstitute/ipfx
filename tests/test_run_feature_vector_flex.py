@@ -1,4 +1,5 @@
 import copy
+import functools
 import json
 import os
 import subprocess
@@ -101,6 +102,19 @@ def raise_runtime_error(*args, **kwargs):
     raise RuntimeError("injected failure")
 
 
+# Reading an NWB file takes a large part of each extraction. Load each file
+# only once: data_for_specimen_id only reads from the data set, and every
+# sweep is built from freshly copied arrays.
+cached_create_ephys_data_set = functools.cache(create_ephys_data_set)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def reuse_data_sets():
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(flex, "create_ephys_data_set", cached_create_ephys_data_set)
+        yield
+
+
 @pytest.fixture(scope="module")
 def default_result():
     return run_specimen()
@@ -108,7 +122,7 @@ def default_result():
 
 @pytest.fixture(scope="module")
 def categorized_sweeps():
-    data_set = create_ephys_data_set(nwb_file=FILE_LIST[SPECIMEN_A])
+    data_set = cached_create_ephys_data_set(nwb_file=FILE_LIST[SPECIMEN_A])
     ontology = data_set.ontology
     return {
         stim: su.categorize_iclamp_sweeps(
