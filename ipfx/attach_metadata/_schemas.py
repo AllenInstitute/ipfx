@@ -139,6 +139,4 @@ class OutputParameters(DefaultSchema):
         description="The parameters argued to this executable",
         required=True,
     )
-    sinks = Dict(
-        description="The sinks to which metadata was attached", required=True, many=True
-    )
+    sinks = Dict(description="The sinks to which metadata was attached", required=True)
