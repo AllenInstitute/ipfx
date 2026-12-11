@@ -8,7 +8,7 @@ import ipfx.stim_features as st
 import ipfx.subthresh_features as subf
 import ipfx.epochs as ep
 import scipy.signal as sg
-import scipy.misc
+from PIL import Image
 
 import datetime
 import matplotlib.pyplot as plt
@@ -384,7 +384,7 @@ def plot_images(image_dir, sizes, image_sets):
 
             filename = os.path.join(image_dir, "image_%d_%s.jpg" % (i, size_name))
 
-            scipy.misc.imsave(filename, sdata)
+            Image.fromarray(sdata).save(filename)
             image_sets["images"][size_name].append(filename)
 
 
