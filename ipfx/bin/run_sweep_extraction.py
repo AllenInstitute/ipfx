@@ -72,6 +72,8 @@ def run_sweep_extraction(
 
 def main():
     """
+    Run the sweep extraction with the arguments from the command line.
+
     Usage::
 
         python run_sweep_extraction.py --input_json INPUT_JSON --output_json OUTPUT_JSON
