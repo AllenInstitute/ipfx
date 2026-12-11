@@ -11,3 +11,10 @@ Our light and on-prem tests are defined in [our workflow file](../.github/workfl
 
 If you are an Allen Institute developer, you will have instructions on how to access the machine running the
 IPFX self-hosted runner.
+
+## uv cache
+
+[run_tests_with_docker.sh](run_tests_with_docker.sh) mounts a persistent uv cache from the host so that packages are
+not downloaded again on every run. It defaults to `~/.cache/uv-ipfx-docker` of the runner user and can be changed
+with the `UV_CACHE_HOST_DIR` environment variable. The directory must be writable by UID/GID 1001, the user the
+container runs as. Prune it from time to time with `uv cache prune --cache-dir <dir>`.

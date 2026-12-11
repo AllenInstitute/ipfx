@@ -2,6 +2,10 @@
 
 set -e
 
+# Persistent uv cache on the host, shared between runs, must be writable by UID/GID 1001
+UV_CACHE_HOST_DIR="${UV_CACHE_HOST_DIR:-$HOME/.cache/uv-ipfx-docker}"
+mkdir -p "$UV_CACHE_HOST_DIR"
+
 docker run                                                                                                       \
     --env-file ~/env.list                                                                                        \
     --mount type=bind,source=$PWD,target=/local1/github_worker,bind-propagation=rshared                          \
@@ -10,6 +14,9 @@ docker run                                                                      
     -v /allen/programs/celltypes/production/mousecelltypes/:/allen/programs/celltypes/production/mousecelltypes/ \
     -v /allen/programs/celltypes/workgroups/279/:/allen/programs/celltypes/workgroups/279/                       \
     -v /allen/programs/celltypes/production/humancelltypes/:/allen/programs/celltypes/production/humancelltypes/ \
+    -v "$UV_CACHE_HOST_DIR":/uv-cache                                                                            \
+    --env UV_CACHE_DIR=/uv-cache                                                                                 \
+    --env UV_LINK_MODE=copy                                                                                      \
     --workdir /local1/github_worker --rm                                                                         \
     --user 1001:1001                                                                                             \
     ${DOCKER_IMAGE}                                                                                              \
