@@ -78,14 +78,11 @@ class EphysDataSet(object):
             del self._sweep_table
 
     @property
-    def sweep_numbers(self):
-        """ Returns array containing all sweep numbers in this data set.
+    def sweep_numbers(self) -> Sequence[int]:
+        """Integer identifiers of all sweeps in this data set, in temporal order.
 
-        Returns
-        -------
-        sweep_numbers : numpy.ndarray
-            Array containing all the sweep numbers
-
+        This queries the underlying data directly and is therefore cheaper than
+        generating the sweep table. It is not filtered by `sweep_info`.
         """
         return self._data.sweep_numbers
 
