@@ -111,7 +111,7 @@ include = [
 exclude = ["/ipfx/bin/*.sh", "docs", "docker", "tests"]
 
 [tool.pytest.ini_options]
-addopts = "--junitxml=test-reports/test.xml --verbose"
+addopts = "--junitxml=test-reports/test.xml --verbose -n auto --maxprocesses=16"
 markers = ["slow: slow tests",
            "requires_lims: require connection to LIMS",
            "requires_inhouse_data: require inhouse data"]
