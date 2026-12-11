@@ -36,6 +36,16 @@ All notable changes to this project will be documented in this file.
 - Fix pandas and marshmallow deprecation warnings #623
 - Fix the `pause` and `burst` spike train features raising `AttributeError` #625
 
+## [2.1.2] = 2025-12-10
+
+Fixed:
+- Fix the tag filter of the release CI, as it does not support the regex anchor ^ #591
+
+## [2.1.1] = 2025-12-10
+
+Fixed:
+- Fix the tag selection of the release CI #589
+
 ## [2.1.0] = 2025-12-10
 
 Changed:
