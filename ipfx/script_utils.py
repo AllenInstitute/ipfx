@@ -4,7 +4,6 @@ import json
 import traceback
 
 import numpy as np
-import pandas as pd
 import h5py
 
 from typing import NamedTuple
@@ -58,7 +57,7 @@ def lims_nwb_information(specimen_id):
                             "details": traceback.format_exc(limit=None),
                         }
                     }, None
-    except:
+    except Exception:
         logging.warning("Could not open NWB file for {:d}".format(specimen_id))
         return {"error": {"type": "no_nwb", "details": ""}}, None
     return nwb_path, h5_path
@@ -352,7 +351,6 @@ def validate_ramp_sweeps(data_set, sweep_numbers, min_ramp_dur=0.1):
     check_sweeps.select_epoch("recording")
     valid_sweep_stim = []
     start = None
-    dur = None
     for swp in check_sweeps.sweeps:
         if len(swp.t) == 0:
             valid_sweep_stim.append(False)
@@ -365,7 +363,6 @@ def validate_ramp_sweeps(data_set, sweep_numbers, min_ramp_dur=0.1):
             valid_sweep_stim.append(False)
         else:
             start = swp_start
-            dur = swp_dur
             valid_sweep_stim.append(True)
     if start is None:
         # Could not find any sweeps to define stimulus interval
@@ -516,7 +513,6 @@ def organize_results(specimen_ids, results, skip_keys=[]):
 
 
 def save_results_to_npy(specimen_ids, results_dict, output_dir, output_code):
-    k_sizes = {}
     for k in results_dict:
         np.save(
             os.path.join(output_dir, "fv_{:s}_{:s}.npy".format(k, output_code)),

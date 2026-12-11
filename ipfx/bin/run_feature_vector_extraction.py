@@ -13,7 +13,6 @@ import ipfx.json_utilities as ju
 import ipfx.feature_vectors as fv
 import ipfx.lims_queries as lq
 import ipfx.script_utils as su
-from ipfx.dataset.create import create_ephys_data_set
 
 
 class CollectFeatureVectorParameters(ags.ArgSchema):

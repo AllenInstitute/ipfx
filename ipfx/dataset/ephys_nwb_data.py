@@ -14,7 +14,6 @@ from pynwb.icephys import (
     CurrentClampStimulusSeries,
     VoltageClampSeries,
     VoltageClampStimulusSeries,
-    IZeroClampSeries,
     PatchClampSeries,
 )
 
@@ -272,9 +271,6 @@ class EphysNWBData(EphysDataInterface):
         else:
             raise ValueError(f"Must be response series {self.RESPONSE} ")
         return attrs
-
-    def get_sweep_metadata(self, sweep_number: int):
-        return NotImplementedError
 
     @property
     def sweep_numbers(self) -> Sequence[int]:

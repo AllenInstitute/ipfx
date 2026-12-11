@@ -1,7 +1,6 @@
 import pytest
 from ipfx.stimulus import StimulusOntology
 from ipfx.dataset.ephys_nwb_data import EphysNWBData
-import ipfx.json_utilities as ju
 import datetime
 import pynwb
 from pynwb.icephys import CurrentClampStimulusSeries, CurrentClampSeries
@@ -167,3 +166,11 @@ def test_get_clamp_mode(nwb_data):
 )
 def test_get_full_recording_date(nwb_data):
     assert nwb_data.get_full_recording_date() == nwb_data.nwb.session_start_time
+
+
+@pytest.mark.filterwarnings(
+    "ignore:.*Value with data type int64 is being converted to data type uint64.*"
+)
+def test_get_sweep_metadata_not_implemented(nwb_data):
+    with pytest.raises(NotImplementedError):
+        nwb_data.get_sweep_metadata(sweep_number=4)

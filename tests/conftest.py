@@ -4,7 +4,6 @@ import numpy as np
 import io
 import os
 import sys
-import ipfx.lims_queries as lq
 
 
 TEST_DATA_PATH = os.path.join(os.path.dirname(__file__), "data")

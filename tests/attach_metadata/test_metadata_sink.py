@@ -22,7 +22,7 @@ def test_ensure_plural_targets(inp, expt):
         sink = WithTargets()
         obt = sink._ensure_plural_targets(inp)
         assert len(obt) == len(expt)
-        assert type(obt) == type(expt)
+        assert type(obt) is type(expt)
 
 
 def test_register_target():

@@ -19,7 +19,7 @@ def validate_feature_set(features, d1, d2):
         v1 = d1[f]
         v2 = d2[f]
 
-        if isinstance(v1, unicode):
+        if isinstance(v1, str):
             if v1 != v2:
                 print((f, v1, v2))
         elif not nullisclose(v1, v2):
@@ -63,7 +63,6 @@ def validate_run_completion(pipeline_input_json, pipeline_output_json):
     -------
     """
 
-    pipeline_input = ju.read(pipeline_input_json)
     if os.path.isfile(pipeline_output_json):
         logging.info("run completed")
     else:
@@ -122,13 +121,6 @@ def validate_se(test_output_json="test/sweep_extraction_output.json"):
             validate_feature_set(sweep_features, d1, d2)
         except KeyError as e:
             print(e)
-
-    other_sweep_features = [
-        "stimulus_name",
-        "clamp_mode",
-        "stimulus_scale_factor",
-        "stimulus_code",
-    ]
 
 
 def validate_cell_features(err, ephys_features, cell_record):

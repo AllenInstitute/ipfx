@@ -547,7 +547,6 @@ def identify_sweep_for_isi_shape(
     elif np.any(n_spikes > 1):
         selection_index = np.argmax(n_spikes)
     else:
-        only_one_spike = True
         selection_index = np.argmin(amps)
 
     selected_sweep = np.array(sweeps.sweeps)[~mask_exclude][mask_supra][selection_index]
@@ -1003,8 +1002,6 @@ def _identify_suprathreshold_indices(
         alt_rheo_ind = alt_sweeps_to_use[0]
         logging.debug(alt_target_amplitudes)
         logging.debug(sweeps_to_use)
-        start_range = 1
-        keep_going = True
         found_match = False
         for i, try_ind in enumerate(alt_sweeps_to_use[1:]):
             logging.debug(f"Trying sweep at index {try_ind}")
@@ -1253,13 +1250,12 @@ def spike_feature_vector(
         # only use actual duration to check against requested duration
         if np.abs(stim_timing.dur - duration) > one_ms:
             logging.warning(
-                f"Actual duration ({actual_duration}) does not match duration specified for analysis ({duration})"
+                f"Actual duration ({stim_timing.dur}) does not match duration specified for analysis ({duration})"
             )
 
         bin_edges = np.linspace(
             stim_timing.start, stim_timing.start + duration, n_bins + 1
         )  # includes right edge, so adding one to desired bin number
-        bin_width = bin_edges[1] - bin_edges[0]
 
         output = stats.binned_statistic(thresh_t, feature_values, bins=bin_edges)[0]
         nan_ind = np.isnan(output)

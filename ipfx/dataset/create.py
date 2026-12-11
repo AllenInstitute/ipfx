@@ -35,7 +35,7 @@ def is_file_mies(path: str) -> bool:
                 decoded_generation_info = {
                     k.decode(): v.decode() for k, v in generated_by.items()
                 }
-            except:
+            except Exception:
                 decoded_generation_info = generated_by
 
             return decoded_generation_info.get("Package", "None") == "MIES"

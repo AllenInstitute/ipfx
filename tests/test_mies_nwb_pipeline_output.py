@@ -91,7 +91,7 @@ def test_mies_nwb_pipeline_output(input_json, output_json, tmpdir_factory):
     # UTC as in the older generation.
     unacceptable = []
     for item in output_diff:
-        if not "recording_date" in item[1]:
+        if "recording_date" not in item[1]:
             unacceptable.append(item)
 
     if unacceptable:

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import logging
 import argschema as ags
 
 import ipfx.json_utilities as json_utilities

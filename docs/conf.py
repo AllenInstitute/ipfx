@@ -15,7 +15,6 @@
 
 import sys
 import os
-import subprocess as sp
 
 # If extensions (or modules to document with autodoc) are in another
 # directory, add these directories to sys.path here. If the directory is
@@ -32,7 +31,7 @@ project_root = os.path.dirname(cwd)
 # version is used.
 sys.path.insert(0, project_root)
 
-import ipfx
+import ipfx  # noqa: E402
 
 # -- General configuration ---------------------------------------------
 

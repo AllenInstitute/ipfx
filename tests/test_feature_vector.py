@@ -915,6 +915,32 @@ def test_spike_feature_duration_rounding():
     assert output_a.shape == output_b.shape
 
 
+def test_spike_feature_warns_on_duration_mismatch(caplog):
+    feature = "test_feature_name"
+    spike_info = pd.DataFrame(
+        {
+            "threshold_t": [0.25, 0.75],
+            "clipped": np.zeros(2).astype(bool),
+            feature: [1, 2],
+        }
+    )
+    start, end = 0, 0.5
+
+    output = fv.spike_feature_vector(
+        feature,
+        [spike_info],
+        [StimulusTiming(start, end, end - start)],
+        width=20,
+        duration=1.0,
+    )
+
+    assert len(output) == 50
+    assert (
+        "Actual duration (0.5) does not match duration specified for analysis (1.0)"
+        in caplog.text
+    )
+
+
 def test_identify_sub_hyperpol_levels():
     test_input_amplitudes = [-2000, -100, -90, -50, -10, 10]
     test_features = {
