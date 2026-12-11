@@ -387,7 +387,7 @@ class SpikeTrainFeatureExtractor(object):
         if features["avg_rate"] > 0:
             if "pause" in extra_features:
                 features["pause"] = strf.pause(
-                    t, spikes_df, start, end, self.pause_cost_weight
+                    t, spikes_df, start, end, self.pause_cost
                 )
             if "burst" in extra_features:
                 features["burst"] = strf.burst(
