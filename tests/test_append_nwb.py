@@ -1,4 +1,3 @@
-import pytest
 import datetime
 import pynwb
 import numpy as np

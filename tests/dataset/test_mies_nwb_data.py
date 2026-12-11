@@ -3,7 +3,7 @@ import pynwb
 from ipfx.stimulus import StimulusOntology
 from ipfx.dataset.mies_nwb_data import MIESNWBData
 from tests.dataset.test_ephys_nwb_data import nwbfile_to_test
-from ipfx.dataset.labnotebook import LabNotebookReader, LabNotebookReaderIgorNwb
+from ipfx.dataset.labnotebook import LabNotebookReader
 
 
 @pytest.fixture

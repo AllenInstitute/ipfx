@@ -7,7 +7,6 @@ import datetime
 
 import pynwb
 import h5py
-import hdmf
 
 from ipfx.attach_metadata.sink.metadata_sink import MetadataSink, OneOrMany
 

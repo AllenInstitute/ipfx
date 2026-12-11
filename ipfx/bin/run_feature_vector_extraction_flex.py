@@ -9,7 +9,6 @@ import numpy as np
 import pandas as pd
 
 import ipfx.lims_queries as lq
-import ipfx.json_utilities as ju
 import ipfx.script_utils as su
 import ipfx.feature_vectors as fv
 

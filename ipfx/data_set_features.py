@@ -38,7 +38,7 @@ import numpy as np
 from collections import defaultdict
 import logging
 from .feature_extractor import SpikeFeatureExtractor, SpikeTrainFeatureExtractor
-from ipfx.stimulus import StimulusOntology, StimulusType, get_stimulus_type
+from ipfx.stimulus import StimulusType, get_stimulus_type
 from . import spike_features as spkf
 from . import stimulus_protocol_analysis as spa
 from . import stim_features as stf

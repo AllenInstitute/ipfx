@@ -14,7 +14,6 @@ from pynwb.icephys import (
     CurrentClampStimulusSeries,
     VoltageClampSeries,
     VoltageClampStimulusSeries,
-    IZeroClampSeries,
     PatchClampSeries,
 )
 
