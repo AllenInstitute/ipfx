@@ -118,5 +118,4 @@ markers = ["slow: slow tests",
            "requires_lims: require connection to LIMS",
            "requires_inhouse_data: require inhouse data"]
 filterwarnings = ["error",
-                  "ignore::marshmallow.warnings.RemovedInMarshmallow4Warning",
-                  "ignore:.*behaviour will change in pandas 3.0!.*:FutureWarning"]
+                  "ignore::marshmallow.warnings.RemovedInMarshmallow4Warning"]
