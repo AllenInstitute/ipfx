@@ -1,6 +1,7 @@
 import pytest
 from ipfx.stimulus import StimulusOntology
 from ipfx.dataset.ephys_nwb_data import EphysNWBData
+from ipfx.deprecated import VisibleDeprecationWarning
 import datetime
 import pynwb
 from pynwb.icephys import CurrentClampStimulusSeries, CurrentClampSeries
@@ -99,6 +100,29 @@ def nwb_data(tmp_nwb_path):
     )
 
     return EphysNWBData(nwb_file=tmp_nwb_path, ontology=ontology)
+
+
+@pytest.mark.filterwarnings(
+    "ignore:.*Value with data type int64 is being converted to data type uint64.*"
+)
+@pytest.mark.parametrize("load_into_memory", [True, False])
+def test_load_into_memory_is_deprecated(tmp_nwb_path, load_into_memory):
+    with pynwb.NWBHDF5IO(path=tmp_nwb_path, mode="w") as writer:
+        writer.write(nwbfile_to_test())
+
+    ontology = StimulusOntology(
+        [[("name", "expected name"), ("code", "STIMULUS_CODE")]]
+    )
+
+    with pytest.warns(VisibleDeprecationWarning, match="load_into_memory") as record:
+        data = EphysNWBData(
+            nwb_file=tmp_nwb_path,
+            ontology=ontology,
+            load_into_memory=load_into_memory,
+        )
+
+    assert record[0].filename == __file__
+    assert data.get_stimulus_code(sweep_number=4) == "STIMULUS_CODE"
 
 
 @pytest.mark.filterwarnings(
