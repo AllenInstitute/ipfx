@@ -417,6 +417,12 @@ def run_feature_vector_extraction(
 
     used_ids, results, error_set = su.filter_results(specimen_ids, results)
 
+    su.save_errors_to_json(error_set, output_dir, output_code)
+
+    if not used_ids:
+        logging.warning("All specimens failed; no feature vector output saved")
+        return
+
     logging.info("Finished with {:d} processed specimens".format(len(used_ids)))
 
     results_dict = su.organize_results(used_ids, results)
@@ -431,8 +437,6 @@ def run_feature_vector_extraction(
                 output_file_type
             )
         )
-
-    su.save_errors_to_json(error_set, output_dir, output_code)
 
     logging.info("Finished saving")
 
