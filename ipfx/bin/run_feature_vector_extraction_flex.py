@@ -547,7 +547,7 @@ def run_feature_vector_extraction(
 
     su.save_errors_to_json(error_set, output_dir, output_code)
 
-    if used_ids is None:
+    if not used_ids:
         logging.warning("All specimens failed; no feature vector output saved")
         return
 
