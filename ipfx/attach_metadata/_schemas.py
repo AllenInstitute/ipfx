@@ -5,7 +5,7 @@ from argschema.fields import (
     Nested,
     String,
     Dict,
-    Field,
+    Raw,
     List,
     Int,
     InputFile,
@@ -95,7 +95,7 @@ class Metadatum(DefaultSchema):
         ),
         required=True,
     )
-    value = Field(description="The value of this metadata", required=True)
+    value = Raw(description="The value of this metadata", required=True)
     sweep_number = Int(description="If this is a ", required=False)
     sinks = List(
         String,
