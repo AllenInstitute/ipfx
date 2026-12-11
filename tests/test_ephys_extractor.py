@@ -94,6 +94,23 @@ def test_extractor_on_sample_data_with_i(spike_test_pair):
     sx.process(t, v, i, spikes)
 
 
+@pytest.mark.filterwarnings("ignore:This function will be removed:UserWarning")
+def test_extractor_pause_and_burst(spike_test_var_dt):
+    data = spike_test_var_dt
+
+    t = data[:, 0]
+    v = data[:, 1]
+
+    spikes = SpikeFeatureExtractor().process(t, v, None)
+
+    sx = SpikeTrainFeatureExtractor(start=0, end=t[-1])
+    features = sx.process(t, v, None, spikes, extra_features=["pause", "burst"])
+
+    assert features["avg_rate"] > 0
+    assert features["pause"] == (0, 0.0)
+    assert features["burst"] == (0.0, 0)
+
+
 def test_extractor_on_zero_voltage():
     t = np.arange(0, 4000) * 2e-5
 
