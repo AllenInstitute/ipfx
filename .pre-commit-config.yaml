@@ -26,6 +26,8 @@ repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
   rev: v0.17.6
   hooks:
+    - id: ruff-check
+      args: [--fix]
     - id: ruff-format
 - repo: https://github.com/jsh9/format-json
   rev: 0.1.2

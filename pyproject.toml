@@ -110,6 +110,9 @@ include = [
     "LICENSE"]
 exclude = ["/ipfx/bin/*.sh", "docs", "docker", "tests"]
 
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
 [tool.pytest.ini_options]
 addopts = "--junitxml=test-reports/test.xml --verbose -n auto --maxprocesses=16"
 markers = ["slow: slow tests",

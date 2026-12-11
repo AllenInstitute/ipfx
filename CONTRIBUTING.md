@@ -102,8 +102,8 @@ visual git plugins, we prefer the following convention for branch naming:
 ### Style guidelines
 We follow [PEP-8 guidelines](https://www.python.org/dev/peps/pep-0008/) for new python code.
 We also follow [PEP-484](https://www.python.org/dev/peps/pep-0484/) for type annotations.
-Before submitting a pull request, run [flake8](https://pypi.python.org/pypi/flake8/)
-to check the style of your code.
+Before submitting a pull request, run the prek hooks with `uvx prek run --all-files`,
+which include the ruff linter and formatter, to check the style of your code.
 
 Docstrings for new code should follow the [Numpy docstring standard](https://numpydoc.readthedocs.io/en/latest/format.html). This allows us to ensure consistency in our auto-generated API documentation.
 
