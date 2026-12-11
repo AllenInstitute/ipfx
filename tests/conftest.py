@@ -4,7 +4,6 @@ import numpy as np
 import io
 import os
 import sys
-from .helpers_for_tests import download_file
 import ipfx.lims_queries as lq
 
 
@@ -36,18 +35,6 @@ def spike_test_high_init_dvdt():
     return load_array_from_zip_file(
         "spike_test_high_init_dvdt.txt.zip", "spike_test_high_init_dvdt.txt"
     )
-
-
-@pytest.fixture()
-def NWB_file(request):
-
-    nwb_file_name = request.param
-    nwb_file_full_path = os.path.join(TEST_DATA_PATH, nwb_file_name)
-
-    if not os.path.exists(nwb_file_full_path):
-        download_file(nwb_file_name, nwb_file_full_path)
-
-    return nwb_file_full_path
 
 
 @pytest.fixture()
