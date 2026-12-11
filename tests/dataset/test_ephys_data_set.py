@@ -151,6 +151,16 @@ def test_filtered_sweep_table(dataset):
     )
 
 
+def test_sweep_numbers(dataset):
+    assert list(dataset.sweep_numbers) == [1, 2, 3]
+    assert not hasattr(dataset, "_sweep_table")
+
+
+def test_sweep_numbers_ignores_sweep_info(dataset):
+    dataset.sweep_info = [{"sweep_number": 2}]
+    assert list(dataset.sweep_numbers) == [1, 2, 3]
+
+
 def test_get_sweep_numbers(dataset):
     assert np.allclose([1, 2], dataset.get_sweep_numbers(stimuli=["PS_SupraThresh"]))
 

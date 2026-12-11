@@ -77,6 +77,15 @@ class EphysDataSet(object):
         if hasattr(self, "_sweep_table"):
             del self._sweep_table
 
+    @property
+    def sweep_numbers(self) -> Sequence[int]:
+        """Integer identifiers of all sweeps in this data set, in temporal order.
+
+        This queries the underlying data directly and is therefore cheaper than
+        generating the sweep table. It is not filtered by `sweep_info`.
+        """
+        return self._data.sweep_numbers
+
     def __init__(
         self, data: EphysDataInterface, sweep_info: Optional[List[Dict]] = None
     ):
