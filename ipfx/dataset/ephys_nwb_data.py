@@ -1,4 +1,4 @@
-from typing import Dict, Tuple, Sequence, Union, Type
+from typing import Dict, Optional, Tuple, Sequence, Union, Type
 import warnings
 from methodtools import lru_cache
 
@@ -17,6 +17,7 @@ from pynwb.icephys import (
     PatchClampSeries,
 )
 
+from ipfx.deprecated import VisibleDeprecationWarning
 from ipfx.stimulus import StimulusOntology
 from ipfx.dataset.ephys_data_interface import EphysDataInterface
 
@@ -30,6 +31,18 @@ class NWBHDF5IO(_NWBHDF5IO):
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="ignoring namespace*")
             super().__init__(*args, **kwargs)
+
+
+def warn_load_into_memory_deprecated(load_into_memory: Optional[bool]):
+    if load_into_memory is None:
+        return
+
+    warnings.warn(
+        "The load_into_memory parameter is deprecated and ignored, "
+        "NWB files are always read from disk.",
+        category=VisibleDeprecationWarning,
+        stacklevel=3,
+    )
 
 
 def get_scalar_value(dataset_from_nwb):
@@ -71,43 +84,34 @@ class EphysNWBData(EphysDataInterface):
         self,
         nwb_file: None,
         ontology: StimulusOntology,
-        load_into_memory: bool = True,
+        load_into_memory: Optional[bool] = None,
         validate_stim: bool = True,
     ):
+        warn_load_into_memory_deprecated(load_into_memory)
 
         super(EphysNWBData, self).__init__(
             ontology=ontology, validate_stim=validate_stim
         )
-        self.load_nwb(nwb_file, load_into_memory)
+        self.load_nwb(nwb_file)
 
         self.acquisition_path = "acquisition"
         self.stimulus_path = "stimulus/presentation"
         self.nwb_major_version = 2
 
-    def load_nwb(self, nwb_file: None, load_into_memory: bool = True):
+    def load_nwb(self, nwb_file: None, load_into_memory: Optional[bool] = None):
         """
         Load NWB to self.nwb
 
         Parameters
         ----------
         nwb_file: NWB file path or hdf5 obj
-        load_into_memory: whether using load_into_memory approach to load NWB
+        load_into_memory: deprecated and ignored
         """
+        warn_load_into_memory_deprecated(load_into_memory)
 
         self.nwb_file = nwb_file
         if isinstance(nwb_file, str):
-            if load_into_memory:
-                with open(nwb_file, "rb") as fh:
-                    data = BytesIO(fh.read())
-                _h5_file = h5py.File(data, "r")
-                reader = NWBHDF5IO(
-                    path=_h5_file.filename,
-                    mode="r",
-                    file=_h5_file,
-                    load_namespaces=True,
-                )
-            else:
-                reader = NWBHDF5IO(nwb_file, mode="r", load_namespaces=True)
+            reader = NWBHDF5IO(nwb_file, mode="r", load_namespaces=True)
         elif isinstance(nwb_file, BytesIO):
             _h5_file = h5py.File(nwb_file, "r")
             reader = NWBHDF5IO(

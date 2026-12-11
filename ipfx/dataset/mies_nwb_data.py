@@ -1,8 +1,12 @@
-from typing import Dict, Any
+from typing import Any, Dict, Optional
 
 from ipfx.stimulus import StimulusOntology
 from ipfx.dataset.labnotebook import LabNotebookReader
-from ipfx.dataset.ephys_nwb_data import EphysNWBData, get_finite_or_none
+from ipfx.dataset.ephys_nwb_data import (
+    EphysNWBData,
+    get_finite_or_none,
+    warn_load_into_memory_deprecated,
+)
 
 
 class MIESNWBData(EphysNWBData):
@@ -16,13 +20,14 @@ class MIESNWBData(EphysNWBData):
         nwb_file: str,
         notebook: LabNotebookReader,
         ontology: StimulusOntology,
-        load_into_memory: bool = True,
+        load_into_memory: Optional[bool] = None,
         validate_stim: bool = True,
     ):
+        warn_load_into_memory_deprecated(load_into_memory)
+
         super(MIESNWBData, self).__init__(
             nwb_file=nwb_file,
             ontology=ontology,
-            load_into_memory=load_into_memory,
             validate_stim=validate_stim,
         )
         self.notebook = notebook

@@ -1,7 +1,11 @@
-from typing import Dict, Any
+from typing import Any, Dict, Optional
 
 from ipfx.stimulus import StimulusOntology
-from ipfx.dataset.ephys_nwb_data import EphysNWBData, get_finite_or_none
+from ipfx.dataset.ephys_nwb_data import (
+    EphysNWBData,
+    get_finite_or_none,
+    warn_load_into_memory_deprecated,
+)
 
 
 class HBGNWBData(EphysNWBData):
@@ -14,13 +18,14 @@ class HBGNWBData(EphysNWBData):
         self,
         nwb_file: str,
         ontology: StimulusOntology,
-        load_into_memory: bool = True,
+        load_into_memory: Optional[bool] = None,
         validate_stim: bool = True,
     ):
+        warn_load_into_memory_deprecated(load_into_memory)
+
         super(HBGNWBData, self).__init__(
             nwb_file=nwb_file,
             ontology=ontology,
-            load_into_memory=load_into_memory,
             validate_stim=validate_stim,
         )
 
