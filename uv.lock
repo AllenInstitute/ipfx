@@ -1192,7 +1192,6 @@ dev = [
     { name = "pytest-xdist" },
 ]
 docs = [
-    { name = "neuroanalysis" },
     { name = "numpydoc" },
     { name = "seaborn" },
     { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -1242,7 +1241,6 @@ dev = [
     { name = "pytest-xdist" },
 ]
 docs = [
-    { name = "neuroanalysis" },
     { name = "numpydoc", specifier = ">=0.6.0,<1.0.0" },
     { name = "seaborn" },
     { name = "sphinx", specifier = ">=8.2" },
@@ -1749,22 +1747,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/52/b8/c63995bebbb9ac9c059350e0fb8c82c2420c85aeca7d34e40aecf3df9281/more_itertools-11.2.1.tar.gz", hash = "sha256:cbf08fd0af284dc69718b9b76a8e6203df624d70209ea511e4219d350c856f63", size = 154133, upload-time = "2026-10-14T18:50:30.407Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5d/57/3c4b1c6f2e0cc29ba023802458ea3d2a996f87085559e4a5f2192d549532/more_itertools-11.2.1-py3-none-any.whl", hash = "sha256:35a7377edd1dd6608dcb2cdf534ded55ea32d49448875ad042cd3f879fb1ded0", size = 74405, upload-time = "2026-10-14T18:50:29.116Z" },
-]
-
-[[package]]
-name = "neuroanalysis"
-version = "0.0.8"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "h5py" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/73/ee/ee2b496ea4307e5a52ad0da0f38b94fd22b4ba81ec4304babbd44202fbfb/neuroanalysis-0.0.8.tar.gz", hash = "sha256:00ee727e2379f9c84a0a26aa2607af21caa89f2eead1d3c64ef0d4374fb7f298", size = 132997, upload-time = "2026-11-04T20:36:34.653Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/10/4a/a0910b2a2a25422202774f9d1aef6d4a9437add8e31d38980839a55eaaca/neuroanalysis-0.0.8-py3-none-any.whl", hash = "sha256:333c4793e8486cb3dcb01f764ea2e3dc6ffdfc50ce351a746eac4298acace9f3", size = 158835, upload-time = "2026-11-04T20:36:32.997Z" },
 ]
 
 [[package]]
